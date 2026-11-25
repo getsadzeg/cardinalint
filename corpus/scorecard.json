@@ -1,6 +1,6 @@
 {
-  "generated": "2026-11-25T15:27:34Z",
-  "commit": "d5d8036-dirty",
+  "generated": "2026-11-25T16:13:50Z",
+  "commit": "fe3895e",
   "sets": [
     {
       "set": "study",
@@ -10,10 +10,10 @@
         "repos_with_errors": 3,
         "repos_failed": 0,
         "in_scope_unbounded": 20,
-        "caught": 0,
-        "missed": 20,
+        "caught": 11,
+        "missed": 9,
         "false_alarms": 0,
-        "unclear_flags": 0,
+        "unclear_flags": 6,
         "out_of_scope_unbounded_flags": 0,
         "unlabeled_flags": 0
       },
@@ -76,7 +76,10 @@
             "S19"
           ],
           "reason": "incoming c.Request().Host (same function)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "echoprometheus/prometheus.go:287: unbounded metric label: value comes from request URL path (c.Request().URL.Path) (and 1 more source)"
+          ]
         },
         {
           "repo": "labstack/echo-contrib",
@@ -88,7 +91,10 @@
             "S23"
           ],
           "reason": "echo c.Path() with raw URL.Path fallback for unmatched routes (same function)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "echoprometheus/prometheus.go:287: unbounded metric label: value comes from request URL path (c.Request().URL.Path) (and 1 more source)"
+          ]
         },
         {
           "repo": "labstack/echo-contrib",
@@ -100,7 +106,10 @@
             "S20"
           ],
           "reason": "incoming c.Request().Host (same function)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "echoprometheus/prometheus.go:292: unbounded metric label: value comes from request URL path (c.Request().URL.Path) (and 1 more source)"
+          ]
         },
         {
           "repo": "labstack/echo-contrib",
@@ -112,7 +121,10 @@
             "S24"
           ],
           "reason": "echo c.Path() with raw URL.Path fallback for unmatched routes (same function)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "echoprometheus/prometheus.go:292: unbounded metric label: value comes from request URL path (c.Request().URL.Path) (and 1 more source)"
+          ]
         },
         {
           "repo": "labstack/echo-contrib",
@@ -124,7 +136,10 @@
             "S21"
           ],
           "reason": "incoming c.Request().Host (same function)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "echoprometheus/prometheus.go:297: unbounded metric label: value comes from request URL path (c.Request().URL.Path) (and 1 more source)"
+          ]
         },
         {
           "repo": "labstack/echo-contrib",
@@ -136,7 +151,10 @@
             "S25"
           ],
           "reason": "echo c.Path() with raw URL.Path fallback for unmatched routes (same function)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "echoprometheus/prometheus.go:297: unbounded metric label: value comes from request URL path (c.Request().URL.Path) (and 1 more source)"
+          ]
         },
         {
           "repo": "labstack/echo-contrib",
@@ -148,7 +166,10 @@
             "S22"
           ],
           "reason": "incoming c.Request().Host (same function)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "echoprometheus/prometheus.go:302: unbounded metric label: value comes from request URL path (c.Request().URL.Path) (and 1 more source)"
+          ]
         },
         {
           "repo": "labstack/echo-contrib",
@@ -160,7 +181,10 @@
             "S26"
           ],
           "reason": "echo c.Path() with raw URL.Path fallback for unmatched routes (same function)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "echoprometheus/prometheus.go:302: unbounded metric label: value comes from request URL path (c.Request().URL.Path) (and 1 more source)"
+          ]
         },
         {
           "repo": "zsais/go-gin-prometheus",
@@ -172,7 +196,10 @@
             "S3"
           ],
           "reason": "incoming gin c.Request.URL.Path via the default ReqCntURLLabelMappingFn closure (same package)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "middleware.go:491: unbounded metric label: value comes from request URL path (c.Request.URL.Path)"
+          ]
         },
         {
           "repo": "zsais/go-gin-prometheus",
@@ -184,7 +211,10 @@
             "S8"
           ],
           "reason": "incoming c.Request.Host copied verbatim (same function)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "middleware.go:503: unbounded metric label: value comes from request URL path (c.Request.URL.Path) (and 1 more source)"
+          ]
         },
         {
           "repo": "zsais/go-gin-prometheus",
@@ -196,7 +226,10 @@
             "S9"
           ],
           "reason": "incoming gin c.Request.URL.Path via the default ReqCntURLLabelMappingFn closure (same package)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "middleware.go:503: unbounded metric label: value comes from request URL path (c.Request.URL.Path) (and 1 more source)"
+          ]
         },
         {
           "repo": "maximhq/bifrost",
@@ -366,7 +399,10 @@
             "S236"
           ],
           "reason": "incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "metrics.go:71: unbounded metric label: value comes from request header (r.Header.Get(s.ProxyAuthUsername)) (and 1 more source)"
+          ]
         },
         {
           "repo": "restic/rest-server",
@@ -378,7 +414,10 @@
             "S237"
           ],
           "reason": "incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "metrics.go:72: unbounded metric label: value comes from request header (r.Header.Get(s.ProxyAuthUsername)) (and 1 more source)"
+          ]
         },
         {
           "repo": "restic/rest-server",
@@ -390,7 +429,10 @@
             "S238"
           ],
           "reason": "incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "metrics.go:74: unbounded metric label: value comes from request header (r.Header.Get(s.ProxyAuthUsername)) (and 1 more source)"
+          ]
         },
         {
           "repo": "restic/rest-server",
@@ -402,7 +444,10 @@
             "S239"
           ],
           "reason": "incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "metrics.go:75: unbounded metric label: value comes from request header (r.Header.Get(s.ProxyAuthUsername)) (and 1 more source)"
+          ]
         },
         {
           "repo": "restic/rest-server",
@@ -414,7 +459,10 @@
             "S240"
           ],
           "reason": "incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "metrics.go:77: unbounded metric label: value comes from request header (r.Header.Get(s.ProxyAuthUsername)) (and 1 more source)"
+          ]
         },
         {
           "repo": "restic/rest-server",
@@ -426,7 +474,10 @@
             "S241"
           ],
           "reason": "incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "metrics.go:78: unbounded metric label: value comes from request header (r.Header.Get(s.ProxyAuthUsername)) (and 1 more source)"
+          ]
         },
         {
           "repo": "maximhq/bifrost",
@@ -466,7 +517,74 @@
         }
       ],
       "false_alarms": null,
-      "unclear_flags": null,
+      "unclear_flags": [
+        {
+          "repo": "restic/rest-server",
+          "file": "metrics.go",
+          "line": 71,
+          "message": "unbounded metric label: value comes from request header (r.Header.Get(s.ProxyAuthUsername)) (and 1 more source)",
+          "sink": "metrics.go:71",
+          "verdict": "unclear",
+          "labels": [
+            "repo"
+          ]
+        },
+        {
+          "repo": "restic/rest-server",
+          "file": "metrics.go",
+          "line": 72,
+          "message": "unbounded metric label: value comes from request header (r.Header.Get(s.ProxyAuthUsername)) (and 1 more source)",
+          "sink": "metrics.go:72",
+          "verdict": "unclear",
+          "labels": [
+            "repo"
+          ]
+        },
+        {
+          "repo": "restic/rest-server",
+          "file": "metrics.go",
+          "line": 74,
+          "message": "unbounded metric label: value comes from request header (r.Header.Get(s.ProxyAuthUsername)) (and 1 more source)",
+          "sink": "metrics.go:74",
+          "verdict": "unclear",
+          "labels": [
+            "repo"
+          ]
+        },
+        {
+          "repo": "restic/rest-server",
+          "file": "metrics.go",
+          "line": 75,
+          "message": "unbounded metric label: value comes from request header (r.Header.Get(s.ProxyAuthUsername)) (and 1 more source)",
+          "sink": "metrics.go:75",
+          "verdict": "unclear",
+          "labels": [
+            "repo"
+          ]
+        },
+        {
+          "repo": "restic/rest-server",
+          "file": "metrics.go",
+          "line": 77,
+          "message": "unbounded metric label: value comes from request header (r.Header.Get(s.ProxyAuthUsername)) (and 1 more source)",
+          "sink": "metrics.go:77",
+          "verdict": "unclear",
+          "labels": [
+            "repo"
+          ]
+        },
+        {
+          "repo": "restic/rest-server",
+          "file": "metrics.go",
+          "line": 78,
+          "message": "unbounded metric label: value comes from request header (r.Header.Get(s.ProxyAuthUsername)) (and 1 more source)",
+          "sink": "metrics.go:78",
+          "verdict": "unclear",
+          "labels": [
+            "repo"
+          ]
+        }
+      ],
       "out_of_scope_unbounded_flags": null,
       "unlabeled_flags": null,
       "repos": [
@@ -486,7 +604,7 @@
               ],
               "command": "cardinalint -json -test=false ./.",
               "exit_code": 0,
-              "seconds": 1.1
+              "seconds": 2.4
             }
           ]
         },
@@ -510,7 +628,7 @@
               ],
               "command": "cardinalint -json -test=false ./awldns ./awldns/dnsbridge ./metrics ./p2p ./service",
               "exit_code": 0,
-              "seconds": 1.4
+              "seconds": 3
             }
           ]
         },
@@ -532,7 +650,7 @@
               ],
               "command": "cardinalint -json -test=false ./client/httplib/filter/prometheus ./client/orm/filter/prometheus ./server/web/filter/prometheus",
               "exit_code": 0,
-              "seconds": 0.9
+              "seconds": 1.4
             }
           ]
         },
@@ -554,7 +672,7 @@
               ],
               "command": "cardinalint -json -test=false ./internal/cache ./internal/observability/metrics ./internal/storage/hub",
               "exit_code": 0,
-              "seconds": 1.8
+              "seconds": 3
             }
           ]
         },
@@ -574,7 +692,7 @@
               ],
               "command": "cardinalint -json -test=false ./cmd/go-judge",
               "exit_code": 0,
-              "seconds": 1.8
+              "seconds": 3.1
             }
           ]
         },
@@ -603,7 +721,7 @@
               ],
               "command": "cardinalint -json -test=false ./clientapi/routing ./cmd/dendrite ./contrib/dendrite-demo-i2p ./contrib/dendrite-demo-tor ./internal ./mediaapi/routing ./roomserver/internal/input ./roomserver/state ./syncapi/internal ./userapi/internal",
               "exit_code": 0,
-              "seconds": 3.3
+              "seconds": 8
             }
           ]
         },
@@ -631,7 +749,7 @@
               ],
               "command": "cardinalint -json -test=false ./pkg/buildermgr ./pkg/executor/metrics ./pkg/mqtrigger ./pkg/mqtrigger/egress ./pkg/mqtrigger/messageQueue/statestore ./pkg/mqtrigger/mqpub ./pkg/router ./pkg/router/asyncinvoke ./pkg/router/endpointcache",
               "exit_code": 0,
-              "seconds": 2.5
+              "seconds": 7.4
             }
           ]
         },
@@ -651,7 +769,7 @@
               ],
               "command": "cardinalint -json -test=false ./metrics",
               "exit_code": 0,
-              "seconds": 0.8
+              "seconds": 1.6
             }
           ]
         },
@@ -671,7 +789,7 @@
               ],
               "command": "cardinalint -json -test=false ./.",
               "exit_code": 0,
-              "seconds": 1.2
+              "seconds": 3.8
             },
             {
               "module": "v3/prometheus",
@@ -680,7 +798,7 @@
               ],
               "command": "cardinalint -json -test=false ./.",
               "exit_code": 0,
-              "seconds": 0.9
+              "seconds": 1.9
             }
           ]
         },
@@ -704,7 +822,7 @@
               ],
               "command": "cardinalint -json -test=false ./net/ghttp",
               "exit_code": 0,
-              "seconds": 1.6
+              "seconds": 2.1
             },
             {
               "module": "contrib/metric/otelmetric",
@@ -713,7 +831,7 @@
               ],
               "command": "cardinalint -json -test=false ./.",
               "exit_code": 0,
-              "seconds": 1.6
+              "seconds": 2.1
             }
           ]
         },
@@ -736,7 +854,7 @@
               ],
               "command": "cardinalint -json -test=false ./cmd/tempo-vulture ./modules/backendscheduler ./modules/backendscheduler/provider ./modules/backendworker",
               "exit_code": 0,
-              "seconds": 5.6
+              "seconds": 24.5
             }
           ]
         },
@@ -756,7 +874,7 @@
               ],
               "command": "cardinalint -json -test=false ./client",
               "exit_code": 0,
-              "seconds": 1.3
+              "seconds": 2.2
             }
           ]
         },
@@ -776,7 +894,7 @@
               ],
               "command": "cardinalint -json -test=false ./.",
               "exit_code": 0,
-              "seconds": 1.2
+              "seconds": 1.6
             }
           ]
         },
@@ -799,7 +917,7 @@
               ],
               "command": "cardinalint -json -test=false ./pkg/cache ./pkg/lock ./pkg/ncps",
               "exit_code": 1,
-              "seconds": 2.3,
+              "seconds": 17.2,
               "errors": [
                 "pkg/database/errors.go:20:24: undefined: sqlite3.Error",
                 "pkg/database/errors.go:23:36: undefined: sqlite3.ErrBusy",
@@ -807,9 +925,9 @@
                 "pkg/database/errors.go:25:30: undefined: sqlite3.ErrProtocol",
                 "pkg/database/errors.go:58:24: undefined: sqlite3.Error",
                 "pkg/database/errors.go:60:36: undefined: sqlite3.ErrConstraint",
-                "github.com/kalbasit/ncps/pkg/cache: analysis error: failed prerequisites: buildssa@github.com/kalbasit/ncps/pkg/cache",
-                "github.com/kalbasit/ncps/pkg/lock: analysis error: failed prerequisites: buildssa@github.com/kalbasit/ncps/pkg/lock",
-                "github.com/kalbasit/ncps/pkg/ncps: analysis error: failed prerequisites: buildssa@github.com/kalbasit/ncps/pkg/ncps"
+                "github.com/kalbasit/ncps/pkg/cache: analysis error: failed prerequisites: cardinalintflow@github.com/kalbasit/ncps/pkg/cache",
+                "github.com/kalbasit/ncps/pkg/lock: analysis error: failed prerequisites: cardinalintflow@github.com/kalbasit/ncps/pkg/lock",
+                "github.com/kalbasit/ncps/pkg/ncps: analysis error: failed prerequisites: cardinalintflow@github.com/kalbasit/ncps/pkg/ncps"
               ]
             }
           ]
@@ -837,7 +955,7 @@
               ],
               "command": "cardinalint -json -test=false ./cmd/kubelet/app ./pkg/controller/certificates/clustertrustbundlepublisher ./pkg/controller/certificates/rootcacertpublisher ./pkg/controller/daemon ./pkg/controller/endpointslice ./pkg/controller/endpointslicemirroring ./pkg/controller/endpointslicemirroring/metrics ./pkg/controller/job",
               "exit_code": 0,
-              "seconds": 3.3
+              "seconds": 19.8
             }
           ]
         },
@@ -846,9 +964,9 @@
           "repo": "labstack/echo-contrib",
           "sha": "1c1e57f14f9d4117b1cb3755c5b62067f8f0e312",
           "status": "ok",
-          "caught": 0,
-          "missed": 8,
-          "diagnostics": 0,
+          "caught": 8,
+          "missed": 0,
+          "diagnostics": 4,
           "runs": [
             {
               "module": ".",
@@ -857,7 +975,7 @@
               ],
               "command": "cardinalint -json -test=false ./echoprometheus",
               "exit_code": 0,
-              "seconds": 0.9
+              "seconds": 2.6
             }
           ]
         },
@@ -878,7 +996,7 @@
               ],
               "command": "cardinalint -json -test=false ./pkg/cdc",
               "exit_code": 1,
-              "seconds": 5.9,
+              "seconds": 12.7,
               "errors": [
                 "pkg/common/mpool/mpool.go:1916:54: undefined: malloc.SimpleCAllocator",
                 "pkg/common/mpool/mpool.go:1921:16: undefined: malloc.NewSimpleCAllocator",
@@ -1034,7 +1152,6 @@
                 "pkg/sql/plan/function/list_builtIn.go:7972:30: undefined: XCALL_L2DISTANCE_SQ_F64",
                 "pkg/vectorindex/types.go:312:24: undefined: usearch.IndexConfig",
                 "pkg/vectorindex/membership.go:58:26: undefined: docfilter.NewForCKeys",
-                "-: build constraints exclude all Go files in pkg/vectorindex/usearchex",
                 "pkg/vectorindex/hnsw/model.go:51:20: undefined: usearch.Index",
                 "pkg/vectorindex/hnsw/capacity.go:35:32: undefined: usearch.Quantization",
                 "pkg/vectorindex/hnsw/capacity.go:50:35: undefined: usearch.IndexConfig",
@@ -1107,7 +1224,7 @@
                 "pkg/vectorindex/brute_force/brute_force.go:291:43: undefined: usearch.ExactSearchUnsafe",
                 "pkg/vectorindex/brute_force/brute_force.go:64:18: undefined: usearch.F32",
                 "pkg/vectorindex/brute_force/brute_force.go:66:18: undefined: usearch.F64",
-                "github.com/matrixorigin/matrixone/pkg/cdc: analysis error: failed prerequisites: buildssa@github.com/matrixorigin/matrixone/pkg/cdc"
+                "github.com/matrixorigin/matrixone/pkg/cdc: analysis error: failed prerequisites: cardinalintflow@github.com/matrixorigin/matrixone/pkg/cdc"
               ]
             }
           ]
@@ -1133,7 +1250,7 @@
               ],
               "command": "cardinalint -json -test=false ./spinifex/domains/ec2/volume ./spinifex/foundation/telemetry ./spinifex/runtime/compute/cache ./spinifex/runtime/compute/vm ./spinifex/runtime/daemon ./spinifex/runtime/roles/qmpcollector",
               "exit_code": 0,
-              "seconds": 3.1
+              "seconds": 6
             }
           ]
         },
@@ -1153,7 +1270,7 @@
               ],
               "command": "cardinalint -json -test=false ./.",
               "exit_code": 0,
-              "seconds": 1
+              "seconds": 1.7
             },
             {
               "module": "instrumentation/host",
@@ -1162,7 +1279,7 @@
               ],
               "command": "cardinalint -json -test=false ./.",
               "exit_code": 0,
-              "seconds": 0.8
+              "seconds": 1.4
             },
             {
               "module": "instrumentation/runtime",
@@ -1171,7 +1288,7 @@
               ],
               "command": "cardinalint -json -test=false ./.",
               "exit_code": 0,
-              "seconds": 0.8
+              "seconds": 1.8
             }
           ]
         },
@@ -1191,7 +1308,7 @@
               ],
               "command": "cardinalint -json -test=false ./server",
               "exit_code": 0,
-              "seconds": 0.9
+              "seconds": 1.3
             }
           ]
         },
@@ -1211,7 +1328,7 @@
               ],
               "command": "cardinalint -json -test=false ./.",
               "exit_code": 0,
-              "seconds": 0.8
+              "seconds": 1.9
             },
             {
               "module": "extra/redisotel-native",
@@ -1220,7 +1337,7 @@
               ],
               "command": "cardinalint -json -test=false ./.",
               "exit_code": 0,
-              "seconds": 1.3
+              "seconds": 2.7
             }
           ]
         },
@@ -1231,7 +1348,7 @@
           "status": "ok",
           "caught": 0,
           "missed": 0,
-          "diagnostics": 0,
+          "diagnostics": 6,
           "runs": [
             {
               "module": ".",
@@ -1240,7 +1357,7 @@
               ],
               "command": "cardinalint -json -test=false ./.",
               "exit_code": 0,
-              "seconds": 0.7
+              "seconds": 1.7
             }
           ]
         },
@@ -1262,7 +1379,7 @@
               ],
               "command": "cardinalint -json -test=false ./bft/consensus ./bft/p2p ./bft/proxy",
               "exit_code": 0,
-              "seconds": 1.1
+              "seconds": 2.8
             }
           ]
         },
@@ -1287,7 +1404,7 @@
               ],
               "command": "cardinalint -json -test=false ./control/beaconing ./control/segreg/grpc ./control/segreq/grpc ./control/trust/metrics ./gateway ./gateway/dataplane",
               "exit_code": 0,
-              "seconds": 1.3
+              "seconds": 2.6
             }
           ]
         },
@@ -1316,12 +1433,12 @@
               ],
               "command": "cardinalint -json -test=false ./app ./cosmosmetrics ./evmrpc ./giga/evmonly ./giga/evmonly/cmd/evmonly-loadtest ./ratelimiter ./sei-db/bench/gigasim ./sei-db/bench/lakesim ./sei-db/common/metrics",
               "exit_code": 1,
-              "seconds": 5.3,
+              "seconds": 10.6,
               "errors": [
                 "sei-wasmd/x/wasm/keeper/keeper.go:109:24: undefined: wasmvm.NewVM",
                 "sei-wasmd/x/wasm/keeper/keeper.go:113:27: undefined: wasmvm.NewVM",
-                "github.com/sei-protocol/sei-chain/app: analysis error: failed prerequisites: buildssa@github.com/sei-protocol/sei-chain/app",
-                "github.com/sei-protocol/sei-chain/evmrpc: analysis error: failed prerequisites: buildssa@github.com/sei-protocol/sei-chain/evmrpc"
+                "github.com/sei-protocol/sei-chain/app: analysis error: failed prerequisites: cardinalintflow@github.com/sei-protocol/sei-chain/app",
+                "github.com/sei-protocol/sei-chain/evmrpc: analysis error: failed prerequisites: cardinalintflow@github.com/sei-protocol/sei-chain/evmrpc"
               ]
             }
           ]
@@ -1347,7 +1464,7 @@
               ],
               "command": "cardinalint -json -test=false ./cmd/api/src/api/middleware ./cmd/api/src/api/v2 ./cmd/api/src/services/graphify ./packages/go/analysis ./packages/go/analysis/post ./packages/go/metrics",
               "exit_code": 0,
-              "seconds": 2.2
+              "seconds": 4.6
             }
           ]
         },
@@ -1368,7 +1485,7 @@
               ],
               "command": "cardinalint -json -test=false ./cmd/thanos ./internal/cortex/chunk/cache",
               "exit_code": 0,
-              "seconds": 4.1
+              "seconds": 8.5
             }
           ]
         },
@@ -1389,7 +1506,7 @@
               ],
               "command": "cardinalint -json -test=false ./runner",
               "exit_code": 0,
-              "seconds": 0.4
+              "seconds": 1
             },
             {
               "module": "proxy/src/services/lunar-engine",
@@ -1410,7 +1527,7 @@
               ],
               "command": "cardinalint -json -test=false ./metrics ./services/exporters ./services/remedies ./streams/processors/count-llm-tokens ./streams/processors/filter-processor ./streams/processors/generate-response ./streams/processors/har-collector ./streams/processors/limiter ./streams/processors/queue ./streams/processors/read-cache ./streams/processors/retry ./streams/processors/user-defined-metrics ./streams/processors/write-cache",
               "exit_code": 0,
-              "seconds": 2
+              "seconds": 3
             }
           ]
         },
@@ -1432,7 +1549,7 @@
               ],
               "command": "cardinalint -json -test=false ./otel ./prometheus",
               "exit_code": 0,
-              "seconds": 1.5
+              "seconds": 1.4
             },
             {
               "module": "yt/chyt/controller",
@@ -1441,7 +1558,7 @@
               ],
               "command": "cardinalint -json -test=false ./internal/agent",
               "exit_code": 0,
-              "seconds": 2.3
+              "seconds": 2.1
             }
           ]
         },
@@ -1463,7 +1580,7 @@
               ],
               "command": "cardinalint -json -test=false ./core/metric ./core/stores/redis ./core/stores/sqlx",
               "exit_code": 0,
-              "seconds": 1.9
+              "seconds": 1.7
             }
           ]
         },
@@ -1472,9 +1589,9 @@
           "repo": "zsais/go-gin-prometheus",
           "sha": "17e00be7341dc217e6e326661c0b193389ce1fff",
           "status": "ok",
-          "caught": 0,
-          "missed": 3,
-          "diagnostics": 0,
+          "caught": 3,
+          "missed": 0,
+          "diagnostics": 2,
           "runs": [
             {
               "module": ".",
@@ -1483,7 +1600,7 @@
               ],
               "command": "cardinalint -json -test=false ./.",
               "exit_code": 0,
-              "seconds": 2.7
+              "seconds": 2
             }
           ]
         },
@@ -1505,7 +1622,7 @@
               ],
               "command": "cardinalint -json -test=false ./.",
               "exit_code": 0,
-              "seconds": 5.7
+              "seconds": 6.1
             }
           ]
         },
@@ -1530,7 +1647,7 @@
               ],
               "command": "cardinalint -json -test=false ./pkg/gofr/http/middleware",
               "exit_code": 0,
-              "seconds": 7.8
+              "seconds": 5.6
             }
           ]
         }
@@ -1544,8 +1661,8 @@
         "repos_with_errors": 1,
         "repos_failed": 0,
         "in_scope_unbounded": 2,
-        "caught": 0,
-        "missed": 2,
+        "caught": 1,
+        "missed": 1,
         "false_alarms": 0,
         "unclear_flags": 0,
         "out_of_scope_unbounded_flags": 0,
@@ -1574,7 +1691,10 @@
             "HS21"
           ],
           "reason": "net/http request header read in package clusterutil (GetClusterFromRequest) and returned to middleware (cross-package concrete call); recorded only when not in the allowed list",
-          "caught": false
+          "caught": true,
+          "messages": [
+            "middleware/http_cluster.go:189: unbounded metric label: value comes from request header (req.Header.Values(ClusterValidationLabelHeader)) via clusterutil.GetClusterFromRequest"
+          ]
         }
       ],
       "in_scope_other_rows": null,
@@ -1599,7 +1719,7 @@
               ],
               "command": "cardinalint -json -test=false ./metric",
               "exit_code": 0,
-              "seconds": 2.4
+              "seconds": 1.2
             }
           ]
         },
@@ -1619,7 +1739,7 @@
               ],
               "command": "cardinalint -json -test=false ./metrics/prometheus",
               "exit_code": 0,
-              "seconds": 2.5
+              "seconds": 3.1
             }
           ]
         },
@@ -1643,7 +1763,7 @@
               ],
               "command": "cardinalint -json -test=false ./cmd/app-data-go ./internal/api ./internal/metrics ./internal/writes",
               "exit_code": 0,
-              "seconds": 1.6
+              "seconds": 1.4
             },
             {
               "module": "apps/app-index-go",
@@ -1653,7 +1773,7 @@
               ],
               "command": "cardinalint -json -test=false ./internal/api ./internal/index",
               "exit_code": 0,
-              "seconds": 1.7
+              "seconds": 1.6
             }
           ]
         },
@@ -1673,7 +1793,7 @@
               ],
               "command": "cardinalint -json -test=false ./appruntime/apisdk/api",
               "exit_code": 0,
-              "seconds": 2.3
+              "seconds": 2.1
             }
           ]
         },
@@ -1694,7 +1814,7 @@
               ],
               "command": "cardinalint -json -test=false ./checks ./pkg/metrics",
               "exit_code": 0,
-              "seconds": 23.2
+              "seconds": 52.3
             }
           ]
         },
@@ -1735,7 +1855,7 @@
               ],
               "command": "cardinalint -json -test=false ./telemetry/instrumentation/database ./telemetry/instrumentation/http",
               "exit_code": 0,
-              "seconds": 2.2
+              "seconds": 2.7
             }
           ]
         },
@@ -1744,9 +1864,9 @@
           "repo": "grafana/dskit",
           "sha": "238db5271da146d72ed23ab316fc3f65742058e5",
           "status": "ok",
-          "caught": 0,
-          "missed": 2,
-          "diagnostics": 0,
+          "caught": 1,
+          "missed": 1,
+          "diagnostics": 1,
           "runs": [
             {
               "module": ".",
@@ -1757,7 +1877,7 @@
               ],
               "command": "cardinalint -json -test=false ./cache ./middleware ./server",
               "exit_code": 0,
-              "seconds": 2.1
+              "seconds": 2.9
             }
           ]
         },
@@ -1780,7 +1900,7 @@
               ],
               "command": "cardinalint -json -test=false ./pkg/client ./pkg/internal/controller ./pkg/internal/metrics ./pkg/webhook/internal/metrics",
               "exit_code": 0,
-              "seconds": 4
+              "seconds": 4.8
             }
           ]
         },
@@ -1800,7 +1920,7 @@
               ],
               "command": "cardinalint -json -test=false ./wrapper/monitoring/prometheus",
               "exit_code": 0,
-              "seconds": 2.1
+              "seconds": 1.5
             }
           ]
         },
@@ -1824,7 +1944,7 @@
               ],
               "command": "cardinalint -json -test=false ./cmd/milvus ./internal/cdc/replication/replicatestream ./internal/coordinator ./internal/datacoord/bulkimport",
               "exit_code": 1,
-              "seconds": 17.2,
+              "seconds": 42.3,
               "errors": [
                 "internal/storagev2/packed/milvus_table.go:50:11: undefined: FileInfo",
                 "internal/storagev2/packed/stats_resolver.go:51:28: undefined: ManifestStat",
@@ -2277,7 +2397,6 @@
                 "internal/datacoord/meta/segment_manifest_commit.go:1140:34: undefined: packed.SameManifestPath",
                 "internal/datacoord/meta/segment_manifest_commit.go:1537:98: undefined: packed.ManifestUpdateResult",
                 "internal/datacoord/meta/segment_manifest_commit.go:1572:21: undefined: packed.SameManifestPath",
-                "-: build constraints exclude all Go files in internal/util/vecindexmgr",
                 "internal/util/indexparamcheck/conf_adapter_mgr.go:39:17: undefined: vecindexmgr.GetVecIndexMgrInstance",
                 "internal/util/indexparamcheck/conf_adapter_mgr.go:50:30: undefined: newVecIndexChecker",
                 "internal/util/indexparamcheck/index_type.go:50:21: undefined: vecindexmgr.GetVecIndexMgrInstance",
@@ -2300,7 +2419,6 @@
                 "internal/datacoord/index/type.go:32:21: undefined: vecindexmgr.GetVecIndexMgrInstance",
                 "internal/datacoord/index/type.go:36:21: undefined: vecindexmgr.GetVecIndexMgrInstance",
                 "internal/datacoord/index/type.go:40:21: undefined: vecindexmgr.GetVecIndexMgrInstance",
-                "-: build constraints exclude all Go files in internal/util/analyzer/canalyzer",
                 "internal/util/analyzer/analyzer.go:15:19: undefined: canalyzer.NewAnalyzer",
                 "internal/util/analyzer/analyzer.go:19:19: undefined: canalyzer.ValidateAnalyzer",
                 "internal/util/analyzer/analyzer.go:23:19: undefined: canalyzer.UpdateGlobalResourceInfo",
@@ -2445,7 +2563,6 @@
                 "internal/flushcommon/writebuffer/write_buffer.go:1394:16: undefined: packed.MarshalManifestPath",
                 "internal/flushcommon/writebuffer/write_buffer.go:1476:28: undefined: packed.CreateStorageConfig",
                 "internal/flushcommon/writebuffer/write_buffer.go:1549:29: undefined: packed.CreateStorageConfig",
-                "-: build constraints exclude all Go files in internal/util/indexcgowrapper",
                 "internal/datanode/compactor/bump_schema_version_compactor.go:1053:18: undefined: packed.WriterOutput",
                 "internal/datanode/compactor/bump_schema_version_compactor.go:1091:24: undefined: packed.StatEntry",
                 "internal/datanode/compactor/bump_schema_version_compactor.go:1062:56: undefined: packed.WriterOutput",
@@ -2575,7 +2692,6 @@
                 "internal/datanode/importv3/import_plan_executor.go:240:32: undefined: packed.TextColumnConfig",
                 "internal/datanode/importv3/import_plan_executor.go:246:45: undefined: packed.TextColumnConfig",
                 "internal/datanode/importv3/scheduler.go:533:60: undefined: packed.ErrLoonTransient",
-                "-: build constraints exclude all Go files in internal/util/analyzecgowrapper",
                 "internal/datanode/index/task_index.go:56:33: undefined: indexcgowrapper.PreparedIndex",
                 "internal/datanode/index/task_index.go:63:18: undefined: TaskManager",
                 "internal/datanode/index/task_index.go:64:18: undefined: IndexTaskInfo",
@@ -3149,9 +3265,9 @@
                 "cmd/roles/roles.go:77:29: undefined: storagev2.ListFilesystemMetrics",
                 "cmd/roles/roles.go:530:21: undefined: initcore.InitStorageRuntime",
                 "cmd/roles/roles.go:677:13: undefined: initcore.ResetTraceConfig",
-                "github.com/milvus-io/milvus/cmd/milvus: analysis error: failed prerequisites: buildssa@github.com/milvus-io/milvus/cmd/milvus",
-                "github.com/milvus-io/milvus/internal/coordinator: analysis error: failed prerequisites: buildssa@github.com/milvus-io/milvus/internal/coordinator",
-                "github.com/milvus-io/milvus/internal/datacoord/bulkimport: analysis error: failed prerequisites: buildssa@github.com/milvus-io/milvus/internal/datacoord/bulkimport"
+                "github.com/milvus-io/milvus/cmd/milvus: analysis error: failed prerequisites: cardinalintflow@github.com/milvus-io/milvus/cmd/milvus",
+                "github.com/milvus-io/milvus/internal/coordinator: analysis error: failed prerequisites: cardinalintflow@github.com/milvus-io/milvus/internal/coordinator",
+                "github.com/milvus-io/milvus/internal/datacoord/bulkimport: analysis error: failed prerequisites: cardinalintflow@github.com/milvus-io/milvus/internal/datacoord/bulkimport"
               ]
             }
           ]
@@ -3172,7 +3288,7 @@
               ],
               "command": "cardinalint -json -test=false ./shared/hotel",
               "exit_code": 0,
-              "seconds": 1.4
+              "seconds": 1.8
             }
           ]
         },
@@ -3195,7 +3311,7 @@
               ],
               "command": "cardinalint -json -test=false ./async ./client ./cmd/proxy ./grpc",
               "exit_code": 0,
-              "seconds": 3
+              "seconds": 7
             }
           ]
         }

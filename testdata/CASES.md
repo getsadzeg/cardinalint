@@ -5,7 +5,8 @@ Case packages live in `testdata/src`; stubs for external APIs live under their i
 Contract for every case:
 
 - A finding is reported on the line of the sink call (`WithLabelValues`, `With`, `GetMetricWith*`, `(Must)CurryWith`, the instrument `Add`/`Record` that receives `metric.WithAttributes`/`WithAttributeSet`, or a `-sinks` wrapper call). Its message starts with `unbounded metric label`.
-- One diagnostic per sink call, however many labels or callers make it unbounded. A sink inside a helper is reported once, inside the helper.
+- One diagnostic per sink call, however many labels or callers make it unbounded. A sink inside a helper of the same package is reported once, inside the helper.
+- Across packages, a concrete (non-interface) function or method of another package (of the module or a dependency) is followed through go/analysis facts. If it returns a source value, its result is a source. If a parameter reaches a sink in it, calls to it are sink calls: the finding is reported at the call into the helper, in the calling package (once per call, as for a `-sinks` wrapper), never at the helper's own sink, which its package reports only when something in that package makes it unbounded. A call into such a helper made inside a same-package helper is that helper's sink call, reported once there. Calls through interfaces are not followed on the source side and are sinks only with `-sinks`. Framework APIs listed below as sources or bounded are modeled, not followed into.
 - `//cardinalint:ignore` without a reason does not suppress, and is reported at the directive with a message starting `cardinalint:ignore needs a reason`.
 
 Sources are values of incoming (server-side) requests that the client controls:
@@ -19,7 +20,7 @@ Bounded: route templates, the HTTP method, path parameter names, response header
 
 A func stored in a struct field and called later is tracked: its possible values are all funcs assigned to that field in the package (composite literals, assignments, package-level vars, functional options). Funcs assigned only outside the package are unknown and not reported.
 
-Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls. Totals: 230 functions, 167 flagged sink calls, 134 quiet sink calls.
+Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls (including calls into a cross-package sink helper). Totals: 262 functions, 185 flagged sink calls, 154 quiet sink calls.
 
 ## nethttp: net/http sources (raw: URL.Path, URL.String(), Host, URL.RawPath, RequestURI; bounded: Pattern, Method)
 
@@ -73,15 +74,29 @@ Each line is one function: **flag** = it holds sink calls that must be reported,
 - `fasthttp/fasthttp.go` `method`: quiet 1
 - `fasthttp/fasthttp.go` `middleware`: flag 1, quiet 1
 
-## fiber: fiber v2 (raw: Path(), OriginalURL(), Hostname(); template: Route().Path)
+## fiber: fiber v2 (raw: Path(), OriginalURL(), Hostname(); Route().Path bounded except in the ErrorHandler)
 
-`Route().Path` on a request that matched no route is the mount path of the last middleware that ran (`"/"` for `app.Use`), and the raw path only when no route ran at all (the ErrorHandler of an app without middleware); `testdata/witness/fiberroute` shows this at runtime (`cd testdata/witness/fiberroute && go test -v`). Cases for the no-match rule are not written yet.
+`Route().Path` is bounded everywhere (route handlers, middleware before or after `c.Next()`) except in a function registered as the app's ErrorHandler through `fiber.Config{ErrorHandler: ...}` in the same package, as a func literal or a named func. There it is unbounded: for a request that matched no route it is the raw path when no middleware ran, and the last middleware's mount path (`"/"`) otherwise. The ErrorHandler's err is then a fresh `*fiber.Error` with Code 404, or the `fiber.ErrMethodNotAllowed` sentinel (405) when the path is registered only under other methods. `testdata/witness/fiberroute` shows all of this at runtime (`cd testdata/witness/fiberroute && go test -v`).
+
+In the ErrorHandler the value is bounded only where a branch replaced it with a constant for both 404 and 405: `fe.Code == 404 || fe.Code == 405` (or `fiber.StatusNotFound` / `fiber.StatusMethodNotAllowed`), or a range check that includes both (`fe.Code >= 400`), with `fe` from `errors.As(err, &fe)` or a type assertion `err.(*fiber.Error)`. `errors.Is(err, fiber.ErrNotFound)` is not a guard: the router never returns that sentinel, so the branch never runs. Branches covering 404 only, 405 only, or other codes are flagged. `fiber/contrib.go` uses a minimal fiber v3 stub, because `c.Matched()` exists only in v3.
 
 - `fiber/fiber.go` `path`: flag 1
 - `fiber/fiber.go` `originalURL`: flag 1
 - `fiber/fiber.go` `hostname`: flag 1
 - `fiber/fiber.go` `route`: quiet 1
 - `fiber/fiber.go` `method`: quiet 1
+- `fiber/errorhandler.go` `errorHandlerLiteral`: flag 1
+- `fiber/errorhandler.go` `errorHandlerNamed`: flag 1
+- `fiber/errorhandler.go` `errorHandlerIs`: flag 1
+- `fiber/errorhandler.go` `errorHandlerNotFoundOnly`: flag 1
+- `fiber/errorhandler.go` `errorHandlerMethodNotAllowedOnly`: flag 1
+- `fiber/errorhandler.go` `errorHandlerOtherCode`: flag 1
+- `fiber/errorhandler.go` `errorHandlerAsBoth`: quiet 1
+- `fiber/errorhandler.go` `errorHandlerAssertBoth`: quiet 1
+- `fiber/errorhandler.go` `errorHandlerRange`: quiet 1
+- `fiber/errorhandler.go` `middlewareAfterNext`: quiet 1
+- `fiber/errorhandler.go` `routeHandler`: quiet 1
+- `fiber/contrib.go` `contribMiddleware`: quiet 1
 
 ## gf: gf v2 ghttp (raw: embedded r.URL.Path/r.Host; template: r.Router.Uri, GetServeHandler().Handler.Router.Uri)
 
@@ -271,6 +286,29 @@ Each line is one function: **flag** = it holds sink calls that must be reported,
 - `branches/branches.go` `templateOrConstant`: quiet 1
 - `branches/branches.go` `rawOnlyLogged`: quiet 1
 
+## crosspkg: concrete functions and methods of other packages (source side `crosspkg/reqinfo`, sink side `crosspkg/metrics`, callers `crosspkg/caller`)
+
+The helper packages are run as their own roots (their sinks stay quiet) and are analyzed again as dependencies of `crosspkg/caller`.
+
+- `crosspkg/metrics/metrics.go` `Observe`: quiet 1
+- `crosspkg/metrics/metrics.go` `ObserveStatus`: quiet 1
+- `crosspkg/metrics/metrics.go` `Recorder.Record`: quiet 1
+- `crosspkg/caller/caller.go` `sourceHelper`: flag 1
+- `crosspkg/caller/caller.go` `sourceHelperChain`: flag 1
+- `crosspkg/caller/caller.go` `sourceMultiResult`: flag 1
+- `crosspkg/caller/caller.go` `sourceMethod`: flag 1
+- `crosspkg/caller/caller.go` `constantHelper`: quiet 1
+- `crosspkg/caller/caller.go` `normalizedHelper`: quiet 1
+- `crosspkg/caller/caller.go` `sourceInterface`: quiet 1
+- `crosspkg/caller/caller.go` `sinkHelper`: flag 1
+- `crosspkg/caller/caller.go` `sinkHelperChain`: flag 1
+- `crosspkg/caller/caller.go` `sinkHelperParam`: flag 1, quiet 1
+- `crosspkg/caller/caller.go` `sinkMethod`: flag 1
+- `crosspkg/caller/caller.go` `sinkHelperBounded`: quiet 2
+- `crosspkg/caller/caller.go` `sinkInterface`: quiet 1
+- `crosspkg/caller/caller.go` `bothSides`: flag 1
+- `crosspkg/caller/caller.go` `observeLocal`: flag 1
+
 ## guards: guards: switch/== constants, read-only allowlist map literal, constant-only normalizer
 
 - `guards/guards.go` `switchConstants`: quiet 1
@@ -319,7 +357,7 @@ Each line is one function: **flag** = it holds sink calls that must be reported,
 
 ## suppression: //cardinalint:ignore <reason>
 
-`noReasonAbove` and `noReasonSameLine` also expect one `cardinalint:ignore needs a reason` diagnostic each (169 expected diagnostics in all).
+`noReasonAbove` and `noReasonSameLine` also expect one `cardinalint:ignore needs a reason` diagnostic each (187 expected diagnostics in all).
 
 - `suppression/suppression.go` `lineAbove`: quiet 1
 - `suppression/suppression.go` `sameLine`: quiet 1
@@ -352,6 +390,11 @@ Each line is one function: **flag** = it holds sink calls that must be reported,
 ## realbugs/lunar: real bug: proxied URL via struct + interface -> recorder interface (-sinks)
 
 - `realbugs/lunar/lunar.go` `proxy.ServeHTTP`: flag 1 ([evidence](https://github.com/TheLunarCompany/lunar/blob/d93aa16f0e1bc810cbf1c62b880bed2510b38787/proxy/src/services/lunar-engine/streams/types/request.util.go#L200))
+
+## realbugs/dskit: real bug: cluster label read in package clusterutil (header / incoming gRPC metadata), recorded when not in the allowlist
+
+- `realbugs/dskit/middleware/http_cluster.go` `checkClusterFromRequest`: flag 1, quiet 2 ([evidence](https://github.com/grafana/dskit/blob/238db5271da146d72ed23ab316fc3f65742058e5/middleware/http_cluster.go#L189))
+- `realbugs/dskit/middleware/grpc_cluster.go` `checkClusterFromIncomingContext`: flag 1, quiet 2 ([evidence](https://github.com/grafana/dskit/blob/238db5271da146d72ed23ab316fc3f65742058e5/middleware/grpc_cluster.go#L135))
 
 ## fpguards/sei: guarded FP: allowlist-map RPC method buckets
 

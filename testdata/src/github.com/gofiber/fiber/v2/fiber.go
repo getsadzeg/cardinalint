@@ -7,8 +7,13 @@ import "github.com/valyala/fasthttp"
 
 type Handler = func(*Ctx) error
 
+// ErrorHandler defines a function that will process all errors returned
+// from any handlers in the stack.
+type ErrorHandler = func(*Ctx, error) error
+
 const (
 	StatusNotFound            = 404
+	StatusMethodNotAllowed    = 405
 	StatusInternalServerError = 500
 
 	HeaderUserAgent = "User-Agent"
@@ -22,6 +27,31 @@ type Error struct {
 
 func (e *Error) Error() string { return e.Message }
 
+// NewError creates a new Error instance with an optional message.
+func NewError(code int, message ...string) *Error { return &Error{Code: code} }
+
+// Sentinel errors (helpers.go). The router does NOT return ErrNotFound for
+// an unmatched request: it returns a fresh NewError(StatusNotFound, "Cannot
+// GET /path") (router.go), so errors.Is(err, ErrNotFound) is false there.
+// For a path registered only under other methods it returns the
+// ErrMethodNotAllowed sentinel itself.
+var (
+	ErrNotFound         = NewError(StatusNotFound)
+	ErrMethodNotAllowed = NewError(StatusMethodNotAllowed)
+)
+
+// Config is a struct holding the server settings.
+type Config struct {
+	// ErrorHandler is executed when an error is returned from fiber.Handler.
+	ErrorHandler ErrorHandler `json:"-"`
+}
+
+// Router defines all router handle interface, including app and group router.
+type Router interface {
+	Use(args ...interface{}) Router
+	Get(path string, handlers ...Handler) Router
+}
+
 type Route struct {
 	Method   string
 	Name     string
@@ -31,8 +61,29 @@ type Route struct {
 }
 
 type App struct {
-	stack [][]*Route
+	stack  [][]*Route
+	config Config
 }
+
+// New creates a new Fiber named instance.
+func New(config ...Config) *App {
+	app := &App{}
+	if len(config) > 0 {
+		app.config = config[0]
+	}
+	return app
+}
+
+// Use registers a middleware route that will match requests with the
+// provided prefix (optional, "/" by default).
+func (app *App) Use(args ...interface{}) Router { return app }
+
+// Get registers a route for GET methods.
+func (app *App) Get(path string, handlers ...Handler) Router { return app }
+
+// ErrorHandler is the application's method in charge of finding the
+// appropriate handler for the given request.
+func (app *App) ErrorHandler(ctx *Ctx, err error) error { return app.config.ErrorHandler(ctx, err) }
 
 // GetRoutes returns all registered routes.
 func (app *App) GetRoutes(filterUseOption ...bool) []Route { return nil }
@@ -66,9 +117,12 @@ func (c *Ctx) Hostname() string { return "" }
 // Route returns the matched Route struct. In v2.52.16, c.route is the last
 // route whose handler ran: in a middleware after c.Next() on a request that
 // matched no route, that is the middleware's own route (for app.Use, Path
-// "/"). Only when no route ran at all (the ErrorHandler of an app without
-// middleware) is c.route nil, and then Path is the raw original path.
-// testdata/witness/fiberroute shows both at runtime.
+// "/"), and so it is in the ErrorHandler of an app with middleware. Only
+// when no route ran at all (the ErrorHandler of an app without middleware)
+// is c.route nil, and then Path is the raw original path. The ErrorHandler
+// then receives a *Error with Code 404, or ErrMethodNotAllowed (405) when
+// the path is registered under another method. testdata/witness/fiberroute
+// shows this at runtime.
 func (c *Ctx) Route() *Route {
 	if c.route == nil {
 		return &Route{Path: c.path, Method: c.method}
@@ -79,6 +133,9 @@ func (c *Ctx) Route() *Route {
 func (c *Ctx) Method(override ...string) string { return c.method }
 
 func (c *Ctx) Next() error { return nil }
+
+// SendStatus sets the HTTP status code.
+func (c *Ctx) SendStatus(status int) error { return nil }
 
 // Params is used to get the route parameters.
 func (c *Ctx) Params(key string, defaultValue ...string) string { return "" }

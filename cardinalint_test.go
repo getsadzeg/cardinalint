@@ -42,6 +42,13 @@ var cases = []string{
 	"tracking_closures",
 	"branches",
 
+	// Tracking across packages through concrete functions and methods
+	// (go/analysis facts). Each package is its own root here; the helper
+	// packages are also analyzed as dependencies of crosspkg/caller.
+	"crosspkg/reqinfo",
+	"crosspkg/metrics",
+	"crosspkg/caller",
+
 	// Not sources, or bounded.
 	"guards",
 	"outgoing",
@@ -55,6 +62,7 @@ var cases = []string{
 	"realbugs/echocontrib",
 	"realbugs/ginprometheus",
 	"realbugs/gf",
+	"realbugs/dskit/middleware", // label read in realbugs/dskit/clusterutil
 
 	// Guarded false positives from the study.
 	"fpguards/sei",

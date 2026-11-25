@@ -1,0 +1,99 @@
+package cardinalint_test
+
+import (
+	"testing"
+
+	"golang.org/x/tools/go/analysis/analysistest"
+
+	"github.com/getsadzeg/cardinalint"
+)
+
+// Case packages under testdata/src, analyzed without -sinks.
+// testdata/CASES.md lists every case.
+var cases = []string{
+	// Sources per framework.
+	"nethttp",
+	"gorilla",
+	"chi",
+	"gin",
+	"echo",
+	"fasthttp",
+	"fiber",
+	"gf",
+
+	// Sinks.
+	"prometheusapis",
+	"otel",
+	"spans",
+
+	// Tracking inside one package.
+	"tracking_locals",
+	"tracking_calls",
+	"tracking_maps",
+	"tracking_slices",
+	"tracking_fields",
+	"tracking_closures",
+	"branches",
+
+	// Not sources, or bounded.
+	"guards",
+	"outgoing",
+	"unknown_origin",
+	"wrappers_noconfig",
+
+	"suppression",
+
+	// Real bugs from the study that need no configuration.
+	"realbugs/bifrost",
+	"realbugs/echocontrib",
+	"realbugs/ginprometheus",
+	"realbugs/gf",
+
+	// Guarded false positives from the study.
+	"fpguards/sei",
+	"fpguards/scion",
+	"fpguards/bloodhound",
+}
+
+func TestCases(t *testing.T) {
+	for _, pkg := range cases {
+		t.Run(pkg, func(t *testing.T) {
+			analysistest.Run(t, analysistest.TestData(), cardinalint.Analyzer, pkg)
+		})
+	}
+}
+
+// sinks declares wrapper sinks for the packages in TestSinksFlag.
+const sinks = "gofr.dev/pkg/gofr/container.Metrics.RecordHistogram:3," +
+	"gofr.dev/pkg/gofr/container.Metrics.IncrementCounter:2," +
+	"wrappers.recorder.Observe:1," +
+	"wrappers.emit:1," +
+	"realbugs/gofr.metrics.RecordHistogram:3," +
+	"realbugs/lunar.metricsRecorder.RecordAPICall:1"
+
+func TestSinksFlag(t *testing.T) {
+	setFlag(t, "sinks", sinks)
+	for _, pkg := range []string{"wrappers", "realbugs/gofr", "realbugs/lunar"} {
+		t.Run(pkg, func(t *testing.T) {
+			analysistest.Run(t, analysistest.TestData(), cardinalint.Analyzer, pkg)
+		})
+	}
+}
+
+// setFlag sets an analyzer flag for one test and restores it afterwards.
+func setFlag(t *testing.T, name, value string) {
+	t.Helper()
+	f := cardinalint.Analyzer.Flags.Lookup(name)
+	if f == nil {
+		t.Fatalf("analyzer has no -%s flag", name)
+	}
+	old := f.Value.String()
+	if err := cardinalint.Analyzer.Flags.Set(name, value); err != nil {
+		t.Fatalf("set -%s: %v", name, err)
+	}
+	t.Cleanup(func() {
+		if err := cardinalint.Analyzer.Flags.Set(name, old); err != nil {
+			t.Errorf("restore -%s: %v", name, err)
+		}
+	})
+}

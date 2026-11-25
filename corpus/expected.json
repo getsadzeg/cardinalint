@@ -2394,7 +2394,7 @@
         "detail": "fiber Ctx.Route().Path; fallback fiber Ctx.Path() when route path is \"/\"",
         "verdict": "bounded",
         "in_scope": true,
-        "reason": "fiber c.Route().Path with c.Path() fallback, guarded by membership in registeredRoutes built from app.GetRoutes(); must not be flagged",
+        "reason": "fiber c.Route().Path in middleware (bounded), with a raw c.Path() fallback that is guarded by membership in registeredRoutes built from app.GetRoutes(); must not be flagged",
         "study_reason": "raw-path fallback only survives if equal to a registered route"
       }
     ]
@@ -2434,7 +2434,7 @@
         "detail": "fiber Ctx.Route().Path; fallback fiber Ctx.Path() when route path is \"/\"",
         "verdict": "bounded",
         "in_scope": true,
-        "reason": "fiber c.Route().Path with c.Path() fallback, guarded by membership in registeredRoutes built from app.GetRoutes(); must not be flagged",
+        "reason": "fiber c.Route().Path in middleware (bounded), with a raw c.Path() fallback that is guarded by membership in registeredRoutes built from app.GetRoutes(); must not be flagged",
         "study_reason": "raw-path fallback only survives if equal to a registered route"
       }
     ]
@@ -5054,7 +5054,7 @@
         "detail": "fiber Ctx.Route().Path via routePattern()",
         "verdict": "bounded",
         "in_scope": true,
-        "reason": "fiber c.Route().Path via routePattern(), which returns \"\" unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)",
+        "reason": "fiber v3 c.Route().Path in middleware (bounded) via routePattern(), which also returns \"\" unless c.Matched() and the route has handlers; must not be flagged",
         "study_reason": "registered route pattern only"
       },
       {
@@ -5144,7 +5144,7 @@
         "detail": "fiber Ctx.Route().Path via routePattern()",
         "verdict": "bounded",
         "in_scope": true,
-        "reason": "fiber c.Route().Path via routePattern(), which returns \"\" unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)",
+        "reason": "fiber v3 c.Route().Path in middleware (bounded) via routePattern(), which also returns \"\" unless c.Matched() and the route has handlers; must not be flagged",
         "study_reason": "registered route pattern only"
       },
       {
@@ -5204,7 +5204,7 @@
         "detail": "fiber Ctx.Route().Path via pathLabel(); unmatched -\u003e configured unmatchedLabel constant",
         "verdict": "bounded",
         "in_scope": true,
-        "reason": "fiber c.Route().Path via pathLabel(), which returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)",
+        "reason": "fiber v3 c.Route().Path in middleware (bounded) via pathLabel(), which also returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged",
         "study_reason": "registered route pattern only"
       },
       {
@@ -5334,7 +5334,7 @@
         "detail": "fiber Ctx.Route().Path via pathLabel(); unmatched -\u003e configured unmatchedLabel constant",
         "verdict": "bounded",
         "in_scope": true,
-        "reason": "fiber c.Route().Path via pathLabel(), which returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)",
+        "reason": "fiber v3 c.Route().Path in middleware (bounded) via pathLabel(), which also returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged",
         "study_reason": "registered route pattern only"
       },
       {
@@ -5384,7 +5384,7 @@
         "detail": "fiber Ctx.Route().Path via pathLabel(); unmatched -\u003e configured unmatchedLabel constant",
         "verdict": "bounded",
         "in_scope": true,
-        "reason": "fiber c.Route().Path via pathLabel(), which returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)",
+        "reason": "fiber v3 c.Route().Path in middleware (bounded) via pathLabel(), which also returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged",
         "study_reason": "registered route pattern only"
       },
       {
@@ -5434,7 +5434,7 @@
         "detail": "fiber Ctx.Route().Path via pathLabel(); unmatched -\u003e configured unmatchedLabel constant",
         "verdict": "bounded",
         "in_scope": true,
-        "reason": "fiber c.Route().Path via pathLabel(), which returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)",
+        "reason": "fiber v3 c.Route().Path in middleware (bounded) via pathLabel(), which also returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged",
         "study_reason": "registered route pattern only"
       },
       {
@@ -10546,7 +10546,7 @@
         "detail": "grpc peer IA via peerToLabel() switch",
         "verdict": "bounded",
         "in_scope": false,
-        "reason": "gRPC peer address or gRPC request field (gRPC is not a v1 source framework)",
+        "reason": "gRPC peer address or gRPC request message field (v1 gRPC sources are incoming metadata only)",
         "study_reason": "normalizer"
       },
       {
@@ -10576,7 +10576,7 @@
         "detail": "grpc peer IA via peerToLabel() switch",
         "verdict": "bounded",
         "in_scope": false,
-        "reason": "gRPC peer address or gRPC request field (gRPC is not a v1 source framework)",
+        "reason": "gRPC peer address or gRPC request message field (v1 gRPC sources are incoming metadata only)",
         "study_reason": "normalizer"
       },
       {
@@ -10606,7 +10606,7 @@
         "detail": "SegmentsRequest.DstIsdAs (client-supplied) -\u003e addr.ISD (uint16).String()",
         "verdict": "unclear",
         "in_scope": false,
-        "reason": "gRPC peer address or gRPC request field (gRPC is not a v1 source framework)",
+        "reason": "gRPC peer address or gRPC request message field (v1 gRPC sources are incoming metadata only)",
         "study_reason": "client-controlled but limited to 16-bit ISD space (\u003c=65536 values)"
       },
       {
@@ -10636,7 +10636,7 @@
         "detail": "grpc peer addr via trustmetrics.PeerToLabel()",
         "verdict": "bounded",
         "in_scope": false,
-        "reason": "gRPC peer address or gRPC request field (gRPC is not a v1 source framework)",
+        "reason": "gRPC peer address or gRPC request message field (v1 gRPC sources are incoming metadata only)",
         "study_reason": "normalizer"
       },
       {

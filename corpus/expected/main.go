@@ -9,20 +9,28 @@
 //
 // v1 scope: a label value whose origin is client-controlled data of an
 // incoming server request (net/http, gorilla, chi, gin, echo, fasthttp,
-// fiber, gf) reaching a Prometheus or OpenTelemetry label, within one package
-// (through maps, slices, struct fields, closures, funcs stored in fields and
-// branches), or across an interface only when repos.json supplies a -sinks
-// entry. Sources:
+// fiber, gf, and gRPC incoming metadata) reaching a Prometheus or
+// OpenTelemetry label, within one package (through maps, slices, struct
+// fields, closures, funcs stored in fields and branches), across packages
+// through concrete (non-interface) functions and methods on either side
+// (a helper in another package of the module or a dependency that returns
+// a source value, or that passes a parameter to a sink), or across an
+// interface only when repos.json supplies a -sinks entry. Sources:
 //   - raw URL path and Host;
 //   - URL path parameters (mux.Vars, chi.URLParam, gin/echo c.Param, fiber
 //     c.Params, r.PathValue, gf path params);
 //   - any request header (User-Agent, Referer, X-Forwarded-*, custom ones);
+//   - gRPC incoming metadata (metadata.FromIncomingContext,
+//     ValueFromIncomingContext);
 //   - client IP (RemoteAddr, ClientIP/RealIP/IP accessors);
-//   - fiber c.Route().Path, which is the raw path for unmatched requests,
-//     unless the code handles the no-match case.
+//   - fiber c.Route().Path inside a function registered as the app's
+//     ErrorHandler (raw path or "/" for unmatched requests), unless a branch
+//     replaces it with a constant for both 404 and 405. Elsewhere
+//     (handlers, middleware) it is a route template.
 //
 // Out of scope: query parameters, bodies, domain IDs, err.Error(), RPC
-// method names and RPC frameworks (gRPC, drpc, dubbo, go-micro), outgoing
+// method names, gRPC values other than incoming metadata (peer address,
+// request messages), other RPC frameworks (drpc, dubbo, go-micro), outgoing
 // client requests, Kubernetes fields, config-only dimensions, and values
 // that reach the request only through an interface defined in another repo
 // or module (a source-side interface hop, which -sinks cannot bridge).
@@ -86,9 +94,9 @@ var rules = []*decision{
 	{repo: "gogf/gf", label: "server.address", inScope: true, reason: "incoming ghttp Request.Host; crosses the gmetric interface, caught at the ghttp call via -sinks"},
 	{repo: "gogf/gf", label: "http.route", inScope: true, reason: "ghttp Router.Uri with raw URL.Path fallback; crosses the gmetric interface, caught at the ghttp call via -sinks"},
 	{repo: "restic/rest-server", label: "repo", inScope: true, reason: "incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)"},
-	{repo: "ansrivas/fiberprometheus", label: "path", inScope: true, reason: "fiber c.Route().Path with c.Path() fallback, guarded by membership in registeredRoutes built from app.GetRoutes(); must not be flagged"},
-	{repo: "gofiber/contrib", label: "http.route", inScope: true, reason: "fiber c.Route().Path via routePattern(), which returns \"\" unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)"},
-	{repo: "gofiber/contrib", label: "path", inScope: true, reason: "fiber c.Route().Path via pathLabel(), which returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)"},
+	{repo: "ansrivas/fiberprometheus", label: "path", inScope: true, reason: "fiber c.Route().Path in middleware (bounded), with a raw c.Path() fallback that is guarded by membership in registeredRoutes built from app.GetRoutes(); must not be flagged"},
+	{repo: "gofiber/contrib", label: "http.route", inScope: true, reason: "fiber v3 c.Route().Path in middleware (bounded) via routePattern(), which also returns \"\" unless c.Matched() and the route has handlers; must not be flagged"},
+	{repo: "gofiber/contrib", label: "path", inScope: true, reason: "fiber v3 c.Route().Path in middleware (bounded) via pathLabel(), which also returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged"},
 	{repo: "go-kratos/kratos", label: "operation", reason: "kratos Transporter.Operation(): gorilla route template or protobuf operation constant; the raw-path fallback is unreachable for middleware and sits behind kratos' transport interface"},
 	{repo: "beego/beego", label: "pattern", reason: "beego registered router pattern, constant when unmatched (route template, not a source)"},
 	{repo: "beego/beego", label: "path", reason: "outgoing client request URL"},
@@ -96,7 +104,7 @@ var rules = []*decision{
 	{repo: "zeromicro/go-zero", label: "path (httpc client)", reason: "outgoing client request URL"},
 	{repo: "SpecterOps/BloodHound", label: "handler", reason: "gorilla route template normalized to a constant for unmatched/unmarked routes (not a source)"},
 	{repo: "open-telemetry/opentelemetry-go-contrib", label: "rpc.method", reason: "gRPC method name (RPC method names are out of scope)"},
-	{repo: "scionproto/scion", label: "", reason: "gRPC peer address or gRPC request field (gRPC is not a v1 source framework)"},
+	{repo: "scionproto/scion", label: "", reason: "gRPC peer address or gRPC request message field (v1 gRPC sources are incoming metadata only)"},
 	{repo: "sei-protocol/sei-chain", label: "method_namespace", reason: "RPC method name from the JSON-RPC request body"},
 	{repo: "TheLunarCompany/lunar", label: "url (discovery", reason: "normalized URL read back from the aggregation file, not a request"},
 	{repo: "TheLunarCompany/lunar", label: "url/consumer_tag", reason: "normalized URL read back from the aggregation file, not a request"},
@@ -115,8 +123,8 @@ var rules = []*decision{
 	{repo: "goravel/framework", label: "", reason: "request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)"},
 	{repo: "micro/go-micro", label: "service", reason: "Micro-Service header of go-micro's own RPC transport, read through the server.Request interface (not a v1 source framework)"},
 	{repo: "strukturag/nextcloud-spreed-signaling", label: "type", reason: "field of a websocket JSON message (body)"},
-	{repo: "grafana/dskit", label: "request_cluster_validation_label", file: "middleware/grpc_cluster.go", reason: "gRPC metadata value (gRPC is not a v1 source framework)"},
-	{repo: "grafana/dskit", label: "request_cluster_validation_label", file: "middleware/http_cluster.go", reason: "net/http request header, but read in package clusterutil (GetClusterFromRequest) and returned to middleware: a cross-package concrete call on the source side, outside v1's one-package flow"},
+	{repo: "grafana/dskit", label: "request_cluster_validation_label", file: "middleware/grpc_cluster.go", inScope: true, reason: "gRPC incoming metadata read in package clusterutil (GetClusterFromIncomingContext) and returned to middleware (cross-package concrete call); recorded only when not in the allowed list"},
+	{repo: "grafana/dskit", label: "request_cluster_validation_label", file: "middleware/http_cluster.go", inScope: true, reason: "net/http request header read in package clusterutil (GetClusterFromRequest) and returned to middleware (cross-package concrete call); recorded only when not in the allowed list"},
 	{repo: "grafana/dskit", label: "protocol/method", reason: "gRPC FullMethodName (RPC method names are out of scope)"},
 	{repo: "grafana/dskit", label: "protocol/route", reason: "dskit route name from the gorilla mux RouteInjector (route template), \"<unknown-route>\" otherwise"},
 	{repo: "grafana/dskit", label: "route", reason: "dskit route name from the gorilla mux RouteInjector (route template), \"notfound\"/\"other\" otherwise"},

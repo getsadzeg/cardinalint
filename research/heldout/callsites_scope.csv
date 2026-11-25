@@ -229,7 +229,7 @@ H227,strukturag/nextcloud-spreed-signaling,grpc/client.go,330,method,constant/li
 H228,strukturag/nextcloud-spreed-signaling,grpc/client.go,346,method,constant/literal,bounded,false,false,constant value
 H229,strukturag/nextcloud-spreed-signaling,grpc/client.go,382,method,constant/literal,bounded,false,false,constant value
 HS1,grafana/dskit,middleware/grpc_cluster.go,135,protocol/method/expected_cluster,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
-HS2,grafana/dskit,middleware/grpc_cluster.go,135,request_cluster_validation_label,raw request data,unbounded,false,false,gRPC metadata value (gRPC is not a v1 source framework)
+HS2,grafana/dskit,middleware/grpc_cluster.go,135,request_cluster_validation_label,raw request data,unbounded,false,true,gRPC incoming metadata read in package clusterutil (GetClusterFromIncomingContext) and returned to middleware (cross-package concrete call); recorded only when not in the allowed list
 HS3,grafana/dskit,middleware/grpc_cluster.go,148,protocol/method/expected_cluster,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
 HS4,grafana/dskit,middleware/grpc_cluster.go,160,protocol/method/expected_cluster,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
 HS5,grafana/dskit,middleware/grpc_instrumentation.go,34,method,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
@@ -248,7 +248,7 @@ HS17,grafana/dskit,middleware/grpc_stats.go,71,protocol/method,raw request data,
 HS18,grafana/dskit,middleware/grpc_stats.go,72,protocol/method,raw request data,unbounded,false,false,gRPC FullMethodName (RPC method names are out of scope)
 HS19,grafana/dskit,middleware/grpc_stats.go,73,protocol/method,raw request data,unbounded,false,false,gRPC FullMethodName (RPC method names are out of scope)
 HS20,grafana/dskit,middleware/http_cluster.go,189,protocol/route/expected_cluster,route template,bounded,false,false,"dskit route name from the gorilla mux RouteInjector (route template), ""<unknown-route>"" otherwise"
-HS21,grafana/dskit,middleware/http_cluster.go,189,request_cluster_validation_label,raw request data,unbounded,false,false,"net/http request header, but read in package clusterutil (GetClusterFromRequest) and returned to middleware: a cross-package concrete call on the source side, outside v1's one-package flow"
+HS21,grafana/dskit,middleware/http_cluster.go,189,request_cluster_validation_label,raw request data,unbounded,false,true,net/http request header read in package clusterutil (GetClusterFromRequest) and returned to middleware (cross-package concrete call); recorded only when not in the allowed list
 HS22,grafana/dskit,middleware/http_cluster.go,202,protocol/route/expected_cluster,route template,bounded,false,false,"dskit route name from the gorilla mux RouteInjector (route template), ""<unknown-route>"" otherwise"
 HS23,grafana/dskit,middleware/http_cluster.go,214,protocol/route/expected_cluster,route template,bounded,false,false,"dskit route name from the gorilla mux RouteInjector (route template), ""<unknown-route>"" otherwise"
 HS24,grafana/dskit,middleware/http_connection_ttl_middleware.go,140,reason,constant/literal,bounded,false,false,constant value

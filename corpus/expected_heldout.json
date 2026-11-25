@@ -2345,7 +2345,7 @@
     "sink_api": "CounterVec.WithLabelValues",
     "verdict": "unbounded",
     "set": "heldout",
-    "in_scope": false,
+    "in_scope": true,
     "rows": [
       {
         "id": "HS1",
@@ -2363,8 +2363,8 @@
         "origin": "raw request data",
         "detail": "reqCluster = clusterutil.GetClusterFromIncomingContext(ctx): gRPC metadata value sent by the client",
         "verdict": "unbounded",
-        "in_scope": false,
-        "reason": "gRPC metadata value (gRPC is not a v1 source framework)",
+        "in_scope": true,
+        "reason": "gRPC incoming metadata read in package clusterutil (GetClusterFromIncomingContext) and returned to middleware (cross-package concrete call); recorded only when not in the allowed list",
         "study_reason": "any client-sent cluster-validation metadata value that does not match becomes a series"
       }
     ]
@@ -2656,7 +2656,7 @@
     "sink_api": "CounterVec.WithLabelValues",
     "verdict": "unbounded",
     "set": "heldout",
-    "in_scope": false,
+    "in_scope": true,
     "rows": [
       {
         "id": "HS20",
@@ -2674,8 +2674,8 @@
         "origin": "raw request data",
         "detail": "reqCluster = clusterutil.GetClusterFromRequest(r): HTTP request header ClusterValidationLabelHeader",
         "verdict": "unbounded",
-        "in_scope": false,
-        "reason": "net/http request header, but read in package clusterutil (GetClusterFromRequest) and returned to middleware: a cross-package concrete call on the source side, outside v1's one-package flow",
+        "in_scope": true,
+        "reason": "net/http request header read in package clusterutil (GetClusterFromRequest) and returned to middleware (cross-package concrete call); recorded only when not in the allowed list",
         "study_reason": "any client-sent cluster-validation header value that does not match becomes a series"
       }
     ]

@@ -1,12 +1,12 @@
 # cardinalint corpus scorecard
 
-Generated 2026-11-25T15:12:50Z from cardinalint `0848406-dirty` by `go run ./corpus/score`.
+Generated 2026-11-25T15:27:34Z from cardinalint `d5d8036-dirty` by `go run ./corpus/score`.
 
 The sets are scored separately. **Study**: the study's repos plus the anchors; the analyzer is developed against it. **Held-out**: repos labelled before the analyzer existed (`research/heldout/`); it is only scored, never used for tuning.
 
 | | Study set | Held-out set |
 |---|---|---|
-| In-scope unbounded findings caught | **0 / 20** | **0 / 0** |
+| In-scope unbounded findings caught | **0 / 20** | **0 / 2** |
 | False alarms on bounded sinks (target 0) | **0** | **0** |
 | Flags on unclear sinks (review) | 0 | 0 |
 | Flags on out-of-scope unbounded sinks | 0 | 0 |
@@ -40,14 +40,14 @@ The sets are scored separately. **Study**: the study's repos plus the anchors; t
 
 ### Other in-scope rows (bounded must stay quiet; unclear for review) (17)
 
-- quiet `ansrivas/fiberprometheus` middleware.go:289 `path` (S40 bounded): fiber c.Route().Path with c.Path() fallback, guarded by membership in registeredRoutes built from app.GetRoutes(); must not be flagged
-- quiet `ansrivas/fiberprometheus` middleware.go:295 `path` (S41 bounded): fiber c.Route().Path with c.Path() fallback, guarded by membership in registeredRoutes built from app.GetRoutes(); must not be flagged
-- quiet `gofiber/contrib` v3/otel/metrics.go:192 `http.route` (S60 bounded): fiber c.Route().Path via routePattern(), which returns "" unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)
-- quiet `gofiber/contrib` v3/otel/metrics.go:205 `http.route` (S61 bounded): fiber c.Route().Path via routePattern(), which returns "" unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)
-- quiet `gofiber/contrib` v3/prometheus/prometheus.go:103 `path` (S78 bounded): fiber c.Route().Path via pathLabel(), which returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)
-- quiet `gofiber/contrib` v3/prometheus/prometheus.go:1122 `path` (S79 bounded): fiber c.Route().Path via pathLabel(), which returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)
-- quiet `gofiber/contrib` v3/prometheus/prometheus.go:1125 `path` (S80 bounded): fiber c.Route().Path via pathLabel(), which returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)
-- quiet `gofiber/contrib` v3/prometheus/prometheus.go:1130 `path` (S81 bounded): fiber c.Route().Path via pathLabel(), which returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)
+- quiet `ansrivas/fiberprometheus` middleware.go:289 `path` (S40 bounded): fiber c.Route().Path in middleware (bounded), with a raw c.Path() fallback that is guarded by membership in registeredRoutes built from app.GetRoutes(); must not be flagged
+- quiet `ansrivas/fiberprometheus` middleware.go:295 `path` (S41 bounded): fiber c.Route().Path in middleware (bounded), with a raw c.Path() fallback that is guarded by membership in registeredRoutes built from app.GetRoutes(); must not be flagged
+- quiet `gofiber/contrib` v3/otel/metrics.go:192 `http.route` (S60 bounded): fiber v3 c.Route().Path in middleware (bounded) via routePattern(), which also returns "" unless c.Matched() and the route has handlers; must not be flagged
+- quiet `gofiber/contrib` v3/otel/metrics.go:205 `http.route` (S61 bounded): fiber v3 c.Route().Path in middleware (bounded) via routePattern(), which also returns "" unless c.Matched() and the route has handlers; must not be flagged
+- quiet `gofiber/contrib` v3/prometheus/prometheus.go:103 `path` (S78 bounded): fiber v3 c.Route().Path in middleware (bounded) via pathLabel(), which also returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged
+- quiet `gofiber/contrib` v3/prometheus/prometheus.go:1122 `path` (S79 bounded): fiber v3 c.Route().Path in middleware (bounded) via pathLabel(), which also returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged
+- quiet `gofiber/contrib` v3/prometheus/prometheus.go:1125 `path` (S80 bounded): fiber v3 c.Route().Path in middleware (bounded) via pathLabel(), which also returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged
+- quiet `gofiber/contrib` v3/prometheus/prometheus.go:1130 `path` (S81 bounded): fiber v3 c.Route().Path in middleware (bounded) via pathLabel(), which also returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged
 - quiet `restic/rest-server` metrics.go:71 `repo` (S236 unclear): incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)
 - quiet `restic/rest-server` metrics.go:72 `repo` (S237 unclear): incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)
 - quiet `restic/rest-server` metrics.go:74 `repo` (S238 unclear): incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)
@@ -78,39 +78,39 @@ None.
 
 | Repo | Status | Caught/in-scope | Diagnostics | Seconds |
 |---|---|---|---|---|
-| ansrivas/fiberprometheus | ok | 0/0 | 0 | 2 |
-| anywherelan/awl | ok | 0/0 | 0 | 2 |
+| ansrivas/fiberprometheus | ok | 0/0 | 0 | 1 |
+| anywherelan/awl | ok | 0/0 | 0 | 1 |
 | beego/beego | ok | 0/0 | 0 | 1 |
 | cerbos/cerbos | ok | 0/0 | 0 | 2 |
-| criyle/go-judge | ok | 0/0 | 0 | 3 |
-| element-hq/dendrite | ok | 0/0 | 0 | 6 |
-| fission/fission | ok | 0/0 | 0 | 4 |
+| criyle/go-judge | ok | 0/0 | 0 | 2 |
+| element-hq/dendrite | ok | 0/0 | 0 | 3 |
+| fission/fission | ok | 0/0 | 0 | 2 |
 | go-kratos/kratos | ok | 0/0 | 0 | 1 |
-| gofiber/contrib | ok | 0/0 | 0 | 3 |
-| gogf/gf | ok | 0/4 | 0 | 4 |
-| grafana/tempo | ok | 0/0 | 0 | 13 |
+| gofiber/contrib | ok | 0/0 | 0 | 2 |
+| gogf/gf | ok | 0/4 | 0 | 3 |
+| grafana/tempo | ok | 0/0 | 0 | 6 |
 | grafana/tns | ok | 0/0 | 0 | 1 |
 | grpc-ecosystem/go-grpc-middleware | ok | 0/0 | 0 | 1 |
-| kalbasit/ncps | errors | 0/0 | 0 | 4 |
-| kubernetes/kubernetes | ok | 0/0 | 0 | 10 |
-| labstack/echo-contrib | ok | 0/8 | 0 | 2 |
-| matrixorigin/matrixone | errors | 0/0 | 0 | 13 |
-| mulgadc/spinifex | ok | 0/0 | 0 | 8 |
+| kalbasit/ncps | errors | 0/0 | 0 | 2 |
+| kubernetes/kubernetes | ok | 0/0 | 0 | 3 |
+| labstack/echo-contrib | ok | 0/8 | 0 | 1 |
+| matrixorigin/matrixone | errors | 0/0 | 0 | 6 |
+| mulgadc/spinifex | ok | 0/0 | 0 | 3 |
 | open-telemetry/opentelemetry-go-contrib | ok | 0/0 | 0 | 3 |
-| owenthereal/upterm | ok | 0/0 | 0 | 2 |
+| owenthereal/upterm | ok | 0/0 | 0 | 1 |
 | redis/go-redis | ok | 0/0 | 0 | 2 |
 | restic/rest-server | ok | 0/0 | 0 | 1 |
-| SaiDotFun/nibiru | ok | 0/0 | 0 | 2 |
-| scionproto/scion | ok | 0/0 | 0 | 2 |
-| sei-protocol/sei-chain | errors | 0/0 | 0 | 6 |
+| SaiDotFun/nibiru | ok | 0/0 | 0 | 1 |
+| scionproto/scion | ok | 0/0 | 0 | 1 |
+| sei-protocol/sei-chain | errors | 0/0 | 0 | 5 |
 | SpecterOps/BloodHound | ok | 0/0 | 0 | 2 |
 | thanos-io/thanos | ok | 0/0 | 0 | 4 |
 | TheLunarCompany/lunar | ok | 0/0 | 0 | 2 |
 | ytsaurus/ytsaurus | ok | 0/0 | 0 | 4 |
 | zeromicro/go-zero | ok | 0/0 | 0 | 2 |
-| zsais/go-gin-prometheus | ok | 0/3 | 0 | 2 |
-| maximhq/bifrost (anchor) | ok | 0/3 | 0 | 3 |
-| gofr-dev/gofr (anchor) | ok | 0/2 | 0 | 4 |
+| zsais/go-gin-prometheus | ok | 0/3 | 0 | 3 |
+| maximhq/bifrost (anchor) | ok | 0/3 | 0 | 6 |
+| gofr-dev/gofr (anchor) | ok | 0/2 | 0 | 8 |
 
 ### Load and type errors
 
@@ -126,7 +126,7 @@ None.
   - `github.com/kalbasit/ncps/pkg/cache: analysis error: failed prerequisites: buildssa@github.com/kalbasit/ncps/pkg/cache`
   - `github.com/kalbasit/ncps/pkg/lock: analysis error: failed prerequisites: buildssa@github.com/kalbasit/ncps/pkg/lock`
   - `github.com/kalbasit/ncps/pkg/ncps: analysis error: failed prerequisites: buildssa@github.com/kalbasit/ncps/pkg/ncps`
-- `matrixorigin/matrixone` module `.` (exit 1), 227 error line(s):
+- `matrixorigin/matrixone` module `.` (exit 1), 228 error line(s):
   - note (repos.json): Known load failure: pkg/cdc depends on matrixone cgo packages (pkg/common/malloc, bloomfilter, docfilter) whose C libraries are built by the repo Makefile; with CGO_ENABLED=0 pkg/cdc is ill-typed and skipped (no in-scope findings).
   - `pkg/common/mpool/mpool.go:1916:54: undefined: malloc.SimpleCAllocator`
   - `pkg/common/mpool/mpool.go:1921:16: undefined: malloc.NewSimpleCAllocator`
@@ -138,7 +138,7 @@ None.
   - `pkg/common/docfilter/filter.go:136:16: undefined: CRoaringFilter`
   - `pkg/common/docfilter/filter.go:138:16: undefined: Sorted64Filter`
   - `pkg/common/docfilter/key_payload.go:135:71: undefined: integerRange`
-  - … 217 more in scorecard.json
+  - … 218 more in scorecard.json
 - `sei-protocol/sei-chain` module `.` (exit 1), 4 error line(s):
   - note (repos.json): Known partial load failure: app and evmrpc depend on CosmWasm wasmvm, which is cgo-only (wasmvm.NewVM), so with CGO_ENABLED=0 those two packages are skipped; the other seven load (no in-scope findings).
   - `sei-wasmd/x/wasm/keeper/keeper.go:109:24: undefined: wasmvm.NewVM`
@@ -149,9 +149,10 @@ None.
 
 ## Held-out set
 
-### In-scope unbounded findings (0)
+### In-scope unbounded findings (2)
 
-None.
+- MISSED `grafana/dskit` middleware/grpc_cluster.go:135 `request_cluster_validation_label` (HS2): gRPC incoming metadata read in package clusterutil (GetClusterFromIncomingContext) and returned to middleware (cross-package concrete call); recorded only when not in the allowed list
+- MISSED `grafana/dskit` middleware/http_cluster.go:189 `request_cluster_validation_label` (HS21): net/http request header read in package clusterutil (GetClusterFromRequest) and returned to middleware (cross-package concrete call); recorded only when not in the allowed list
 
 ### Other in-scope rows (bounded must stay quiet; unclear for review) (0)
 
@@ -177,23 +178,23 @@ None.
 
 | Repo | Status | Caught/in-scope | Diagnostics | Seconds |
 |---|---|---|---|---|
-| anyproto/any-sync | ok | 0/0 | 0 | 1 |
-| apache/dubbo-go | ok | 0/0 | 0 | 1 |
-| civitai/civitai | ok | 0/0 | 0 | 2 |
+| anyproto/any-sync | ok | 0/0 | 0 | 2 |
+| apache/dubbo-go | ok | 0/0 | 0 | 2 |
+| civitai/civitai | ok | 0/0 | 0 | 3 |
 | encoredev/encore | ok | 0/0 | 0 | 2 |
-| flanksource/canary-checker | ok | 0/0 | 0 | 12 |
-| golang/exp | ok | 0/0 | 0 | 0 |
+| flanksource/canary-checker | ok | 0/0 | 0 | 23 |
+| golang/exp | ok | 0/0 | 0 | 1 |
 | goravel/framework | ok | 0/0 | 0 | 2 |
-| grafana/dskit | ok | 0/0 | 0 | 2 |
-| kubernetes-sigs/controller-runtime | ok | 0/0 | 0 | 3 |
+| grafana/dskit | ok | 0/2 | 0 | 2 |
+| kubernetes-sigs/controller-runtime | ok | 0/0 | 0 | 4 |
 | micro/go-micro | ok | 0/0 | 0 | 2 |
-| milvus-io/milvus | errors | 0/0 | 0 | 8 |
+| milvus-io/milvus | errors | 0/0 | 0 | 17 |
 | storj/storj | ok | 0/0 | 0 | 1 |
-| strukturag/nextcloud-spreed-signaling | ok | 0/0 | 0 | 2 |
+| strukturag/nextcloud-spreed-signaling | ok | 0/0 | 0 | 3 |
 
 ### Load and type errors
 
-- `milvus-io/milvus` module `.` (exit 1), 1322 error line(s):
+- `milvus-io/milvus` module `.` (exit 1), 1326 error line(s):
   - note (repos.json): Held-out. Known partial load failure: internal/storagev2/packed is cgo-only (milvus-storage C++ FFI), so with CGO_ENABLED=0 cmd/milvus, internal/coordinator and internal/datacoord/bulkimport are ill-typed and skipped (21 bounded rows); internal/cdc/replication/replicatestream loads (no in-scope rows).
   - `internal/storagev2/packed/milvus_table.go:50:11: undefined: FileInfo`
   - `internal/storagev2/packed/stats_resolver.go:51:28: undefined: ManifestStat`
@@ -205,4 +206,4 @@ None.
   - `internal/storagev2/packed/milvus_table.go:113:6: undefined: FileInfo`
   - `internal/storagev2/packed/milvus_table.go:237:8: undefined: ExternalSpecContext`
   - `internal/storagev2/packed/milvus_table.go:267:60: undefined: ExternalSpecContext`
-  - … 1312 more in scorecard.json
+  - … 1316 more in scorecard.json

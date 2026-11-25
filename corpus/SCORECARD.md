@@ -1,12 +1,12 @@
 # cardinalint corpus scorecard
 
-Generated 2026-11-25T16:40:31Z from cardinalint `a05e733` by `go run ./corpus/score`.
+Generated 2026-11-25T16:44:23Z from cardinalint `a7b6f3d` by `go run ./corpus/score`.
 
 The sets are scored separately. **Study**: the study's repos plus the anchors; the analyzer is developed against it. **Held-out**: repos labelled before the analyzer existed (`research/heldout/`); it is only scored, never used for tuning.
 
 | | Study set | Held-out set |
 |---|---|---|
-| In-scope unbounded findings caught | **14 / 20** | **2 / 2** |
+| In-scope unbounded findings caught | **16 / 20** | **2 / 2** |
 | False alarms on bounded sinks (target 0) | **0** | **0** |
 | Flags on unclear sinks (review) | 6 | 0 |
 | Flags on out-of-scope unbounded sinks | 0 | 0 |
@@ -35,8 +35,8 @@ The sets are scored separately. **Study**: the study's repos plus the anchors; t
 - caught `maximhq/bifrost` plugins/telemetry/main.go:968 `path` (A7): incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)
 - caught `maximhq/bifrost` plugins/telemetry/main.go:969 `path` (A11): incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)
 - caught `maximhq/bifrost` plugins/telemetry/utils.go:72 `path` (A15): incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)
-- MISSED `gofr-dev/gofr` pkg/gofr/http/middleware/metrics.go:155 `path` (A1): incoming r.URL.Path fallback (same function) into attribute.String in the fast path; needs -sinks for the metricsAttrer interface (attrs from arg index 3)
-- MISSED `gofr-dev/gofr` pkg/gofr/http/middleware/metrics.go:161 `path` (A4): incoming r.URL.Path fallback (same function); needs -sinks for the metrics interface (labels from arg index 3)
+- caught `gofr-dev/gofr` pkg/gofr/http/middleware/metrics.go:155 `path` (A1): incoming r.URL.Path fallback (same function) into attribute.String in the fast path; needs -sinks for the metricsAttrer interface (attrs from arg index 3)
+- caught `gofr-dev/gofr` pkg/gofr/http/middleware/metrics.go:161 `path` (A4): incoming r.URL.Path fallback (same function); needs -sinks for the metrics interface (labels from arg index 3)
 
 ### Other in-scope rows (bounded must stay quiet; unclear for review) (17)
 
@@ -86,40 +86,39 @@ None.
 | ansrivas/fiberprometheus | ok | 0/0 | 0 | 2 |
 | anywherelan/awl | ok | 0/0 | 0 | 2 |
 | beego/beego | ok | 0/0 | 0 | 1 |
-| cerbos/cerbos | ok | 0/0 | 0 | 3 |
+| cerbos/cerbos | ok | 0/0 | 0 | 2 |
 | criyle/go-judge | ok | 0/0 | 0 | 3 |
-| element-hq/dendrite | ok | 0/0 | 0 | 7 |
-| fission/fission | ok | 0/0 | 0 | 8 |
-| go-kratos/kratos | ok | 0/0 | 0 | 2 |
-| gofiber/contrib | ok | 0/0 | 0 | 7 |
-| gogf/gf | ok | 0/4 | 0 | 6 |
-| grafana/tempo | ok | 0/0 | 0 | 32 |
-| grafana/tns | ok | 0/0 | 0 | 3 |
-| grpc-ecosystem/go-grpc-middleware | ok | 0/0 | 0 | 3 |
-| kalbasit/ncps | errors | 0/0 | 0 | 8 |
-| kubernetes/kubernetes | ok | 0/0 | 0 | 27 |
-| labstack/echo-contrib | ok | 8/8 | 4 | 3 |
-| matrixorigin/matrixone | errors | 0/0 | 0 | 56 |
-| mulgadc/spinifex | ok | 0/0 | 0 | 35 |
-| open-telemetry/opentelemetry-go-contrib | ok | 0/0 | 0 | 16 |
-| owenthereal/upterm | ok | 0/0 | 0 | 7 |
-| redis/go-redis | ok | 0/0 | 0 | 9 |
-| restic/rest-server | ok | 0/0 | 6 | 4 |
-| SaiDotFun/nibiru | ok | 0/0 | 0 | 5 |
-| scionproto/scion | ok | 0/0 | 0 | 6 |
-| sei-protocol/sei-chain | errors | 0/0 | 0 | 16 |
-| SpecterOps/BloodHound | ok | 0/0 | 0 | 9 |
-| thanos-io/thanos | ok | 0/0 | 0 | 11 |
-| TheLunarCompany/lunar | ok | 0/0 | 0 | 6 |
-| ytsaurus/ytsaurus | ok | 0/0 | 0 | 7 |
-| zeromicro/go-zero | ok | 0/0 | 0 | 4 |
-| zsais/go-gin-prometheus | ok | 3/3 | 2 | 5 |
-| maximhq/bifrost (anchor) | ok | 3/3 | 3 | 13 |
-| gofr-dev/gofr (anchor) | ok | 0/2 | 0 | 14 |
+| element-hq/dendrite | ok | 0/0 | 0 | 5 |
+| fission/fission | ok | 0/0 | 0 | 4 |
+| go-kratos/kratos | ok | 0/0 | 0 | 1 |
+| gofiber/contrib | ok | 0/0 | 0 | 4 |
+| gogf/gf | ok | 0/4 | 0 | 4 |
+| grafana/tempo | ok | 0/0 | 0 | 9 |
+| grafana/tns | ok | 0/0 | 0 | 2 |
+| grpc-ecosystem/go-grpc-middleware | ok | 0/0 | 0 | 2 |
+| kalbasit/ncps | errors | 0/0 | 0 | 4 |
+| kubernetes/kubernetes | ok | 0/0 | 0 | 6 |
+| labstack/echo-contrib | ok | 8/8 | 4 | 1 |
+| matrixorigin/matrixone | errors | 0/0 | 0 | 8 |
+| mulgadc/spinifex | ok | 0/0 | 0 | 5 |
+| open-telemetry/opentelemetry-go-contrib | ok | 0/0 | 0 | 3 |
+| owenthereal/upterm | ok | 0/0 | 0 | 2 |
+| redis/go-redis | ok | 0/0 | 0 | 3 |
+| restic/rest-server | ok | 0/0 | 6 | 1 |
+| SaiDotFun/nibiru | ok | 0/0 | 0 | 2 |
+| scionproto/scion | ok | 0/0 | 0 | 2 |
+| sei-protocol/sei-chain | errors | 0/0 | 0 | 7 |
+| SpecterOps/BloodHound | ok | 0/0 | 0 | 3 |
+| thanos-io/thanos | ok | 0/0 | 0 | 6 |
+| TheLunarCompany/lunar | ok | 0/0 | 0 | 3 |
+| ytsaurus/ytsaurus | ok | 0/0 | 0 | 3 |
+| zeromicro/go-zero | ok | 0/0 | 0 | 2 |
+| zsais/go-gin-prometheus | ok | 3/3 | 2 | 2 |
+| maximhq/bifrost (anchor) | ok | 3/3 | 3 | 4 |
+| gofr-dev/gofr (anchor) | ok | 2/2 | 2 | 4 |
 
 ### Load and type errors
 
-- `gogf/gf` warning: analyzer has no -sinks flag yet; dropped -sinks=github.com/gogf/gf/v2/os/gmetric.CounterPerformer.Inc:1,github.com/gogf/gf/v2/os/gmetric.CounterPerformer.Add:2,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Inc:1,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Dec:1,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Add:2,github.com/gogf/gf/v2/os/gmetric.HistogramPerformer.Record:1
 - `kalbasit/ncps` module `.` (exit 1), 9 error line(s):
   - note (repos.json): Known load failure: pkg/database uses github.com/mattn/go-sqlite3 types that exist only in its cgo files, so with CGO_ENABLED=0 all three analyzed packages are ill-typed and skipped (29 bounded/unclear rows, no in-scope findings).
   - `pkg/database/errors.go:20:24: undefined: sqlite3.Error`
@@ -131,7 +130,7 @@ None.
   - `github.com/kalbasit/ncps/pkg/cache: analysis error: failed prerequisites: cardinalintflow@github.com/kalbasit/ncps/pkg/cache`
   - `github.com/kalbasit/ncps/pkg/lock: analysis error: failed prerequisites: cardinalintflow@github.com/kalbasit/ncps/pkg/lock`
   - `github.com/kalbasit/ncps/pkg/ncps: analysis error: failed prerequisites: cardinalintflow@github.com/kalbasit/ncps/pkg/ncps`
-- `matrixorigin/matrixone` module `.` (exit 1), 227 error line(s):
+- `matrixorigin/matrixone` module `.` (exit 1), 228 error line(s):
   - note (repos.json): Known load failure: pkg/cdc depends on matrixone cgo packages (pkg/common/malloc, bloomfilter, docfilter) whose C libraries are built by the repo Makefile; with CGO_ENABLED=0 pkg/cdc is ill-typed and skipped (no in-scope findings).
   - `pkg/common/mpool/mpool.go:1916:54: undefined: malloc.SimpleCAllocator`
   - `pkg/common/mpool/mpool.go:1921:16: undefined: malloc.NewSimpleCAllocator`
@@ -143,14 +142,13 @@ None.
   - `pkg/common/docfilter/filter.go:136:16: undefined: CRoaringFilter`
   - `pkg/common/docfilter/filter.go:138:16: undefined: Sorted64Filter`
   - `pkg/common/docfilter/key_payload.go:135:71: undefined: integerRange`
-  - … 217 more in scorecard.json
+  - … 218 more in scorecard.json
 - `sei-protocol/sei-chain` module `.` (exit 1), 4 error line(s):
   - note (repos.json): Known partial load failure: app and evmrpc depend on CosmWasm wasmvm, which is cgo-only (wasmvm.NewVM), so with CGO_ENABLED=0 those two packages are skipped; the other seven load (no in-scope findings).
   - `sei-wasmd/x/wasm/keeper/keeper.go:109:24: undefined: wasmvm.NewVM`
   - `sei-wasmd/x/wasm/keeper/keeper.go:113:27: undefined: wasmvm.NewVM`
   - `github.com/sei-protocol/sei-chain/app: analysis error: failed prerequisites: cardinalintflow@github.com/sei-protocol/sei-chain/app`
   - `github.com/sei-protocol/sei-chain/evmrpc: analysis error: failed prerequisites: cardinalintflow@github.com/sei-protocol/sei-chain/evmrpc`
-- `gofr-dev/gofr` warning: analyzer has no -sinks flag yet; dropped -sinks=gofr.dev/pkg/gofr/http/middleware.metrics.RecordHistogram:3,gofr.dev/pkg/gofr/http/middleware.metricsAttrer.RecordHistogramAttrs:3
 
 ## Held-out set
 
@@ -183,23 +181,23 @@ None.
 
 | Repo | Status | Caught/in-scope | Diagnostics | Seconds |
 |---|---|---|---|---|
-| anyproto/any-sync | ok | 0/0 | 0 | 5 |
-| apache/dubbo-go | ok | 0/0 | 0 | 5 |
-| civitai/civitai | ok | 0/0 | 0 | 5 |
-| encoredev/encore | ok | 0/0 | 0 | 4 |
-| flanksource/canary-checker | ok | 0/0 | 0 | 333 |
+| anyproto/any-sync | ok | 0/0 | 0 | 1 |
+| apache/dubbo-go | ok | 0/0 | 0 | 2 |
+| civitai/civitai | ok | 0/0 | 0 | 2 |
+| encoredev/encore | ok | 0/0 | 0 | 2 |
+| flanksource/canary-checker | ok | 0/0 | 0 | 26 |
 | golang/exp | ok | 0/0 | 0 | 1 |
-| goravel/framework | ok | 0/0 | 0 | 4 |
-| grafana/dskit | ok | 2/2 | 2 | 4 |
-| kubernetes-sigs/controller-runtime | ok | 0/0 | 0 | 6 |
-| micro/go-micro | ok | 0/0 | 0 | 3 |
-| milvus-io/milvus | errors | 0/0 | 0 | 310 |
-| storj/storj | ok | 0/0 | 0 | 2 |
-| strukturag/nextcloud-spreed-signaling | ok | 0/0 | 0 | 6 |
+| goravel/framework | ok | 0/0 | 0 | 2 |
+| grafana/dskit | ok | 2/2 | 2 | 2 |
+| kubernetes-sigs/controller-runtime | ok | 0/0 | 0 | 3 |
+| micro/go-micro | ok | 0/0 | 0 | 2 |
+| milvus-io/milvus | errors | 0/0 | 0 | 19 |
+| storj/storj | ok | 0/0 | 0 | 1 |
+| strukturag/nextcloud-spreed-signaling | ok | 0/0 | 0 | 4 |
 
 ### Load and type errors
 
-- `milvus-io/milvus` module `.` (exit 1), 1322 error line(s):
+- `milvus-io/milvus` module `.` (exit 1), 1326 error line(s):
   - note (repos.json): Held-out. Known partial load failure: internal/storagev2/packed is cgo-only (milvus-storage C++ FFI), so with CGO_ENABLED=0 cmd/milvus, internal/coordinator and internal/datacoord/bulkimport are ill-typed and skipped (21 bounded rows); internal/cdc/replication/replicatestream loads (no in-scope rows).
   - `internal/storagev2/packed/milvus_table.go:50:11: undefined: FileInfo`
   - `internal/storagev2/packed/stats_resolver.go:51:28: undefined: ManifestStat`
@@ -211,4 +209,4 @@ None.
   - `internal/storagev2/packed/milvus_table.go:113:6: undefined: FileInfo`
   - `internal/storagev2/packed/milvus_table.go:237:8: undefined: ExternalSpecContext`
   - `internal/storagev2/packed/milvus_table.go:267:60: undefined: ExternalSpecContext`
-  - … 1312 more in scorecard.json
+  - … 1316 more in scorecard.json

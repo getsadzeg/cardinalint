@@ -38,24 +38,25 @@ func (a *state) summarize(fr *frame) []set {
 	out := make([]set, fr.fn.Signature.Results().Len())
 	for _, r := range a.ix.returns[fr.fn] {
 		for i, v := range r.Results {
-			out[i] = union(out[i], a.sym(fr, v))
+			out[i] = union(out[i], a.use(fr, v, r.Block()))
 		}
 	}
 	return out
 }
 
 func (a *state) visit(fr *frame, instr ssa.Instruction) {
+	blk := instr.Block()
 	switch in := instr.(type) {
 	case *ssa.Store:
-		a.store(fr, in.Addr, a.sym(fr, in.Val))
+		a.store(fr, in.Addr, a.use(fr, in.Val, blk))
 		return
 	case *ssa.MapUpdate:
-		a.store(fr, in.Map, a.sym(fr, in.Value))
+		a.store(fr, in.Map, a.use(fr, in.Value, blk))
 		return
 	case *ssa.MakeClosure:
 		fn := in.Fn.(*ssa.Function)
-		for i, b := range in.Bindings {
-			a.edge(atom{kind: atomFreeVar, fn: fn, idx: i}, a.sym(fr, b))
+		for i, bound := range in.Bindings {
+			a.edge(atom{kind: atomFreeVar, fn: fn, idx: i}, a.use(fr, bound, blk))
 		}
 		return
 	case ssa.CallInstruction:
@@ -75,6 +76,7 @@ func (a *state) visit(fr *frame, instr ssa.Instruction) {
 
 // transfer computes the atoms of a value defined by a non-call instruction.
 func (a *state) transfer(fr *frame, v ssa.Value) set {
+	blk := v.(ssa.Instruction).Block()
 	switch v := v.(type) {
 	case *ssa.Alloc:
 		s := fr.content[v]
@@ -86,42 +88,42 @@ func (a *state) transfer(fr *frame, v ssa.Value) set {
 		return fr.content[v]
 	case *ssa.Phi:
 		var s set
-		for _, e := range v.Edges {
-			s = union(s, a.sym(fr, e))
+		for i, e := range v.Edges {
+			s = union(s, a.use(fr, e, v.Block().Preds[i]))
 		}
 		return s
 	case *ssa.UnOp:
 		if v.Op == token.MUL {
-			return a.sym(fr, v.X) // a pointer holds what is stored through it
+			return a.use(fr, v.X, blk) // a pointer holds what is stored through it
 		}
 	case *ssa.BinOp:
 		if v.Op == token.ADD {
-			return union(a.sym(fr, v.X), a.sym(fr, v.Y))
+			return union(a.use(fr, v.X, blk), a.use(fr, v.Y, blk))
 		}
 	case *ssa.ChangeType:
-		return a.sym(fr, v.X)
+		return a.use(fr, v.X, blk)
 	case *ssa.Convert:
-		return a.sym(fr, v.X)
+		return a.use(fr, v.X, blk)
 	case *ssa.MultiConvert:
-		return a.sym(fr, v.X)
+		return a.use(fr, v.X, blk)
 	case *ssa.ChangeInterface:
-		return a.sym(fr, v.X)
+		return a.use(fr, v.X, blk)
 	case *ssa.MakeInterface:
-		return a.sym(fr, v.X)
+		return a.use(fr, v.X, blk)
 	case *ssa.SliceToArrayPointer:
-		return a.sym(fr, v.X)
+		return a.use(fr, v.X, blk)
 	case *ssa.TypeAssert:
-		return a.sym(fr, v.X)
+		return a.use(fr, v.X, blk)
 	case *ssa.Slice:
-		return a.sym(fr, v.X)
+		return a.use(fr, v.X, blk)
 	case *ssa.Index:
-		return a.sym(fr, v.X)
+		return a.use(fr, v.X, blk)
 	case *ssa.IndexAddr:
-		return a.sym(fr, v.X)
+		return a.use(fr, v.X, blk)
 	case *ssa.Lookup:
-		return union(a.sym(fr, v.X), a.containerSource(fr, v.X, v.Pos()))
+		return union(a.use(fr, v.X, blk), a.containerSource(fr, v.X, v.Pos()))
 	case *ssa.Range:
-		return union(a.sym(fr, v.X), a.containerSource(fr, v.X, v.Pos()))
+		return union(a.use(fr, v.X, blk), a.containerSource(fr, v.X, v.Pos()))
 	case *ssa.Field:
 		return a.fieldSym(fr, v.X, v.Field, v.Pos())
 	case *ssa.FieldAddr:
@@ -137,14 +139,15 @@ func (a *state) transfer(fr *frame, v ssa.Value) set {
 // tupleOf computes the atoms of each component of a tuple-valued
 // non-call instruction.
 func (a *state) tupleOf(fr *frame, v ssa.Value, tup *types.Tuple) []set {
+	blk := v.(ssa.Instruction).Block()
 	out := make([]set, tup.Len())
 	switch v := v.(type) {
 	case *ssa.Lookup: // v, ok := m[k]
-		out[0] = union(a.sym(fr, v.X), a.containerSource(fr, v.X, v.Pos()))
+		out[0] = union(a.use(fr, v.X, blk), a.containerSource(fr, v.X, v.Pos()))
 	case *ssa.TypeAssert: // v, ok := x.(T)
-		out[0] = a.sym(fr, v.X)
+		out[0] = a.use(fr, v.X, blk)
 	case *ssa.Next: // ok, k, v := range
-		s := a.sym(fr, v.Iter)
+		s := a.use(fr, v.Iter, blk)
 		for i := 1; i < len(out); i++ {
 			out[i] = s
 		}
@@ -159,6 +162,14 @@ func (a *state) filterTuple(tup *types.Tuple, out []set) []set {
 		}
 	}
 	return out
+}
+
+// use returns the atoms of value v where an instruction of block b uses it
+// (for a phi edge, b is the predecessor the value comes from). Every
+// operand is read through use, so a guard dominating b (a comparison with
+// constants, an allowlist lookup) can narrow the value at that use.
+func (a *state) use(fr *frame, v ssa.Value, b *ssa.BasicBlock) set {
+	return a.sym(fr, v)
 }
 
 // sym returns the atoms of value v in frame fr.
@@ -228,6 +239,9 @@ func (a *state) fieldSym(fr *frame, x ssa.Value, i int, pos token.Pos) set {
 	}
 	if m, ok := fieldMember(x.Type(), f); ok {
 		if rule, ok := a.reg.sources[m]; ok {
+			if rule.when != nil && !rule.when(a.ix, fr.fn) {
+				return nil
+			}
 			src := a.sourceAt(rule.desc, pos)
 			if rule.base == noBase {
 				return a.atoms.one(atom{kind: atomSource, src: src})

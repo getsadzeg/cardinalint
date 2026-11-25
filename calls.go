@@ -22,7 +22,7 @@ func (a *state) call(fr *frame, instr ssa.CallInstruction) {
 	results := make([]set, cc.Signature().Results().Len())
 	switch {
 	case isBuiltin(cc):
-		a.builtin(fr, cc, results)
+		a.builtin(fr, instr.Block(), cc, results)
 	case cc.IsInvoke():
 		a.tableSink(fr, instr, cc.Method)
 		a.external(fr, instr, cc.Method, results)
@@ -31,7 +31,7 @@ func (a *state) call(fr *frame, instr ssa.CallInstruction) {
 			obj := calleeObject(callee)
 			a.tableSink(fr, instr, obj)
 			if a.ix.inPkg[callee] {
-				a.internal(fr, callee, cc.Args, results)
+				a.internal(fr, instr.Block(), callee, cc.Args, results)
 			} else {
 				a.external(fr, instr, obj, results)
 			}
@@ -51,6 +51,7 @@ func (a *state) call(fr *frame, instr ssa.CallInstruction) {
 // tableSink records the call as a sink when the function or method it
 // calls is a declared sink.
 func (a *state) tableSink(fr *frame, instr ssa.CallInstruction, obj *types.Func) {
+	blk := instr.Block()
 	m, ok := funcMember(obj)
 	if !ok {
 		return
@@ -62,7 +63,7 @@ func (a *state) tableSink(fr *frame, instr ssa.CallInstruction, obj *types.Func)
 	ops := operands(instr.Common())
 	var labels set
 	for i := rule.from; i < len(ops); i++ {
-		labels = union(labels, a.sym(fr, ops[i]))
+		labels = union(labels, a.use(fr, ops[i], blk))
 	}
 	a.addSink(instr, labels, "")
 }
@@ -72,44 +73,44 @@ func isBuiltin(cc *ssa.CallCommon) bool {
 	return ok
 }
 
-func (a *state) builtin(fr *frame, cc *ssa.CallCommon, results []set) {
+func (a *state) builtin(fr *frame, blk *ssa.BasicBlock, cc *ssa.CallCommon, results []set) {
 	switch cc.Value.(*ssa.Builtin).Name() {
 	case "append", "min", "max":
 		var s set
 		for _, arg := range cc.Args {
-			s = union(s, a.sym(fr, arg))
+			s = union(s, a.use(fr, arg, blk))
 		}
 		results[0] = s
 	case "copy":
-		a.store(fr, cc.Args[0], a.sym(fr, cc.Args[1]))
+		a.store(fr, cc.Args[0], a.use(fr, cc.Args[1], blk))
 	}
 }
 
 // internal applies the summary of a function of the package at a call,
 // and records the arguments as values of its parameters.
-func (a *state) internal(fr *frame, callee *ssa.Function, args []ssa.Value, results []set) {
+func (a *state) internal(fr *frame, blk *ssa.BasicBlock, callee *ssa.Function, args []ssa.Value, results []set) {
 	for i, arg := range args {
 		if i < len(callee.Params) {
-			a.edge(atom{kind: atomParam, fn: callee, idx: i}, a.sym(fr, arg))
+			a.edge(atom{kind: atomParam, fn: callee, idx: i}, a.use(fr, arg, blk))
 		}
 	}
 	for i, s := range a.summaries[callee] {
 		if i < len(results) {
-			results[i] = union(results[i], a.subst(fr, callee, s, args))
+			results[i] = union(results[i], a.subst(fr, blk, callee, s, args))
 		}
 	}
 }
 
 // subst rewrites a callee's summary atoms into the caller's frame: its
 // parameters become the arguments of this call.
-func (a *state) subst(fr *frame, callee *ssa.Function, s set, args []ssa.Value) set {
+func (a *state) subst(fr *frame, blk *ssa.BasicBlock, callee *ssa.Function, s set, args []ssa.Value) set {
 	var out set
 	for _, id := range s {
 		at := a.atoms.get(id)
 		switch {
 		case at.kind == atomParam && at.fn == callee:
 			if at.idx < len(args) {
-				out = union(out, a.sym(fr, args[at.idx]))
+				out = union(out, a.use(fr, args[at.idx], blk))
 			}
 		case at.kind == atomCondSource && at.fn == callee:
 			if at.idx < len(args) {
@@ -125,6 +126,7 @@ func (a *state) subst(fr *frame, callee *ssa.Function, s set, args []ssa.Value) 
 // external applies the model of a function or method of another package:
 // a table rule when it is modeled, its exported facts otherwise.
 func (a *state) external(fr *frame, instr ssa.CallInstruction, obj *types.Func, results []set) {
+	blk := instr.Block()
 	m, ok := funcMember(obj)
 	if !ok {
 		return
@@ -132,6 +134,9 @@ func (a *state) external(fr *frame, instr ssa.CallInstruction, obj *types.Func, 
 	cc := instr.Common()
 	ops := operands(cc)
 	if rule, ok := a.reg.sources[m]; ok {
+		if rule.when != nil && !rule.when(a.ix, fr.fn) {
+			return
+		}
 		src := a.sourceAt(rule.desc, cc.Pos())
 		var s set
 		switch {
@@ -152,7 +157,7 @@ func (a *state) external(fr *frame, instr ssa.CallInstruction, obj *types.Func, 
 		var s set
 		for i, op := range ops {
 			if i != rule.dest {
-				s = union(s, a.sym(fr, op))
+				s = union(s, a.use(fr, op, blk))
 			}
 		}
 		for i := range results {
@@ -177,7 +182,7 @@ func (a *state) external(fr *frame, instr ssa.CallInstruction, obj *types.Func, 
 		}
 		for _, p := range r.Params {
 			if p < len(ops) {
-				results[i] = union(results[i], a.sym(fr, ops[p]))
+				results[i] = union(results[i], a.use(fr, ops[p], blk))
 			}
 		}
 		for _, fs := range r.Sources {
@@ -194,7 +199,7 @@ func (a *state) external(fr *frame, instr ssa.CallInstruction, obj *types.Func, 
 		var labels set
 		for _, p := range fact.SinkParams {
 			if p < len(ops) {
-				labels = union(labels, a.sym(fr, ops[p]))
+				labels = union(labels, a.use(fr, ops[p], blk))
 			}
 		}
 		a.addSink(instr, labels, via)

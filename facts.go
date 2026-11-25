@@ -17,6 +17,12 @@ type funcFact struct {
 type resultFact struct {
 	Sources []factSource // client-controlled data the result may hold
 	Params  []int        // parameters whose values the result may hold
+
+	// When the result is a request object (a request, its URL or
+	// header, a framework context): whether it may be incoming, may be
+	// outgoing, and which request parameters it is derived from.
+	ReqIn, ReqOut bool
+	ReqParams     []int
 }
 
 // factSource is a source a result may hold, unconditionally (Param < 0)
@@ -42,6 +48,15 @@ func (f *funcFact) String() string {
 		for _, p := range r.Params {
 			parts = append(parts, fmt.Sprintf("result %d: param %d", i, p))
 		}
+		if r.ReqIn {
+			parts = append(parts, fmt.Sprintf("result %d: incoming request", i))
+		}
+		if r.ReqOut {
+			parts = append(parts, fmt.Sprintf("result %d: outgoing request", i))
+		}
+		for _, p := range r.ReqParams {
+			parts = append(parts, fmt.Sprintf("result %d: request from param %d", i, p))
+		}
 	}
 	for _, p := range f.SinkParams {
 		parts = append(parts, fmt.Sprintf("param %d: label", p))
@@ -54,7 +69,7 @@ func (f *funcFact) empty() bool {
 		return false
 	}
 	for _, r := range f.Results {
-		if len(r.Sources) > 0 || len(r.Params) > 0 {
+		if len(r.Sources) > 0 || len(r.Params) > 0 || r.ReqIn || r.ReqOut || len(r.ReqParams) > 0 {
 			return false
 		}
 	}

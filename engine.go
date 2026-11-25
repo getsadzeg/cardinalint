@@ -229,8 +229,10 @@ func (a *state) exportFacts(concrete map[atomID]set) {
 			continue
 		}
 		fact := &funcFact{SinkParams: sinkParams[fn]}
-		for _, s := range a.summaries[fn] {
-			fact.Results = append(fact.Results, a.resultFact(fn, s, concrete))
+		for i, s := range a.summaries[fn] {
+			r := a.resultFact(fn, s, concrete)
+			a.requestResultFact(fn, i, &r)
+			fact.Results = append(fact.Results, r)
 		}
 		if !fact.empty() {
 			a.pass.ExportObjectFact(obj, fact)
@@ -262,6 +264,26 @@ func (a *state) resultFact(fn *ssa.Function, s set, concrete map[atomID]set) res
 		}
 	}
 	return r
+}
+
+// requestResultFact records where result i of fn comes from when it is a
+// request object.
+func (a *state) requestResultFact(fn *ssa.Function, i int, r *resultFact) {
+	if !a.requestObjectType(fn.Signature.Results().At(i).Type()) {
+		return
+	}
+	var o reqOrigin
+	for _, ret := range a.ix.returns[fn] {
+		o.add(a.requestOrigin(ret.Results[i]))
+	}
+	r.ReqIn, r.ReqOut = o.in, o.out
+	for _, p := range o.params {
+		if p.Parent() == fn {
+			r.ReqParams = append(r.ReqParams, paramIndex(p))
+		} else {
+			r.ReqIn = true
+		}
+	}
 }
 
 // sinkParams returns, for each function, the parameters whose values

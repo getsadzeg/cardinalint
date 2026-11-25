@@ -76,6 +76,13 @@ func (a *state) isRequestType(t types.Type) bool {
 	return ok && a.reg.requestTypes[m]
 }
 
+// requestObjectType reports whether values of type t may be request
+// objects (see registry.objectTypes).
+func (a *state) requestObjectType(t types.Type) bool {
+	m, ok := typeMember(t)
+	return ok && a.reg.objects[m]
+}
+
 func (a *state) reqWalk(v ssa.Value, seen map[ssa.Value]bool) reqOrigin {
 	if seen[v] {
 		return reqOrigin{cycle: true}
@@ -121,6 +128,16 @@ func (a *state) reqWalk(v ssa.Value, seen map[ssa.Value]bool) reqOrigin {
 		o = a.reqLoad(v.X, seen)
 	case *ssa.Field:
 		o = a.reqField(v.X, v.Field, seen)
+	case *ssa.Alloc:
+		// A request built by the program (&http.Request{...},
+		// new(http.Request)) is outgoing, unless an existing request
+		// is copied into it.
+		for _, s := range a.ix.allocStores[v] {
+			o.add(a.reqWalk(s, seen))
+		}
+		if o.empty() && a.isRequestType(v.Type()) {
+			o.out = true
+		}
 	}
 	if o.empty() && a.isRequestType(v.Type()) {
 		// A request whose origin is unknown is incoming.
@@ -211,9 +228,26 @@ func (a *state) reqCallResult(v ssa.Value, i int, seen map[ssa.Value]bool) reqOr
 			}
 			continue
 		}
-		if m, ok := funcMember(calleeObject(callee)); ok {
-			if rule, ok := a.reg.requests[m]; ok {
-				o.add(a.reqRule(rule, ops, seen))
+		obj := calleeObject(callee)
+		m, ok := funcMember(obj)
+		if !ok {
+			continue
+		}
+		if rule, ok := a.reg.requests[m]; ok {
+			o.add(a.reqRule(rule, ops, seen))
+			continue
+		}
+		if a.reg.modeled(m) {
+			continue
+		}
+		if f := a.importFact(obj); f != nil && i < len(f.Results) {
+			r := f.Results[i]
+			o.in = o.in || r.ReqIn
+			o.out = o.out || r.ReqOut
+			for _, p := range r.ReqParams {
+				if p < len(ops) {
+					o.add(a.reqWalk(ops[p], seen))
+				}
 			}
 		}
 	}

@@ -2,6 +2,8 @@ package cardinalint
 
 import (
 	"go/types"
+
+	"golang.org/x/tools/go/ssa"
 )
 
 // A member names a declared API: a package-level function, a method, or a
@@ -13,11 +15,11 @@ type member struct {
 	name string
 }
 
-func fn(pkg, name string) member            { return member{pkg: pkg, name: name} }
-func method(pkg, typ, name string) member   { return member{pkg: pkg, typ: typ, name: name} }
-func field(pkg, typ, name string) member    { return member{pkg: pkg, typ: typ, name: name} }
-func typeName(pkg, name string) member      { return member{pkg: pkg, name: name} }
-func (m member) String() string             { return m.pkg + "." + joinNonEmpty(m.typ, m.name) }
+func fn(pkg, name string) member          { return member{pkg: pkg, name: name} }
+func method(pkg, typ, name string) member { return member{pkg: pkg, typ: typ, name: name} }
+func field(pkg, typ, name string) member  { return member{pkg: pkg, typ: typ, name: name} }
+func typeName(pkg, name string) member    { return member{pkg: pkg, name: name} }
+func (m member) String() string           { return m.pkg + "." + joinNonEmpty(m.typ, m.name) }
 func joinNonEmpty(a, b string) string {
 	if a == "" {
 		return b
@@ -40,6 +42,11 @@ type sourceRule struct {
 	m    member
 	desc string // what the value is, e.g. "request URL path"
 	base int    // operand holding the request object, or noBase
+	// when, if set, limits the rule to some functions of the package
+	// (fiber's Route().Path is a source only in the app's ErrorHandler);
+	// elsewhere the member is bounded. The index tells which funcs are
+	// stored where.
+	when func(ix *index, fn *ssa.Function) bool
 }
 
 // A requestRule makes the result of a call, or a loaded field, a request
@@ -59,7 +66,9 @@ type transformRule struct {
 }
 
 // A sinkRule makes a call a metric label sink: operands from index from on
-// (the variadic slice included) are label values.
+// (the variadic slice included) are label values. For a method the
+// receiver is operand 0, so a wrapper whose declared parameter i starts
+// the labels has from = i+1.
 type sinkRule struct {
 	m    member
 	from int
@@ -115,6 +124,7 @@ type registry struct {
 	transforms        map[member]transformRule
 	transformPkgs     map[string]bool
 	sinks             map[member]sinkRule
+	objects           map[member]bool // see objectTypes
 }
 
 func newRegistry(ms []*model) *registry {
@@ -159,11 +169,10 @@ func newRegistry(ms []*model) *registry {
 			r.sinks[s.m] = s
 		}
 	}
+	r.objects = r.objectTypes()
 	return r
 }
 
-// addSink declares an extra sink (for wrapper sinks configured by flag).
-func (r *registry) addSink(s sinkRule) { r.sinks[s.m] = s }
 
 // modeled reports whether a function or method is described by a table,
 // in which case it is never followed through analysis facts.
@@ -181,6 +190,33 @@ func (r *registry) modeled(m member) bool {
 		return true
 	}
 	return r.bounded[m] || r.transformPkgs[m.pkg]
+}
+
+// objectTypes returns the named types whose values can be request
+// objects: request and incoming types, header-like containers, and the
+// types that declare modeled fields (net/url.URL).
+func (r *registry) objectTypes() map[member]bool {
+	out := map[member]bool{}
+	for t := range r.requestTypes {
+		out[t] = true
+	}
+	for t := range r.incomingTypes {
+		out[t] = true
+	}
+	for t := range r.containerSources {
+		out[t] = true
+	}
+	for m := range r.sources {
+		if m.typ != "" {
+			out[typeName(m.pkg, m.typ)] = true
+		}
+	}
+	for m := range r.requests {
+		if m.typ != "" {
+			out[typeName(m.pkg, m.typ)] = true
+		}
+	}
+	return out
 }
 
 // funcMember returns the member naming a function or method.

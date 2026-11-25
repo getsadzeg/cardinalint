@@ -1,0 +1,423 @@
+[
+  {
+    "id": "fiberprometheus",
+    "repo": "ansrivas/fiberprometheus",
+    "url": "https://github.com/ansrivas/fiberprometheus",
+    "sha": "df99695458927fe51d9a0611be6783880b066f70",
+    "packages": [
+      "."
+    ]
+  },
+  {
+    "id": "awl",
+    "repo": "anywherelan/awl",
+    "url": "https://github.com/anywherelan/awl",
+    "sha": "65f6aafbb60a557b2ee3350a30305db95818bcef",
+    "packages": [
+      "awldns",
+      "awldns/dnsbridge",
+      "metrics",
+      "p2p",
+      "service"
+    ],
+    "toolchain": "go1.27.4"
+  },
+  {
+    "id": "beego",
+    "repo": "beego/beego",
+    "url": "https://github.com/beego/beego",
+    "sha": "939cfde380bb9f15844ad633b84f037f7da21584",
+    "packages": [
+      "client/httplib/filter/prometheus",
+      "client/orm/filter/prometheus",
+      "server/web/filter/prometheus"
+    ]
+  },
+  {
+    "id": "cerbos",
+    "repo": "cerbos/cerbos",
+    "url": "https://github.com/cerbos/cerbos",
+    "sha": "5424d0a363ca433518ce3859b2b1e27e662bd05c",
+    "packages": [
+      "internal/cache",
+      "internal/observability/metrics",
+      "internal/storage/hub"
+    ],
+    "toolchain": "go1.27.4"
+  },
+  {
+    "id": "go-judge",
+    "repo": "criyle/go-judge",
+    "url": "https://github.com/criyle/go-judge",
+    "sha": "ab5253263197481970b189ac5a65bd0ac662be78",
+    "packages": [
+      "cmd/go-judge"
+    ]
+  },
+  {
+    "id": "dendrite",
+    "repo": "element-hq/dendrite",
+    "url": "https://github.com/element-hq/dendrite",
+    "sha": "08cac1ccf0a45471132ad24a29e3ec15643675fa",
+    "packages": [
+      "clientapi/routing",
+      "cmd/dendrite",
+      "contrib/dendrite-demo-i2p",
+      "contrib/dendrite-demo-tor",
+      "internal",
+      "mediaapi/routing",
+      "roomserver/internal/input",
+      "roomserver/state",
+      "syncapi/internal",
+      "userapi/internal"
+    ]
+  },
+  {
+    "id": "fission",
+    "repo": "fission/fission",
+    "url": "https://github.com/fission/fission",
+    "sha": "8152c961c0ca715a9938621e16e716fa652dceae",
+    "packages": [
+      "pkg/buildermgr",
+      "pkg/executor/metrics",
+      "pkg/mqtrigger",
+      "pkg/mqtrigger/egress",
+      "pkg/mqtrigger/messageQueue/statestore",
+      "pkg/mqtrigger/mqpub",
+      "pkg/router",
+      "pkg/router/asyncinvoke",
+      "pkg/router/endpointcache"
+    ],
+    "toolchain": "go1.27.4"
+  },
+  {
+    "id": "kratos",
+    "repo": "go-kratos/kratos",
+    "url": "https://github.com/go-kratos/kratos",
+    "sha": "56cfd65deee99fe63559d2f875ea6723191b1507",
+    "packages": [
+      "contrib/otel/metrics"
+    ]
+  },
+  {
+    "id": "gofiber-contrib",
+    "repo": "gofiber/contrib",
+    "url": "https://github.com/gofiber/contrib",
+    "sha": "d86aa20367369c0a2abfea5d13aebc756c23cd6c",
+    "packages": [
+      "v3/otel",
+      "v3/prometheus"
+    ]
+  },
+  {
+    "id": "gf",
+    "repo": "gogf/gf",
+    "url": "https://github.com/gogf/gf",
+    "sha": "894904776f06cb0933de68333a9733ae30958ae5",
+    "packages": [
+      "contrib/metric/otelmetric",
+      "net/ghttp"
+    ],
+    "flags": [
+      "-sinks=github.com/gogf/gf/v2/os/gmetric.CounterPerformer.Inc:1,github.com/gogf/gf/v2/os/gmetric.CounterPerformer.Add:2,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Inc:1,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Dec:1,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Add:2,github.com/gogf/gf/v2/os/gmetric.HistogramPerformer.Record:1"
+    ],
+    "notes": "Host and raw-path http.route cross the gmetric interfaces from net/ghttp to the OTel adapter in contrib/metric/otelmetric (a separate module). -sinks names the interface that declares each method (the static types at the calls are gmetric.Counter/UpDownCounter/Histogram, which embed these); the argument index excludes the receiver."
+  },
+  {
+    "id": "tempo",
+    "repo": "grafana/tempo",
+    "url": "https://github.com/grafana/tempo",
+    "sha": "3782841bc29dbb9b13d60793956eeff08e76fec7",
+    "packages": [
+      "cmd/tempo-vulture",
+      "modules/backendscheduler",
+      "modules/backendscheduler/provider",
+      "modules/backendworker"
+    ],
+    "toolchain": "go1.27.4"
+  },
+  {
+    "id": "tns",
+    "repo": "grafana/tns",
+    "url": "https://github.com/grafana/tns",
+    "sha": "b44ae3915a5ced4e428a59575d335542b0110e6c",
+    "packages": [
+      "client"
+    ]
+  },
+  {
+    "id": "go-grpc-middleware",
+    "repo": "grpc-ecosystem/go-grpc-middleware",
+    "url": "https://github.com/grpc-ecosystem/go-grpc-middleware",
+    "sha": "157054342fa0f666a2aa39c9661312b8dc318cd7",
+    "packages": [
+      "providers/prometheus"
+    ]
+  },
+  {
+    "id": "ncps",
+    "repo": "kalbasit/ncps",
+    "url": "https://github.com/kalbasit/ncps",
+    "sha": "89395b34c03c4c9492e24fd38e6ae6580d7ef6b2",
+    "packages": [
+      "pkg/cache",
+      "pkg/lock",
+      "pkg/ncps"
+    ],
+    "toolchain": "go1.27.4",
+    "notes": "Known load failure: pkg/database uses github.com/mattn/go-sqlite3 types that exist only in its cgo files, so with CGO_ENABLED=0 all three analyzed packages are ill-typed and skipped (29 bounded/unclear rows, no in-scope findings)."
+  },
+  {
+    "id": "kubernetes",
+    "repo": "kubernetes/kubernetes",
+    "url": "https://github.com/kubernetes/kubernetes",
+    "sha": "12a341541c442c4ce0edd93fa06233747b6f5a35",
+    "packages": [
+      "cmd/kubelet/app",
+      "pkg/controller/certificates/clustertrustbundlepublisher",
+      "pkg/controller/certificates/rootcacertpublisher",
+      "pkg/controller/daemon",
+      "pkg/controller/endpointslice",
+      "pkg/controller/endpointslicemirroring",
+      "pkg/controller/endpointslicemirroring/metrics",
+      "pkg/controller/job"
+    ],
+    "toolchain": "go1.27.4"
+  },
+  {
+    "id": "echo-contrib",
+    "repo": "labstack/echo-contrib",
+    "url": "https://github.com/labstack/echo-contrib",
+    "sha": "1c1e57f14f9d4117b1cb3755c5b62067f8f0e312",
+    "packages": [
+      "echoprometheus"
+    ]
+  },
+  {
+    "id": "matrixone",
+    "repo": "matrixorigin/matrixone",
+    "url": "https://github.com/matrixorigin/matrixone",
+    "sha": "39bad53ebabcbcdbd06e40f3f47b8e943dbd10ca",
+    "packages": [
+      "pkg/cdc"
+    ],
+    "toolchain": "go1.27.4",
+    "notes": "Known load failure: pkg/cdc depends on matrixone cgo packages (pkg/common/malloc, bloomfilter, docfilter) whose C libraries are built by the repo Makefile; with CGO_ENABLED=0 pkg/cdc is ill-typed and skipped (no in-scope findings)."
+  },
+  {
+    "id": "spinifex",
+    "repo": "mulgadc/spinifex",
+    "url": "https://github.com/mulgadc/spinifex",
+    "sha": "7048ba61ca72ee130547301c5ce526ab0c376bc0",
+    "packages": [
+      "spinifex/domains/ec2/volume",
+      "spinifex/foundation/telemetry",
+      "spinifex/runtime/compute/cache",
+      "spinifex/runtime/compute/vm",
+      "spinifex/runtime/daemon",
+      "spinifex/runtime/roles/qmpcollector"
+    ],
+    "toolchain": "go1.27.4"
+  },
+  {
+    "id": "opentelemetry-go-contrib",
+    "repo": "open-telemetry/opentelemetry-go-contrib",
+    "url": "https://github.com/open-telemetry/opentelemetry-go-contrib",
+    "sha": "e9f7990aef3b0a31e8446b4092d3c3aa041fe0ba",
+    "packages": [
+      "instrumentation/google.golang.org/grpc/otelgrpc",
+      "instrumentation/host",
+      "instrumentation/runtime"
+    ]
+  },
+  {
+    "id": "upterm",
+    "repo": "owenthereal/upterm",
+    "url": "https://github.com/owenthereal/upterm",
+    "sha": "36549e3aa9d3ba3089de4e6fec3ecae74fcc4d63",
+    "packages": [
+      "server"
+    ],
+    "toolchain": "go1.27.4"
+  },
+  {
+    "id": "go-redis",
+    "repo": "redis/go-redis",
+    "url": "https://github.com/redis/go-redis",
+    "sha": "d7bfd863973f522e3d1646dc623a643234bacf95",
+    "packages": [
+      "extra/redisotel",
+      "extra/redisotel-native"
+    ]
+  },
+  {
+    "id": "rest-server",
+    "repo": "restic/rest-server",
+    "url": "https://github.com/restic/rest-server",
+    "sha": "650b5a0130e2f87cfa908325ffdc4c97735f8ffb",
+    "packages": [
+      "."
+    ]
+  },
+  {
+    "id": "nibiru",
+    "repo": "SaiDotFun/nibiru",
+    "url": "https://github.com/SaiDotFun/nibiru",
+    "sha": "84d731808862105aeb0743fecc8c253b83ef6a9f",
+    "packages": [
+      "bft/consensus",
+      "bft/p2p",
+      "bft/proxy"
+    ],
+    "toolchain": "go1.27.4"
+  },
+  {
+    "id": "scion",
+    "repo": "scionproto/scion",
+    "url": "https://github.com/scionproto/scion",
+    "sha": "79114546b840eb451120d33d4a53ffd786227ff3",
+    "packages": [
+      "control/beaconing",
+      "control/segreg/grpc",
+      "control/segreq/grpc",
+      "control/trust/metrics",
+      "gateway",
+      "gateway/dataplane"
+    ],
+    "toolchain": "go1.27.4"
+  },
+  {
+    "id": "sei-chain",
+    "repo": "sei-protocol/sei-chain",
+    "url": "https://github.com/sei-protocol/sei-chain",
+    "sha": "7f73ff2578ecb2268d7b0bc0e57aa86ad76b6d50",
+    "packages": [
+      "app",
+      "cosmosmetrics",
+      "evmrpc",
+      "giga/evmonly",
+      "giga/evmonly/cmd/evmonly-loadtest",
+      "ratelimiter",
+      "sei-db/bench/gigasim",
+      "sei-db/bench/lakesim",
+      "sei-db/common/metrics"
+    ],
+    "toolchain": "go1.27.4",
+    "notes": "Known partial load failure: app and evmrpc depend on CosmWasm wasmvm, which is cgo-only (wasmvm.NewVM), so with CGO_ENABLED=0 those two packages are skipped; the other seven load (no in-scope findings)."
+  },
+  {
+    "id": "bloodhound",
+    "repo": "SpecterOps/BloodHound",
+    "url": "https://github.com/SpecterOps/BloodHound",
+    "sha": "9045c573f770909ad32e17b3aff114484d09e327",
+    "packages": [
+      "cmd/api/src/api/middleware",
+      "cmd/api/src/api/v2",
+      "cmd/api/src/services/graphify",
+      "packages/go/analysis",
+      "packages/go/analysis/post",
+      "packages/go/metrics"
+    ],
+    "toolchain": "go1.27.4"
+  },
+  {
+    "id": "thanos",
+    "repo": "thanos-io/thanos",
+    "url": "https://github.com/thanos-io/thanos",
+    "sha": "b0de06f7b3efe466e0b6053494b94d5722da2381",
+    "packages": [
+      "cmd/thanos",
+      "internal/cortex/chunk/cache"
+    ],
+    "toolchain": "go1.27.4"
+  },
+  {
+    "id": "lunar",
+    "repo": "TheLunarCompany/lunar",
+    "url": "https://github.com/TheLunarCompany/lunar",
+    "sha": "d93aa16f0e1bc810cbf1c62b880bed2510b38787",
+    "packages": [
+      "proxy/src/services/async-service/runner",
+      "proxy/src/services/lunar-engine/metrics",
+      "proxy/src/services/lunar-engine/services/exporters",
+      "proxy/src/services/lunar-engine/services/remedies",
+      "proxy/src/services/lunar-engine/streams/processors/count-llm-tokens",
+      "proxy/src/services/lunar-engine/streams/processors/filter-processor",
+      "proxy/src/services/lunar-engine/streams/processors/generate-response",
+      "proxy/src/services/lunar-engine/streams/processors/har-collector",
+      "proxy/src/services/lunar-engine/streams/processors/limiter",
+      "proxy/src/services/lunar-engine/streams/processors/queue",
+      "proxy/src/services/lunar-engine/streams/processors/read-cache",
+      "proxy/src/services/lunar-engine/streams/processors/retry",
+      "proxy/src/services/lunar-engine/streams/processors/user-defined-metrics",
+      "proxy/src/services/lunar-engine/streams/processors/write-cache"
+    ],
+    "notes": "No -sinks entry helps: the url label comes from an HAProxy SPOE message through APICallMetricsProviderI.GetURL (source side), so its rows are out of v1 scope."
+  },
+  {
+    "id": "ytsaurus",
+    "repo": "ytsaurus/ytsaurus",
+    "url": "https://github.com/ytsaurus/ytsaurus",
+    "sha": "502ec7bf6fd0f95c8de3598c28c584cb496b365e",
+    "packages": [
+      "library/go/core/metrics/otel",
+      "library/go/core/metrics/prometheus",
+      "yt/chyt/controller/internal/agent"
+    ],
+    "toolchain": "go1.27.4",
+    "sparse": [
+      "/library/go/core/metrics/",
+      "/yt/chyt/controller/"
+    ],
+    "notes": "Monorepo (~160k files): sparse checkout of the two Go modules analyzed (no replace directives)."
+  },
+  {
+    "id": "go-zero",
+    "repo": "zeromicro/go-zero",
+    "url": "https://github.com/zeromicro/go-zero",
+    "sha": "c669688265c5d714e8f5a68e4ea5e3b45316a4a3",
+    "packages": [
+      "core/metric",
+      "core/stores/redis",
+      "core/stores/sqlx"
+    ]
+  },
+  {
+    "id": "go-gin-prometheus",
+    "repo": "zsais/go-gin-prometheus",
+    "url": "https://github.com/zsais/go-gin-prometheus",
+    "sha": "17e00be7341dc217e6e326661c0b193389ce1fff",
+    "packages": [
+      "."
+    ]
+  },
+  {
+    "id": "bifrost",
+    "repo": "maximhq/bifrost",
+    "url": "https://github.com/maximhq/bifrost",
+    "sha": "76c731a679759981c6183ceede543fe9c88b66b4",
+    "anchor": true,
+    "packages": [
+      "plugins/telemetry"
+    ],
+    "toolchain": "go1.27.4",
+    "sparse": [
+      "/plugins/telemetry/"
+    ],
+    "notes": "Anchor (pre-fix): bug in plugins/telemetry. Sparse checkout of that module (no replace directives; the rest of the repo is large docs/UI)."
+  },
+  {
+    "id": "gofr",
+    "repo": "gofr-dev/gofr",
+    "url": "https://github.com/gofr-dev/gofr",
+    "sha": "5466a485d2c69b3a28fc4b42814ccd1a66137cd7",
+    "anchor": true,
+    "packages": [
+      "pkg/gofr/http/middleware"
+    ],
+    "flags": [
+      "-sinks=gofr.dev/pkg/gofr/http/middleware.metrics.RecordHistogram:3,gofr.dev/pkg/gofr/http/middleware.metricsAttrer.RecordHistogramAttrs:3"
+    ],
+    "notes": "Anchor (pre-fix). The middleware calls its unexported metrics interface (string label varargs, slow path) or metricsAttrer (attribute.KeyValue varargs, fast path used by the default manager); both need -sinks."
+  }
+]

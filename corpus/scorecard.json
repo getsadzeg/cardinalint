@@ -1,0 +1,1308 @@
+{
+  "generated": "2026-11-25T14:46:48Z",
+  "commit": "f321d68",
+  "summary": {
+    "repos": 33,
+    "repos_ok": 30,
+    "repos_with_errors": 3,
+    "repos_failed": 0,
+    "in_scope_unbounded": 20,
+    "caught": 0,
+    "missed": 20,
+    "false_alarms": 0,
+    "unclear_flags": 0,
+    "out_of_scope_unbounded_flags": 0,
+    "unlabeled_flags": 0
+  },
+  "in_scope_findings": [
+    {
+      "repo": "gogf/gf",
+      "file": "contrib/metric/otelmetric/otelmetric_util.go",
+      "line": 38,
+      "label": "server.address (ghttp server)",
+      "rows": [
+        "S107"
+      ],
+      "reason": "incoming ghttp Request.Host; crosses the gmetric interface, caught at the ghttp call via -sinks",
+      "caught": false
+    },
+    {
+      "repo": "gogf/gf",
+      "file": "contrib/metric/otelmetric/otelmetric_util.go",
+      "line": 38,
+      "label": "http.route (ghttp server)",
+      "rows": [
+        "S109"
+      ],
+      "reason": "ghttp Router.Uri with raw URL.Path fallback; crosses the gmetric interface, caught at the ghttp call via -sinks",
+      "caught": false
+    },
+    {
+      "repo": "gogf/gf",
+      "file": "contrib/metric/otelmetric/otelmetric_util.go",
+      "line": 71,
+      "label": "server.address (ghttp server)",
+      "rows": [
+        "S108"
+      ],
+      "reason": "incoming ghttp Request.Host; crosses the gmetric interface, caught at the ghttp call via -sinks",
+      "caught": false
+    },
+    {
+      "repo": "gogf/gf",
+      "file": "contrib/metric/otelmetric/otelmetric_util.go",
+      "line": 71,
+      "label": "http.route (ghttp server)",
+      "rows": [
+        "S110"
+      ],
+      "reason": "ghttp Router.Uri with raw URL.Path fallback; crosses the gmetric interface, caught at the ghttp call via -sinks",
+      "caught": false
+    },
+    {
+      "repo": "labstack/echo-contrib",
+      "file": "echoprometheus/prometheus.go",
+      "line": 287,
+      "label": "host",
+      "rows": [
+        "S19"
+      ],
+      "reason": "incoming c.Request().Host (same function)",
+      "caught": false
+    },
+    {
+      "repo": "labstack/echo-contrib",
+      "file": "echoprometheus/prometheus.go",
+      "line": 287,
+      "label": "url",
+      "rows": [
+        "S23"
+      ],
+      "reason": "echo c.Path() with raw URL.Path fallback for unmatched routes (same function)",
+      "caught": false
+    },
+    {
+      "repo": "labstack/echo-contrib",
+      "file": "echoprometheus/prometheus.go",
+      "line": 292,
+      "label": "host",
+      "rows": [
+        "S20"
+      ],
+      "reason": "incoming c.Request().Host (same function)",
+      "caught": false
+    },
+    {
+      "repo": "labstack/echo-contrib",
+      "file": "echoprometheus/prometheus.go",
+      "line": 292,
+      "label": "url",
+      "rows": [
+        "S24"
+      ],
+      "reason": "echo c.Path() with raw URL.Path fallback for unmatched routes (same function)",
+      "caught": false
+    },
+    {
+      "repo": "labstack/echo-contrib",
+      "file": "echoprometheus/prometheus.go",
+      "line": 297,
+      "label": "host",
+      "rows": [
+        "S21"
+      ],
+      "reason": "incoming c.Request().Host (same function)",
+      "caught": false
+    },
+    {
+      "repo": "labstack/echo-contrib",
+      "file": "echoprometheus/prometheus.go",
+      "line": 297,
+      "label": "url",
+      "rows": [
+        "S25"
+      ],
+      "reason": "echo c.Path() with raw URL.Path fallback for unmatched routes (same function)",
+      "caught": false
+    },
+    {
+      "repo": "labstack/echo-contrib",
+      "file": "echoprometheus/prometheus.go",
+      "line": 302,
+      "label": "host",
+      "rows": [
+        "S22"
+      ],
+      "reason": "incoming c.Request().Host (same function)",
+      "caught": false
+    },
+    {
+      "repo": "labstack/echo-contrib",
+      "file": "echoprometheus/prometheus.go",
+      "line": 302,
+      "label": "url",
+      "rows": [
+        "S26"
+      ],
+      "reason": "echo c.Path() with raw URL.Path fallback for unmatched routes (same function)",
+      "caught": false
+    },
+    {
+      "repo": "zsais/go-gin-prometheus",
+      "file": "middleware.go",
+      "line": 491,
+      "label": "url",
+      "rows": [
+        "S3"
+      ],
+      "reason": "incoming gin c.Request.URL.Path via the default ReqCntURLLabelMappingFn closure (same package)",
+      "caught": false
+    },
+    {
+      "repo": "zsais/go-gin-prometheus",
+      "file": "middleware.go",
+      "line": 503,
+      "label": "host",
+      "rows": [
+        "S8"
+      ],
+      "reason": "incoming c.Request.Host copied verbatim (same function)",
+      "caught": false
+    },
+    {
+      "repo": "zsais/go-gin-prometheus",
+      "file": "middleware.go",
+      "line": 503,
+      "label": "url",
+      "rows": [
+        "S9"
+      ],
+      "reason": "incoming gin c.Request.URL.Path via the default ReqCntURLLabelMappingFn closure (same package)",
+      "caught": false
+    },
+    {
+      "repo": "maximhq/bifrost",
+      "file": "plugins/telemetry/main.go",
+      "line": 968,
+      "label": "path",
+      "rows": [
+        "A7"
+      ],
+      "reason": "incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)",
+      "caught": false
+    },
+    {
+      "repo": "maximhq/bifrost",
+      "file": "plugins/telemetry/main.go",
+      "line": 969,
+      "label": "path",
+      "rows": [
+        "A11"
+      ],
+      "reason": "incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)",
+      "caught": false
+    },
+    {
+      "repo": "maximhq/bifrost",
+      "file": "plugins/telemetry/utils.go",
+      "line": 72,
+      "label": "path",
+      "rows": [
+        "A15"
+      ],
+      "reason": "incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)",
+      "caught": false
+    },
+    {
+      "repo": "gofr-dev/gofr",
+      "file": "pkg/gofr/http/middleware/metrics.go",
+      "line": 155,
+      "label": "path",
+      "rows": [
+        "A1"
+      ],
+      "reason": "incoming r.URL.Path fallback (same function) into attribute.String in the fast path; needs -sinks for the metricsAttrer interface (attrs from arg index 3)",
+      "caught": false
+    },
+    {
+      "repo": "gofr-dev/gofr",
+      "file": "pkg/gofr/http/middleware/metrics.go",
+      "line": 161,
+      "label": "path",
+      "rows": [
+        "A4"
+      ],
+      "reason": "incoming r.URL.Path fallback (same function); needs -sinks for the metrics interface (labels from arg index 3)",
+      "caught": false
+    }
+  ],
+  "false_alarms": null,
+  "unclear_flags": null,
+  "out_of_scope_unbounded_flags": null,
+  "unlabeled_flags": null,
+  "repos": [
+    {
+      "id": "fiberprometheus",
+      "repo": "ansrivas/fiberprometheus",
+      "sha": "df99695458927fe51d9a0611be6783880b066f70",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./."
+          ],
+          "command": "cardinalint -json -test=false ./.",
+          "exit_code": 0,
+          "seconds": 1.3
+        }
+      ]
+    },
+    {
+      "id": "awl",
+      "repo": "anywherelan/awl",
+      "sha": "65f6aafbb60a557b2ee3350a30305db95818bcef",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./awldns",
+            "./awldns/dnsbridge",
+            "./metrics",
+            "./p2p",
+            "./service"
+          ],
+          "command": "cardinalint -json -test=false ./awldns ./awldns/dnsbridge ./metrics ./p2p ./service",
+          "exit_code": 0,
+          "seconds": 1.8
+        }
+      ]
+    },
+    {
+      "id": "beego",
+      "repo": "beego/beego",
+      "sha": "939cfde380bb9f15844ad633b84f037f7da21584",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./client/httplib/filter/prometheus",
+            "./client/orm/filter/prometheus",
+            "./server/web/filter/prometheus"
+          ],
+          "command": "cardinalint -json -test=false ./client/httplib/filter/prometheus ./client/orm/filter/prometheus ./server/web/filter/prometheus",
+          "exit_code": 0,
+          "seconds": 0.8
+        }
+      ]
+    },
+    {
+      "id": "cerbos",
+      "repo": "cerbos/cerbos",
+      "sha": "5424d0a363ca433518ce3859b2b1e27e662bd05c",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./internal/cache",
+            "./internal/observability/metrics",
+            "./internal/storage/hub"
+          ],
+          "command": "cardinalint -json -test=false ./internal/cache ./internal/observability/metrics ./internal/storage/hub",
+          "exit_code": 0,
+          "seconds": 1.9
+        }
+      ]
+    },
+    {
+      "id": "go-judge",
+      "repo": "criyle/go-judge",
+      "sha": "ab5253263197481970b189ac5a65bd0ac662be78",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./cmd/go-judge"
+          ],
+          "command": "cardinalint -json -test=false ./cmd/go-judge",
+          "exit_code": 0,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "id": "dendrite",
+      "repo": "element-hq/dendrite",
+      "sha": "08cac1ccf0a45471132ad24a29e3ec15643675fa",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./clientapi/routing",
+            "./cmd/dendrite",
+            "./contrib/dendrite-demo-i2p",
+            "./contrib/dendrite-demo-tor",
+            "./internal",
+            "./mediaapi/routing",
+            "./roomserver/internal/input",
+            "./roomserver/state",
+            "./syncapi/internal",
+            "./userapi/internal"
+          ],
+          "command": "cardinalint -json -test=false ./clientapi/routing ./cmd/dendrite ./contrib/dendrite-demo-i2p ./contrib/dendrite-demo-tor ./internal ./mediaapi/routing ./roomserver/internal/input ./roomserver/state ./syncapi/internal ./userapi/internal",
+          "exit_code": 0,
+          "seconds": 3.7
+        }
+      ]
+    },
+    {
+      "id": "fission",
+      "repo": "fission/fission",
+      "sha": "8152c961c0ca715a9938621e16e716fa652dceae",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./pkg/buildermgr",
+            "./pkg/executor/metrics",
+            "./pkg/mqtrigger",
+            "./pkg/mqtrigger/egress",
+            "./pkg/mqtrigger/messageQueue/statestore",
+            "./pkg/mqtrigger/mqpub",
+            "./pkg/router",
+            "./pkg/router/asyncinvoke",
+            "./pkg/router/endpointcache"
+          ],
+          "command": "cardinalint -json -test=false ./pkg/buildermgr ./pkg/executor/metrics ./pkg/mqtrigger ./pkg/mqtrigger/egress ./pkg/mqtrigger/messageQueue/statestore ./pkg/mqtrigger/mqpub ./pkg/router ./pkg/router/asyncinvoke ./pkg/router/endpointcache",
+          "exit_code": 0,
+          "seconds": 2.8
+        }
+      ]
+    },
+    {
+      "id": "kratos",
+      "repo": "go-kratos/kratos",
+      "sha": "56cfd65deee99fe63559d2f875ea6723191b1507",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": "contrib/otel",
+          "packages": [
+            "./metrics"
+          ],
+          "command": "cardinalint -json -test=false ./metrics",
+          "exit_code": 0,
+          "seconds": 0.8
+        }
+      ]
+    },
+    {
+      "id": "gofiber-contrib",
+      "repo": "gofiber/contrib",
+      "sha": "d86aa20367369c0a2abfea5d13aebc756c23cd6c",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": "v3/otel",
+          "packages": [
+            "./."
+          ],
+          "command": "cardinalint -json -test=false ./.",
+          "exit_code": 0,
+          "seconds": 1.2
+        },
+        {
+          "module": "v3/prometheus",
+          "packages": [
+            "./."
+          ],
+          "command": "cardinalint -json -test=false ./.",
+          "exit_code": 0,
+          "seconds": 1.4
+        }
+      ]
+    },
+    {
+      "id": "gf",
+      "repo": "gogf/gf",
+      "sha": "894904776f06cb0933de68333a9733ae30958ae5",
+      "status": "ok",
+      "notes": "Host and raw-path http.route cross the gmetric interfaces from net/ghttp to the OTel adapter in contrib/metric/otelmetric (a separate module). -sinks names the interface that declares each method (the static types at the calls are gmetric.Counter/UpDownCounter/Histogram, which embed these); the argument index excludes the receiver.",
+      "warnings": [
+        "analyzer has no -sinks flag yet; dropped -sinks=github.com/gogf/gf/v2/os/gmetric.CounterPerformer.Inc:1,github.com/gogf/gf/v2/os/gmetric.CounterPerformer.Add:2,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Inc:1,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Dec:1,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Add:2,github.com/gogf/gf/v2/os/gmetric.HistogramPerformer.Record:1"
+      ],
+      "caught": 0,
+      "missed": 4,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./net/ghttp"
+          ],
+          "command": "cardinalint -json -test=false ./net/ghttp",
+          "exit_code": 0,
+          "seconds": 1.1
+        },
+        {
+          "module": "contrib/metric/otelmetric",
+          "packages": [
+            "./."
+          ],
+          "command": "cardinalint -json -test=false ./.",
+          "exit_code": 0,
+          "seconds": 1.7
+        }
+      ]
+    },
+    {
+      "id": "tempo",
+      "repo": "grafana/tempo",
+      "sha": "3782841bc29dbb9b13d60793956eeff08e76fec7",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./cmd/tempo-vulture",
+            "./modules/backendscheduler",
+            "./modules/backendscheduler/provider",
+            "./modules/backendworker"
+          ],
+          "command": "cardinalint -json -test=false ./cmd/tempo-vulture ./modules/backendscheduler ./modules/backendscheduler/provider ./modules/backendworker",
+          "exit_code": 0,
+          "seconds": 8.3
+        }
+      ]
+    },
+    {
+      "id": "tns",
+      "repo": "grafana/tns",
+      "sha": "b44ae3915a5ced4e428a59575d335542b0110e6c",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./client"
+          ],
+          "command": "cardinalint -json -test=false ./client",
+          "exit_code": 0,
+          "seconds": 1.3
+        }
+      ]
+    },
+    {
+      "id": "go-grpc-middleware",
+      "repo": "grpc-ecosystem/go-grpc-middleware",
+      "sha": "157054342fa0f666a2aa39c9661312b8dc318cd7",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": "providers/prometheus",
+          "packages": [
+            "./."
+          ],
+          "command": "cardinalint -json -test=false ./.",
+          "exit_code": 0,
+          "seconds": 1.1
+        }
+      ]
+    },
+    {
+      "id": "ncps",
+      "repo": "kalbasit/ncps",
+      "sha": "89395b34c03c4c9492e24fd38e6ae6580d7ef6b2",
+      "status": "errors",
+      "notes": "Known load failure: pkg/database uses github.com/mattn/go-sqlite3 types that exist only in its cgo files, so with CGO_ENABLED=0 all three analyzed packages are ill-typed and skipped (29 bounded/unclear rows, no in-scope findings).",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./pkg/cache",
+            "./pkg/lock",
+            "./pkg/ncps"
+          ],
+          "command": "cardinalint -json -test=false ./pkg/cache ./pkg/lock ./pkg/ncps",
+          "exit_code": 1,
+          "seconds": 2.9,
+          "errors": [
+            "pkg/database/errors.go:20:24: undefined: sqlite3.Error",
+            "pkg/database/errors.go:23:36: undefined: sqlite3.ErrBusy",
+            "pkg/database/errors.go:24:30: undefined: sqlite3.ErrLocked",
+            "pkg/database/errors.go:25:30: undefined: sqlite3.ErrProtocol",
+            "pkg/database/errors.go:58:24: undefined: sqlite3.Error",
+            "pkg/database/errors.go:60:36: undefined: sqlite3.ErrConstraint",
+            "github.com/kalbasit/ncps/pkg/cache: analysis error: failed prerequisites: buildssa@github.com/kalbasit/ncps/pkg/cache",
+            "github.com/kalbasit/ncps/pkg/lock: analysis error: failed prerequisites: buildssa@github.com/kalbasit/ncps/pkg/lock",
+            "github.com/kalbasit/ncps/pkg/ncps: analysis error: failed prerequisites: buildssa@github.com/kalbasit/ncps/pkg/ncps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kubernetes",
+      "repo": "kubernetes/kubernetes",
+      "sha": "12a341541c442c4ce0edd93fa06233747b6f5a35",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./cmd/kubelet/app",
+            "./pkg/controller/certificates/clustertrustbundlepublisher",
+            "./pkg/controller/certificates/rootcacertpublisher",
+            "./pkg/controller/daemon",
+            "./pkg/controller/endpointslice",
+            "./pkg/controller/endpointslicemirroring",
+            "./pkg/controller/endpointslicemirroring/metrics",
+            "./pkg/controller/job"
+          ],
+          "command": "cardinalint -json -test=false ./cmd/kubelet/app ./pkg/controller/certificates/clustertrustbundlepublisher ./pkg/controller/certificates/rootcacertpublisher ./pkg/controller/daemon ./pkg/controller/endpointslice ./pkg/controller/endpointslicemirroring ./pkg/controller/endpointslicemirroring/metrics ./pkg/controller/job",
+          "exit_code": 0,
+          "seconds": 4.5
+        }
+      ]
+    },
+    {
+      "id": "echo-contrib",
+      "repo": "labstack/echo-contrib",
+      "sha": "1c1e57f14f9d4117b1cb3755c5b62067f8f0e312",
+      "status": "ok",
+      "caught": 0,
+      "missed": 8,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./echoprometheus"
+          ],
+          "command": "cardinalint -json -test=false ./echoprometheus",
+          "exit_code": 0,
+          "seconds": 1
+        }
+      ]
+    },
+    {
+      "id": "matrixone",
+      "repo": "matrixorigin/matrixone",
+      "sha": "39bad53ebabcbcdbd06e40f3f47b8e943dbd10ca",
+      "status": "errors",
+      "notes": "Known load failure: pkg/cdc depends on matrixone cgo packages (pkg/common/malloc, bloomfilter, docfilter) whose C libraries are built by the repo Makefile; with CGO_ENABLED=0 pkg/cdc is ill-typed and skipped (no in-scope findings).",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./pkg/cdc"
+          ],
+          "command": "cardinalint -json -test=false ./pkg/cdc",
+          "exit_code": 1,
+          "seconds": 9.1,
+          "errors": [
+            "pkg/common/mpool/mpool.go:1916:54: undefined: malloc.SimpleCAllocator",
+            "pkg/common/mpool/mpool.go:1921:16: undefined: malloc.NewSimpleCAllocator",
+            "pkg/common/docfilter/filter.go:264:22: undefined: bloomfilter.CBloomFilter",
+            "pkg/common/docfilter/filter.go:130:25: undefined: CbitmapFilter",
+            "pkg/common/docfilter/filter.go:131:25: undefined: CRoaringFilter",
+            "pkg/common/docfilter/filter.go:133:25: undefined: Sorted64Filter",
+            "pkg/common/docfilter/filter.go:135:16: undefined: CbitmapFilter",
+            "pkg/common/docfilter/filter.go:136:16: undefined: CRoaringFilter",
+            "pkg/common/docfilter/filter.go:138:16: undefined: Sorted64Filter",
+            "pkg/common/docfilter/key_payload.go:135:71: undefined: integerRange",
+            "pkg/common/docfilter/filter.go:111:8: undefined: CbitmapFilter",
+            "pkg/common/docfilter/filter.go:113:8: undefined: CRoaringFilter",
+            "pkg/common/docfilter/filter.go:115:8: undefined: CSorted64Filter",
+            "pkg/common/docfilter/filter.go:170:10: undefined: buildTaggedIntegerFilter",
+            "pkg/common/docfilter/filter.go:192:7: undefined: TagCbitmap",
+            "pkg/common/docfilter/filter.go:192:19: undefined: TagCRoaring",
+            "pkg/common/docfilter/filter.go:192:32: undefined: TagSorted64",
+            "pkg/common/docfilter/filter.go:211:7: undefined: TagCbitmap",
+            "pkg/common/docfilter/filter.go:212:13: undefined: NewCbitmapFilter",
+            "pkg/common/docfilter/filter.go:219:7: undefined: TagCRoaring",
+            "pkg/common/docfilter/filter.go:220:13: undefined: NewCRoaringFilter",
+            "pkg/common/docfilter/filter.go:227:7: undefined: TagSorted64",
+            "pkg/common/docfilter/filter.go:228:13: undefined: NewSorted64Filter",
+            "pkg/common/docfilter/filter.go:236:22: undefined: bloomfilter.CBloomFilter",
+            "pkg/common/docfilter/filter.go:252:20: undefined: bloomfilter.NewCBloomFilterWithProbability",
+            "pkg/common/docfilter/key_payload.go:42:28: undefined: bloomfilter.EstimateCBloomFilterMemoryBytes",
+            "pkg/common/docfilter/key_payload.go:53:21: undefined: bloomfilter.NewCBloomFilterWithProbability",
+            "pkg/common/docfilter/key_payload.go:65:5: undefined: CbitmapUseOffset",
+            "pkg/common/docfilter/key_payload.go:68:12: undefined: cbitmapBitCapForCount",
+            "pkg/common/docfilter/key_payload.go:88:13: undefined: TagCbitmap",
+            "pkg/common/docfilter/key_payload.go:131:12: undefined: TagSorted64",
+            "pkg/common/docfilter/key_payload.go:136:10: undefined: integerRange",
+            "pkg/common/docfilter/key_payload.go:138:12: undefined: integerValueRange",
+            "pkg/common/docfilter/memory.go:129:45: undefined: integerValueCountUpperBound",
+            "pkg/common/docfilter/memory.go:146:21: undefined: integerValueRange",
+            "pkg/common/docfilter/memory.go:154:13: undefined: cbitmapBitCapForCount",
+            "pkg/common/docfilter/memory.go:159:6: undefined: CbitmapUseOffset",
+            "pkg/common/docfilter/memory.go:168:28: undefined: bloomfilter.EstimateCBloomFilterMemoryBytes",
+            "pkg/common/docfilter/memory.go:179:7: undefined: TagSorted64",
+            "pkg/common/docfilter/memory.go:189:7: undefined: TagCbitmap",
+            "pkg/common/docfilter/memory.go:204:7: undefined: TagCRoaring",
+            "pkg/vectorindex/metric/types.go:149:45: undefined: usearch.Metric",
+            "pkg/vectorindex/metric/types.go:150:34: undefined: usearch.L2sq",
+            "pkg/vectorindex/metric/types.go:151:34: undefined: usearch.L2sq",
+            "pkg/vectorindex/metric/types.go:152:34: undefined: usearch.InnerProduct",
+            "pkg/vectorindex/metric/types.go:153:34: undefined: usearch.Cosine",
+            "pkg/vectorindex/metric/types.go:164:53: undefined: usearch.Metric",
+            "pkg/vectorindex/metric/types.go:165:34: undefined: usearch.L2sq",
+            "pkg/vectorindex/metric/types.go:166:34: undefined: usearch.L2sq",
+            "pkg/vectorindex/metric/types.go:167:34: undefined: usearch.InnerProduct",
+            "pkg/vectorindex/metric/types.go:168:34: undefined: usearch.Cosine",
+            "pkg/vectorindex/metric/types.go:235:88: undefined: usearch.Metric",
+            "pkg/vectorindex/metric/types.go:236:66: undefined: usearch.L2sq",
+            "pkg/vectorindex/metric/types.go:240:27: undefined: usearch.InnerProduct",
+            "pkg/objectio/read_filter_membership.go:36:18: undefined: docfilter.CbitmapFilter",
+            "pkg/objectio/read_filter_membership.go:36:44: undefined: docfilter.Sorted64Filter",
+            "pkg/objectio/read_filter_membership.go:36:71: undefined: docfilter.CRoaringFilter",
+            "pkg/monlp/tokenizer/jieba.go:29:18: undefined: gojieba.Jieba",
+            "pkg/monlp/tokenizer/jieba.go:47:49: undefined: gojieba.Jieba",
+            "pkg/monlp/tokenizer/jieba.go:54:17: undefined: gojieba.NewJieba",
+            "pkg/monlp/tokenizer/jieba.go:217:53: undefined: gojieba.DefaultMode",
+            "pkg/mlai/onnx/session.go:28:19: undefined: ort.DynamicAdvancedSession",
+            "pkg/mlai/onnx/helpers.go:117:23: undefined: ort.TensorData",
+            "pkg/mlai/onnx/helpers.go:117:41: undefined: ort.Value",
+            "pkg/mlai/onnx/helpers.go:161:26: undefined: ort.Value",
+            "pkg/mlai/onnx/helpers.go:211:25: undefined: ort.Value",
+            "pkg/mlai/onnx/output.go:25:27: undefined: ort.Value",
+            "pkg/mlai/onnx/output.go:63:21: undefined: ort.Value",
+            "pkg/mlai/onnx/output.go:112:6: undefined: ort.TensorData",
+            "pkg/mlai/onnx/output.go:113:10: undefined: ort.Value",
+            "pkg/mlai/onnx/output.go:123:6: undefined: ort.TensorData",
+            "pkg/mlai/onnx/output.go:124:10: undefined: ort.Value",
+            "pkg/mlai/onnx/output.go:136:24: undefined: ort.Value",
+            "pkg/mlai/onnx/output.go:166:31: undefined: ort.Value",
+            "pkg/mlai/onnx/session.go:162:23: undefined: ort.InputOutputInfo",
+            "pkg/mlai/onnx/session.go:185:67: undefined: ort.Value",
+            "pkg/mlai/onnx/session.go:185:88: undefined: ort.Value",
+            "pkg/mlai/onnx/tensor.go:32:56: undefined: ort.Value",
+            "pkg/mlai/onnx/tensor.go:73:39: undefined: ort.Value",
+            "pkg/mlai/onnx/tensor.go:111:30: undefined: ort.Shape",
+            "pkg/mlai/onnx/tensor.go:111:72: undefined: ort.Value",
+            "pkg/mlai/onnx/tensor.go:164:36: undefined: ort.Shape",
+            "pkg/mlai/onnx/tensor.go:164:91: undefined: ort.Value",
+            "pkg/mlai/onnx/tensor.go:176:39: undefined: ort.Shape",
+            "pkg/mlai/onnx/tensor.go:176:94: undefined: ort.Value",
+            "pkg/mlai/onnx/helpers.go:171:12: undefined: ort.Tensor",
+            "pkg/mlai/onnx/helpers.go:173:12: undefined: ort.Tensor",
+            "pkg/mlai/onnx/helpers.go:175:12: undefined: ort.Tensor",
+            "pkg/mlai/onnx/helpers.go:177:12: undefined: ort.Tensor",
+            "pkg/mlai/onnx/helpers.go:179:12: undefined: ort.Tensor",
+            "pkg/mlai/onnx/helpers.go:181:12: undefined: ort.Tensor",
+            "pkg/mlai/onnx/helpers.go:183:12: undefined: ort.Tensor",
+            "pkg/mlai/onnx/helpers.go:185:12: undefined: ort.Tensor",
+            "pkg/mlai/onnx/helpers.go:187:12: undefined: ort.Tensor",
+            "pkg/mlai/onnx/helpers.go:189:12: undefined: ort.Tensor",
+            "pkg/mlai/onnx/helpers.go:191:12: undefined: ort.Tensor",
+            "pkg/mlai/onnx/helpers.go:193:12: undefined: ort.CustomDataTensor",
+            "pkg/mlai/onnx/helpers.go:196:26: undefined: ort.TensorElementDataTypeFloat16",
+            "pkg/mlai/onnx/onnx.go:148:7: undefined: ort.SetSharedLibraryPath",
+            "pkg/mlai/onnx/onnx.go:149:17: undefined: ort.InitializeEnvironment",
+            "pkg/mlai/onnx/onnx.go:158:23: undefined: ort.GetMemoryInfo",
+            "pkg/mlai/onnx/onnx.go:164:19: undefined: ort.NewArenaCfg",
+            "pkg/mlai/onnx/onnx.go:170:13: undefined: ort.CreateAndRegisterAllocator",
+            "pkg/mlai/onnx/output.go:138:12: undefined: ort.Sequence",
+            "pkg/mlai/onnx/output.go:152:12: undefined: ort.Map",
+            "pkg/mlai/onnx/session.go:81:30: undefined: ort.GetInputOutputInfoWithONNXData",
+            "pkg/mlai/onnx/session.go:102:28: undefined: ort.ONNXTypeSequence",
+            "pkg/mlai/onnx/session.go:102:70: undefined: ort.ONNXTypeMap",
+            "pkg/mlai/onnx/session.go:117:19: undefined: ort.NewSessionOptions",
+            "pkg/mlai/onnx/session.go:125:16: undefined: ort.NewDynamicAdvancedSessionWithONNXData",
+            "pkg/mlai/onnx/session.go:186:17: undefined: ort.NewRunOptions",
+            "pkg/mlai/onnx/session.go:200:37: undefined: ort.Value",
+            "pkg/mlai/onnx/session.go:253:24: undefined: ort.Value",
+            "pkg/mlai/onnx/tensor.go:37:15: undefined: ort.NewShape",
+            "pkg/mlai/onnx/tensor.go:45:14: undefined: ort.NewTensor",
+            "pkg/mlai/onnx/tensor.go:59:14: undefined: ort.NewCustomDataTensor",
+            "pkg/mlai/onnx/tensor.go:59:50: undefined: ort.TensorElementDataTypeFloat16",
+            "pkg/mlai/onnx/tensor.go:78:15: undefined: ort.NewShape",
+            "pkg/mlai/onnx/tensor.go:81:14: undefined: ort.NewCustomDataTensor",
+            "pkg/mlai/onnx/tensor.go:81:64: undefined: ort.TensorElementDataTypeFloat16",
+            "pkg/mlai/onnx/tensor.go:83:14: undefined: ort.NewEmptyTensor",
+            "pkg/mlai/onnx/tensor.go:85:14: undefined: ort.NewEmptyTensor",
+            "pkg/mlai/onnx/tensor.go:87:14: undefined: ort.NewEmptyTensor",
+            "pkg/mlai/onnx/tensor.go:89:14: undefined: ort.NewEmptyTensor",
+            "pkg/mlai/onnx/tensor.go:91:14: undefined: ort.NewEmptyTensor",
+            "pkg/mlai/onnx/tensor.go:93:14: undefined: ort.NewEmptyTensor",
+            "pkg/mlai/onnx/tensor.go:95:14: undefined: ort.NewEmptyTensor",
+            "pkg/mlai/onnx/tensor.go:97:14: undefined: ort.NewEmptyTensor",
+            "pkg/mlai/onnx/tensor.go:99:14: undefined: ort.NewEmptyTensor",
+            "pkg/mlai/onnx/tensor.go:101:14: undefined: ort.NewEmptyTensor",
+            "pkg/mlai/onnx/tensor.go:103:14: undefined: ort.NewEmptyTensor",
+            "pkg/mlai/onnx/tensor.go:138:14: undefined: ort.NewTensor",
+            "pkg/mlai/onnx/tensor.go:148:14: undefined: ort.NewTensor",
+            "pkg/mlai/onnx/tensor.go:173:13: undefined: ort.NewTensor",
+            "pkg/mlai/onnx/tensor.go:185:13: undefined: ort.NewTensor",
+            "pkg/sql/plan/function/func_s2h3.go:420:35: undefined: h3.Cell",
+            "pkg/sql/plan/function/func_s2h3.go:421:10: undefined: h3.Cell",
+            "pkg/sql/plan/function/func_s2h3.go:432:18: undefined: h3.LatLngToCell",
+            "pkg/sql/plan/function/func_s2h3.go:432:34: undefined: h3.NewLatLng",
+            "pkg/sql/plan/function/func_s2h3.go:468:32: undefined: h3.MaxResolution",
+            "pkg/sql/plan/function/func_s2h3.go:469:98: undefined: h3.MaxResolution",
+            "pkg/sql/plan/function/func_s2h3.go:504:17: undefined: h3.CellToLatLng",
+            "pkg/sql/plan/function/func_s2h3.go:557:32: undefined: h3.MaxResolution",
+            "pkg/sql/plan/function/func_s2h3.go:558:101: undefined: h3.MaxResolution",
+            "pkg/sql/plan/function/list_builtIn.go:7876:13: undefined: newXCallFunction",
+            "pkg/sql/plan/function/list_builtIn.go:7876:30: undefined: XCALL_L2DISTANCE_F32",
+            "pkg/sql/plan/function/list_builtIn.go:7886:13: undefined: newXCallFunction",
+            "pkg/sql/plan/function/list_builtIn.go:7886:30: undefined: XCALL_L2DISTANCE_F64",
+            "pkg/sql/plan/function/list_builtIn.go:7962:13: undefined: newXCallFunction",
+            "pkg/sql/plan/function/list_builtIn.go:7962:30: undefined: XCALL_L2DISTANCE_SQ_F32",
+            "pkg/sql/plan/function/list_builtIn.go:7972:13: undefined: newXCallFunction",
+            "pkg/sql/plan/function/list_builtIn.go:7972:30: undefined: XCALL_L2DISTANCE_SQ_F64",
+            "pkg/vectorindex/types.go:312:24: undefined: usearch.IndexConfig",
+            "pkg/vectorindex/membership.go:58:26: undefined: docfilter.NewForCKeys",
+            "pkg/vectorindex/hnsw/model.go:51:20: undefined: usearch.Index",
+            "pkg/vectorindex/hnsw/capacity.go:35:32: undefined: usearch.Quantization",
+            "pkg/vectorindex/hnsw/capacity.go:50:35: undefined: usearch.IndexConfig",
+            "pkg/vectorindex/hnsw/capacity.go:64:47: undefined: usearch.IndexConfig",
+            "pkg/vectorindex/hnsw/model.go:1098:72: undefined: usearch.Key",
+            "pkg/vectorindex/hnsw/model.go:1105:137: undefined: usearch.Key",
+            "pkg/vectorindex/hnsw/types.go:31:50: undefined: usearch.Quantization",
+            "pkg/vectorindex/hnsw/types.go:52:72: undefined: usearch.Quantization",
+            "pkg/vectorindex/hnsw/types.go:81:39: undefined: usearch.Quantization",
+            "pkg/vectorindex/hnsw/types.go:86:34: undefined: usearch.Quantization",
+            "pkg/vectorindex/hnsw/types.go:129:57: undefined: usearch.Quantization",
+            "pkg/vectorindex/hnsw/types.go:147:60: undefined: usearch.Quantization",
+            "pkg/vectorindex/hnsw/types.go:230:64: undefined: usearch.Quantization",
+            "pkg/vectorindex/hnsw/types.go:301:61: undefined: usearch.Quantization",
+            "pkg/vectorindex/hnsw/types.go:331:64: undefined: usearch.Quantization",
+            "pkg/vectorindex/hnsw/types.go:351:52: undefined: usearch.Quantization",
+            "pkg/vectorindex/hnsw/types.go:358:44: undefined: usearch.Quantization",
+            "pkg/vectorindex/hnsw/types.go:362:45: undefined: usearch.Quantization",
+            "pkg/vectorindex/hnsw/capacity.go:37:15: undefined: usearch.F64",
+            "pkg/vectorindex/hnsw/capacity.go:39:15: undefined: usearch.F16",
+            "pkg/vectorindex/hnsw/capacity.go:39:28: undefined: usearch.BF16",
+            "pkg/vectorindex/hnsw/capacity.go:41:15: undefined: usearch.I8",
+            "pkg/vectorindex/hnsw/capacity.go:41:27: undefined: usearch.U8",
+            "pkg/vectorindex/hnsw/model.go:170:27: undefined: usearch.NewIndex",
+            "pkg/vectorindex/hnsw/model.go:726:29: undefined: usearch.NewIndex",
+            "pkg/vectorindex/hnsw/model.go:997:29: undefined: usearch.NewIndex",
+            "pkg/vectorindex/hnsw/model.go:1133:37: undefined: usearchex.FilteredSearchUnsafeWithMembership",
+            "pkg/vectorindex/hnsw/types.go:34:18: undefined: usearch.F32",
+            "pkg/vectorindex/hnsw/types.go:36:18: undefined: usearch.F64",
+            "pkg/vectorindex/hnsw/types.go:38:18: undefined: usearch.F16",
+            "pkg/vectorindex/hnsw/types.go:40:18: undefined: usearch.BF16",
+            "pkg/vectorindex/hnsw/types.go:42:18: undefined: usearch.I8",
+            "pkg/vectorindex/hnsw/types.go:44:18: undefined: usearch.U8",
+            "pkg/vectorindex/hnsw/types.go:46:18: undefined: usearch.F32",
+            "pkg/vectorindex/hnsw/types.go:57:18: undefined: usearch.F32",
+            "pkg/vectorindex/hnsw/types.go:59:18: undefined: usearch.F64",
+            "pkg/vectorindex/hnsw/types.go:61:18: undefined: usearch.F16",
+            "pkg/vectorindex/hnsw/types.go:63:18: undefined: usearch.BF16",
+            "pkg/vectorindex/hnsw/types.go:65:18: undefined: usearch.I8",
+            "pkg/vectorindex/hnsw/types.go:67:18: undefined: usearch.U8",
+            "pkg/vectorindex/hnsw/types.go:69:18: undefined: usearch.F32",
+            "pkg/vectorindex/hnsw/types.go:82:25: undefined: usearch.I8",
+            "pkg/vectorindex/hnsw/types.go:82:47: undefined: usearch.U8",
+            "pkg/vectorindex/hnsw/types.go:87:21: undefined: usearch.U8",
+            "pkg/vectorindex/hnsw/types.go:166:15: undefined: usearch.F32",
+            "pkg/vectorindex/hnsw/types.go:173:15: undefined: usearch.F64",
+            "pkg/vectorindex/hnsw/types.go:179:15: undefined: usearch.F16",
+            "pkg/vectorindex/hnsw/types.go:188:15: undefined: usearch.BF16",
+            "pkg/vectorindex/hnsw/types.go:197:15: undefined: usearch.I8",
+            "pkg/vectorindex/hnsw/types.go:197:27: undefined: usearch.U8",
+            "pkg/vectorindex/hnsw/types.go:207:62: undefined: usearch.F32",
+            "pkg/vectorindex/hnsw/types.go:212:22: undefined: usearch.U8",
+            "pkg/vectorindex/hnsw/types.go:239:15: undefined: usearch.F64",
+            "pkg/vectorindex/hnsw/types.go:241:15: undefined: usearch.F16",
+            "pkg/vectorindex/hnsw/types.go:243:15: undefined: usearch.BF16",
+            "pkg/vectorindex/hnsw/types.go:245:15: undefined: usearch.I8",
+            "pkg/vectorindex/hnsw/types.go:245:27: undefined: usearch.U8",
+            "pkg/vectorindex/hnsw/types.go:247:23: undefined: usearch.F32",
+            "pkg/vectorindex/hnsw/types.go:304:26: undefined: usearch.F32",
+            "pkg/vectorindex/hnsw/types.go:306:26: undefined: usearch.F64",
+            "pkg/vectorindex/hnsw/types.go:308:26: undefined: usearch.F16",
+            "pkg/vectorindex/hnsw/types.go:310:26: undefined: usearch.BF16",
+            "pkg/vectorindex/hnsw/types.go:312:26: undefined: usearch.I8",
+            "pkg/vectorindex/hnsw/types.go:314:26: undefined: usearch.U8",
+            "pkg/vectorindex/hnsw/types.go:334:15: undefined: usearch.F16",
+            "pkg/vectorindex/hnsw/types.go:340:15: undefined: usearch.BF16",
+            "pkg/vectorindex/brute_force/brute_force.go:36:18: undefined: usearch.Metric",
+            "pkg/vectorindex/brute_force/brute_force.go:43:23: undefined: usearch.Quantization",
+            "pkg/vectorindex/brute_force/brute_force.go:61:53: undefined: usearch.Quantization",
+            "pkg/vectorindex/brute_force/brute_force.go:291:43: undefined: usearch.ExactSearchUnsafe",
+            "pkg/vectorindex/brute_force/brute_force.go:64:18: undefined: usearch.F32",
+            "pkg/vectorindex/brute_force/brute_force.go:66:18: undefined: usearch.F64",
+            "github.com/matrixorigin/matrixone/pkg/cdc: analysis error: failed prerequisites: buildssa@github.com/matrixorigin/matrixone/pkg/cdc"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spinifex",
+      "repo": "mulgadc/spinifex",
+      "sha": "7048ba61ca72ee130547301c5ce526ab0c376bc0",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./spinifex/domains/ec2/volume",
+            "./spinifex/foundation/telemetry",
+            "./spinifex/runtime/compute/cache",
+            "./spinifex/runtime/compute/vm",
+            "./spinifex/runtime/daemon",
+            "./spinifex/runtime/roles/qmpcollector"
+          ],
+          "command": "cardinalint -json -test=false ./spinifex/domains/ec2/volume ./spinifex/foundation/telemetry ./spinifex/runtime/compute/cache ./spinifex/runtime/compute/vm ./spinifex/runtime/daemon ./spinifex/runtime/roles/qmpcollector",
+          "exit_code": 0,
+          "seconds": 5.3
+        }
+      ]
+    },
+    {
+      "id": "opentelemetry-go-contrib",
+      "repo": "open-telemetry/opentelemetry-go-contrib",
+      "sha": "e9f7990aef3b0a31e8446b4092d3c3aa041fe0ba",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": "instrumentation/google.golang.org/grpc/otelgrpc",
+          "packages": [
+            "./."
+          ],
+          "command": "cardinalint -json -test=false ./.",
+          "exit_code": 0,
+          "seconds": 2.3
+        },
+        {
+          "module": "instrumentation/host",
+          "packages": [
+            "./."
+          ],
+          "command": "cardinalint -json -test=false ./.",
+          "exit_code": 0,
+          "seconds": 1
+        },
+        {
+          "module": "instrumentation/runtime",
+          "packages": [
+            "./."
+          ],
+          "command": "cardinalint -json -test=false ./.",
+          "exit_code": 0,
+          "seconds": 0.7
+        }
+      ]
+    },
+    {
+      "id": "upterm",
+      "repo": "owenthereal/upterm",
+      "sha": "36549e3aa9d3ba3089de4e6fec3ecae74fcc4d63",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./server"
+          ],
+          "command": "cardinalint -json -test=false ./server",
+          "exit_code": 0,
+          "seconds": 1.2
+        }
+      ]
+    },
+    {
+      "id": "go-redis",
+      "repo": "redis/go-redis",
+      "sha": "d7bfd863973f522e3d1646dc623a643234bacf95",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": "extra/redisotel",
+          "packages": [
+            "./."
+          ],
+          "command": "cardinalint -json -test=false ./.",
+          "exit_code": 0,
+          "seconds": 0.8
+        },
+        {
+          "module": "extra/redisotel-native",
+          "packages": [
+            "./."
+          ],
+          "command": "cardinalint -json -test=false ./.",
+          "exit_code": 0,
+          "seconds": 1.2
+        }
+      ]
+    },
+    {
+      "id": "rest-server",
+      "repo": "restic/rest-server",
+      "sha": "650b5a0130e2f87cfa908325ffdc4c97735f8ffb",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./."
+          ],
+          "command": "cardinalint -json -test=false ./.",
+          "exit_code": 0,
+          "seconds": 0.7
+        }
+      ]
+    },
+    {
+      "id": "nibiru",
+      "repo": "SaiDotFun/nibiru",
+      "sha": "84d731808862105aeb0743fecc8c253b83ef6a9f",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./bft/consensus",
+            "./bft/p2p",
+            "./bft/proxy"
+          ],
+          "command": "cardinalint -json -test=false ./bft/consensus ./bft/p2p ./bft/proxy",
+          "exit_code": 0,
+          "seconds": 1.3
+        }
+      ]
+    },
+    {
+      "id": "scion",
+      "repo": "scionproto/scion",
+      "sha": "79114546b840eb451120d33d4a53ffd786227ff3",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./control/beaconing",
+            "./control/segreg/grpc",
+            "./control/segreq/grpc",
+            "./control/trust/metrics",
+            "./gateway",
+            "./gateway/dataplane"
+          ],
+          "command": "cardinalint -json -test=false ./control/beaconing ./control/segreg/grpc ./control/segreq/grpc ./control/trust/metrics ./gateway ./gateway/dataplane",
+          "exit_code": 0,
+          "seconds": 1.4
+        }
+      ]
+    },
+    {
+      "id": "sei-chain",
+      "repo": "sei-protocol/sei-chain",
+      "sha": "7f73ff2578ecb2268d7b0bc0e57aa86ad76b6d50",
+      "status": "errors",
+      "notes": "Known partial load failure: app and evmrpc depend on CosmWasm wasmvm, which is cgo-only (wasmvm.NewVM), so with CGO_ENABLED=0 those two packages are skipped; the other seven load (no in-scope findings).",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./app",
+            "./cosmosmetrics",
+            "./evmrpc",
+            "./giga/evmonly",
+            "./giga/evmonly/cmd/evmonly-loadtest",
+            "./ratelimiter",
+            "./sei-db/bench/gigasim",
+            "./sei-db/bench/lakesim",
+            "./sei-db/common/metrics"
+          ],
+          "command": "cardinalint -json -test=false ./app ./cosmosmetrics ./evmrpc ./giga/evmonly ./giga/evmonly/cmd/evmonly-loadtest ./ratelimiter ./sei-db/bench/gigasim ./sei-db/bench/lakesim ./sei-db/common/metrics",
+          "exit_code": 1,
+          "seconds": 4.5,
+          "errors": [
+            "sei-wasmd/x/wasm/keeper/keeper.go:109:24: undefined: wasmvm.NewVM",
+            "sei-wasmd/x/wasm/keeper/keeper.go:113:27: undefined: wasmvm.NewVM",
+            "github.com/sei-protocol/sei-chain/app: analysis error: failed prerequisites: buildssa@github.com/sei-protocol/sei-chain/app",
+            "github.com/sei-protocol/sei-chain/evmrpc: analysis error: failed prerequisites: buildssa@github.com/sei-protocol/sei-chain/evmrpc"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bloodhound",
+      "repo": "SpecterOps/BloodHound",
+      "sha": "9045c573f770909ad32e17b3aff114484d09e327",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./cmd/api/src/api/middleware",
+            "./cmd/api/src/api/v2",
+            "./cmd/api/src/services/graphify",
+            "./packages/go/analysis",
+            "./packages/go/analysis/post",
+            "./packages/go/metrics"
+          ],
+          "command": "cardinalint -json -test=false ./cmd/api/src/api/middleware ./cmd/api/src/api/v2 ./cmd/api/src/services/graphify ./packages/go/analysis ./packages/go/analysis/post ./packages/go/metrics",
+          "exit_code": 0,
+          "seconds": 2.1
+        }
+      ]
+    },
+    {
+      "id": "thanos",
+      "repo": "thanos-io/thanos",
+      "sha": "b0de06f7b3efe466e0b6053494b94d5722da2381",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./cmd/thanos",
+            "./internal/cortex/chunk/cache"
+          ],
+          "command": "cardinalint -json -test=false ./cmd/thanos ./internal/cortex/chunk/cache",
+          "exit_code": 0,
+          "seconds": 3.8
+        }
+      ]
+    },
+    {
+      "id": "lunar",
+      "repo": "TheLunarCompany/lunar",
+      "sha": "d93aa16f0e1bc810cbf1c62b880bed2510b38787",
+      "status": "ok",
+      "notes": "No -sinks entry helps: the url label comes from an HAProxy SPOE message through APICallMetricsProviderI.GetURL (source side), so its rows are out of v1 scope.",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": "proxy/src/services/async-service",
+          "packages": [
+            "./runner"
+          ],
+          "command": "cardinalint -json -test=false ./runner",
+          "exit_code": 0,
+          "seconds": 0.4
+        },
+        {
+          "module": "proxy/src/services/lunar-engine",
+          "packages": [
+            "./metrics",
+            "./services/exporters",
+            "./services/remedies",
+            "./streams/processors/count-llm-tokens",
+            "./streams/processors/filter-processor",
+            "./streams/processors/generate-response",
+            "./streams/processors/har-collector",
+            "./streams/processors/limiter",
+            "./streams/processors/queue",
+            "./streams/processors/read-cache",
+            "./streams/processors/retry",
+            "./streams/processors/user-defined-metrics",
+            "./streams/processors/write-cache"
+          ],
+          "command": "cardinalint -json -test=false ./metrics ./services/exporters ./services/remedies ./streams/processors/count-llm-tokens ./streams/processors/filter-processor ./streams/processors/generate-response ./streams/processors/har-collector ./streams/processors/limiter ./streams/processors/queue ./streams/processors/read-cache ./streams/processors/retry ./streams/processors/user-defined-metrics ./streams/processors/write-cache",
+          "exit_code": 0,
+          "seconds": 1.6
+        }
+      ]
+    },
+    {
+      "id": "ytsaurus",
+      "repo": "ytsaurus/ytsaurus",
+      "sha": "502ec7bf6fd0f95c8de3598c28c584cb496b365e",
+      "status": "ok",
+      "notes": "Monorepo (~160k files): sparse checkout of the two Go modules analyzed (no replace directives).",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": "library/go/core/metrics",
+          "packages": [
+            "./otel",
+            "./prometheus"
+          ],
+          "command": "cardinalint -json -test=false ./otel ./prometheus",
+          "exit_code": 0,
+          "seconds": 1.1
+        },
+        {
+          "module": "yt/chyt/controller",
+          "packages": [
+            "./internal/agent"
+          ],
+          "command": "cardinalint -json -test=false ./internal/agent",
+          "exit_code": 0,
+          "seconds": 1.6
+        }
+      ]
+    },
+    {
+      "id": "go-zero",
+      "repo": "zeromicro/go-zero",
+      "sha": "c669688265c5d714e8f5a68e4ea5e3b45316a4a3",
+      "status": "ok",
+      "caught": 0,
+      "missed": 0,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./core/metric",
+            "./core/stores/redis",
+            "./core/stores/sqlx"
+          ],
+          "command": "cardinalint -json -test=false ./core/metric ./core/stores/redis ./core/stores/sqlx",
+          "exit_code": 0,
+          "seconds": 1.6
+        }
+      ]
+    },
+    {
+      "id": "go-gin-prometheus",
+      "repo": "zsais/go-gin-prometheus",
+      "sha": "17e00be7341dc217e6e326661c0b193389ce1fff",
+      "status": "ok",
+      "caught": 0,
+      "missed": 3,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./."
+          ],
+          "command": "cardinalint -json -test=false ./.",
+          "exit_code": 0,
+          "seconds": 1.5
+        }
+      ]
+    },
+    {
+      "id": "bifrost",
+      "repo": "maximhq/bifrost",
+      "sha": "76c731a679759981c6183ceede543fe9c88b66b4",
+      "anchor": true,
+      "status": "ok",
+      "notes": "Anchor (pre-fix): bug in plugins/telemetry. Sparse checkout of that module (no replace directives; the rest of the repo is large docs/UI).",
+      "caught": 0,
+      "missed": 3,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": "plugins/telemetry",
+          "packages": [
+            "./."
+          ],
+          "command": "cardinalint -json -test=false ./.",
+          "exit_code": 0,
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "id": "gofr",
+      "repo": "gofr-dev/gofr",
+      "sha": "5466a485d2c69b3a28fc4b42814ccd1a66137cd7",
+      "anchor": true,
+      "status": "ok",
+      "notes": "Anchor (pre-fix). The middleware calls its unexported metrics interface (string label varargs, slow path) or metricsAttrer (attribute.KeyValue varargs, fast path used by the default manager); both need -sinks.",
+      "warnings": [
+        "analyzer has no -sinks flag yet; dropped -sinks=gofr.dev/pkg/gofr/http/middleware.metrics.RecordHistogram:3,gofr.dev/pkg/gofr/http/middleware.metricsAttrer.RecordHistogramAttrs:3"
+      ],
+      "caught": 0,
+      "missed": 2,
+      "diagnostics": 0,
+      "runs": [
+        {
+          "module": ".",
+          "packages": [
+            "./pkg/gofr/http/middleware"
+          ],
+          "command": "cardinalint -json -test=false ./pkg/gofr/http/middleware",
+          "exit_code": 0,
+          "seconds": 2.2
+        }
+      ]
+    }
+  ]
+}

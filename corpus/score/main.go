@@ -1,0 +1,742 @@
+// Command score builds cardinalint from the current tree, runs it over the
+// fetched corpus and scores the diagnostics against corpus/expected.json.
+// Usage: go run ./corpus/score [-j N] [id...]
+//
+// It writes corpus/SCORECARD.md and corpus/scorecard.json. It exits non-zero
+// only on harness errors (build failure, repo not fetched at its SHA, an
+// expected line that has no sink call); the score and repo load errors are
+// reported, not fatal.
+//
+// The analyzer only type-checks fetched code: it runs with CGO_ENABLED=0,
+// GOTOOLCHAIN=local and GOFLAGS=-mod=mod (dependency download is allowed,
+// building or running repo code is not).
+package main
+
+import (
+	"bytes"
+	"cmp"
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"log"
+	"maps"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/getsadzeg/cardinalint/corpus/internal/corpus"
+)
+
+var (
+	jobs    = flag.Int("j", 3, "repos analyzed in parallel")
+	timeout = flag.Duration("timeout", 30*time.Minute, "per-module analyzer timeout")
+	outDir  = flag.String("o", "", "output directory (default: corpus/)")
+)
+
+// defaultEnv is applied to every analyzer run; repos.json env overrides it.
+var defaultEnv = map[string]string{
+	"CGO_ENABLED": "0",
+	"GOTOOLCHAIN": "local",
+	"GOFLAGS":     "-mod=mod",
+	"GOWORK":      "off",
+	// Type-check as the servers are deployed: results do not depend on the host.
+	"GOOS":    "linux",
+	"GOARCH":  "amd64",
+	"GOPROXY": "https://proxy.golang.org,direct",
+}
+
+func main() {
+	flag.Parse()
+	log.SetFlags(0)
+	if *outDir == "" {
+		*outDir = corpus.Root()
+	}
+	if err := run(flag.Args()); err != nil {
+		log.Fatalf("score: harness error: %v", err)
+	}
+}
+
+func run(ids []string) error {
+	repos, err := corpus.LoadRepos()
+	if err != nil {
+		return err
+	}
+	repos, err = corpus.Filter(repos, ids)
+	if err != nil {
+		return err
+	}
+	expected, err := corpus.LoadExpected()
+	if err != nil {
+		return fmt.Errorf("%v (run: go run ./corpus/expected)", err)
+	}
+	byRepo := map[string][]*corpus.Expected{}
+	for i := range expected {
+		e := &expected[i]
+		byRepo[e.Repo] = append(byRepo[e.Repo], e)
+	}
+
+	tmp, err := os.MkdirTemp("", "cardinalint-score-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp)
+	bins := &builder{dir: tmp, bins: map[string]*binary{}}
+
+	results := make([]*repoResult, len(repos))
+	var (
+		wg      sync.WaitGroup
+		sem     = make(chan struct{}, *jobs)
+		mu      sync.Mutex
+		harness []string
+	)
+	for i, r := range repos {
+		wg.Add(1)
+		sem <- struct{}{}
+		go func() {
+			defer wg.Done()
+			defer func() { <-sem }()
+			start := time.Now()
+			res, err := scoreRepo(r, byRepo[r.Repo], bins)
+			mu.Lock()
+			defer mu.Unlock()
+			if err != nil {
+				harness = append(harness, fmt.Sprintf("%s: %v", r.ID, err))
+				log.Printf("%-26s HARNESS ERROR: %v", r.ID, err)
+				return
+			}
+			results[i] = res
+			log.Printf("%-26s %-6s %3d diagnostics  %s", r.ID, res.Status, len(res.diags), time.Since(start).Round(time.Second))
+		}()
+	}
+	wg.Wait()
+
+	sc := buildScorecard(repos, results, harness, len(ids) > 0)
+	if err := corpus.WriteJSON(filepath.Join(*outDir, "scorecard.json"), sc); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(*outDir, "SCORECARD.md"), []byte(markdown(sc)), 0o644); err != nil {
+		return err
+	}
+	log.Printf("in-scope unbounded: %d caught, %d missed; false alarms: %d; unclear flags: %d; unlabeled flags: %d; repos with load errors: %d",
+		sc.Summary.Caught, sc.Summary.Missed, sc.Summary.FalseAlarms, sc.Summary.UnclearFlags, sc.Summary.UnlabeledFlags, sc.Summary.ReposWithErrors)
+	log.Printf("wrote %s and %s", filepath.Join(*outDir, "SCORECARD.md"), filepath.Join(*outDir, "scorecard.json"))
+	if len(harness) > 0 {
+		return fmt.Errorf("%d repo(s) could not be scored", len(harness))
+	}
+	return nil
+}
+
+// ---- building the analyzer ----
+
+type binary struct {
+	once  sync.Once
+	path  string
+	goBin string // dir of the go command to put first on PATH; "" = PATH as is
+	flags map[string]bool
+	err   error
+}
+
+type builder struct {
+	dir  string
+	mu   sync.Mutex
+	bins map[string]*binary // by toolchain ("" = local)
+}
+
+// get builds cmd/cardinalint from the current tree with the given toolchain
+// ("" for the local go, else e.g. "go1.27.4") and lists the flags it accepts.
+//
+// A pinned toolchain is put first on PATH and run with GOTOOLCHAIN=local,
+// rather than selected by GOTOOLCHAIN=<version>: go/packages asks the go
+// command for its version with GO111MODULE=off, which ignores GOTOOLCHAIN
+// switching (golang/go#68495), and would then type-check the standard
+// library at the wrong language version.
+func (b *builder) get(toolchain string) (*binary, error) {
+	b.mu.Lock()
+	bin, ok := b.bins[toolchain]
+	if !ok {
+		bin = &binary{path: filepath.Join(b.dir, "cardinalint-"+cmp.Or(toolchain, "local"))}
+		b.bins[toolchain] = bin
+	}
+	b.mu.Unlock()
+	bin.once.Do(func() {
+		if toolchain != "" {
+			// Downloads the official toolchain into the module cache if needed.
+			cmd := exec.Command("go", "env", "GOROOT")
+			cmd.Env = append(os.Environ(), "GOTOOLCHAIN="+toolchain)
+			out, err := cmd.Output()
+			if err != nil {
+				bin.err = fmt.Errorf("resolving toolchain %s: %v", toolchain, err)
+				return
+			}
+			bin.goBin = filepath.Join(strings.TrimSpace(string(out)), "bin")
+		}
+		cmd := exec.Command(bin.goCmd(), "build", "-o", bin.path, "./cmd/cardinalint")
+		cmd.Dir = filepath.Dir(corpus.Root())
+		cmd.Env = append(bin.env(), "CGO_ENABLED=0", "GOTOOLCHAIN=local", "GOWORK=off")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			bin.err = fmt.Errorf("building cardinalint (toolchain %q): %v\n%s", toolchain, err, out)
+			return
+		}
+		out, err := exec.Command(bin.path, "-flags").Output()
+		if err != nil {
+			bin.err = fmt.Errorf("cardinalint -flags: %v", err)
+			return
+		}
+		var fl []struct{ Name string }
+		if err := json.Unmarshal(out, &fl); err != nil {
+			bin.err = fmt.Errorf("cardinalint -flags: %v", err)
+			return
+		}
+		bin.flags = map[string]bool{}
+		for _, f := range fl {
+			bin.flags[f.Name] = true
+		}
+	})
+	return bin, bin.err
+}
+
+func (b *binary) goCmd() string {
+	if b.goBin == "" {
+		return "go"
+	}
+	return filepath.Join(b.goBin, "go")
+}
+
+// env is os.Environ with the pinned toolchain first on PATH.
+func (b *binary) env() []string {
+	env := os.Environ()
+	if b.goBin == "" {
+		return env
+	}
+	return append(env, "PATH="+b.goBin+string(os.PathListSeparator)+os.Getenv("PATH"))
+}
+
+// ---- running one repo ----
+
+var networkError = regexp.MustCompile(`(read|dial) tcp|i/o timeout|operation timed out|TLS handshake|connection reset|unexpected EOF|can't assign requested address`)
+
+type diag struct {
+	File    string `json:"file"` // relative to the repo root
+	Line    int    `json:"line"`
+	Col     int    `json:"col"`
+	Message string `json:"message"`
+	Package string `json:"package"`
+}
+
+type moduleRun struct {
+	Module   string   `json:"module"` // dir relative to repo root
+	Packages []string `json:"packages"`
+	Command  string   `json:"command"`
+	ExitCode int      `json:"exit_code"`
+	Seconds  float64  `json:"seconds"`
+	// Errors are load/type errors printed by the checker (exit code 1) and
+	// analysis errors on root packages.
+	Errors []string `json:"errors,omitempty"`
+
+	failed bool // the analyzer produced no JSON at all
+}
+
+type repoResult struct {
+	ID       string      `json:"id"`
+	Repo     string      `json:"repo"`
+	SHA      string      `json:"sha"`
+	Anchor   bool        `json:"anchor,omitempty"`
+	Status   string      `json:"status"` // ok, errors, failed
+	Notes    string      `json:"notes,omitempty"`
+	Warnings []string    `json:"warnings,omitempty"`
+	Runs     []moduleRun `json:"runs"`
+
+	diags    []diag
+	expected []*corpus.Expected
+	spans    map[*corpus.Expected][]span
+}
+
+type span struct {
+	file       string
+	start, end int
+}
+
+func scoreRepo(r corpus.Repo, expected []*corpus.Expected, bins *builder) (*repoResult, error) {
+	dir := corpus.RepoDir(r.ID)
+	head, err := exec.Command("git", "-C", dir, "rev-parse", "HEAD").Output()
+	if err != nil || strings.TrimSpace(string(head)) != r.SHA {
+		return nil, fmt.Errorf("not fetched at %s (run: go run ./corpus/fetch %s)", r.SHA[:12], r.ID)
+	}
+	res := &repoResult{ID: r.ID, Repo: r.Repo, SHA: r.SHA, Anchor: r.Anchor, Status: "ok", Notes: r.Notes, expected: expected}
+
+	// Resolve every expected location to the line span of its sink call.
+	res.spans = map[*corpus.Expected][]span{}
+	for _, e := range expected {
+		locs := append([]corpus.Location{{File: e.File, Line: e.Line}}, e.Match...)
+		for _, l := range locs {
+			s, err := sinkSpan(dir, l)
+			if err != nil {
+				return nil, fmt.Errorf("expected %s:%d: %v", l.File, l.Line, err)
+			}
+			res.spans[e] = append(res.spans[e], s)
+		}
+	}
+
+	env := maps.Clone(defaultEnv)
+	maps.Copy(env, r.Env)
+	bin, err := bins.get(r.Toolchain)
+	if err != nil {
+		return nil, err
+	}
+	var flags []string
+	for _, f := range r.Flags {
+		name := strings.TrimLeft(strings.SplitN(f, "=", 2)[0], "-")
+		if !bin.flags[name] {
+			res.Warnings = append(res.Warnings, fmt.Sprintf("analyzer has no -%s flag yet; dropped %s", name, f))
+			continue
+		}
+		flags = append(flags, f)
+	}
+
+	groups, err := moduleGroups(dir, r.Packages)
+	if err != nil {
+		return nil, err
+	}
+	for _, mod := range slices.Sorted(maps.Keys(groups)) {
+		run, diags := analyze(bin, dir, mod, groups[mod], flags, env)
+		res.Runs = append(res.Runs, run)
+		res.diags = append(res.diags, diags...)
+		switch {
+		case run.failed:
+			res.Status = "failed"
+		case (len(run.Errors) > 0 || run.ExitCode != 0) && res.Status == "ok":
+			res.Status = "errors"
+		}
+	}
+	return res, nil
+}
+
+// moduleGroups maps each package dir to the nearest enclosing go.mod dir.
+func moduleGroups(repoDir string, pkgs []string) (map[string][]string, error) {
+	groups := map[string][]string{}
+	for _, p := range pkgs {
+		d := filepath.Clean(p)
+		for {
+			if _, err := os.Stat(filepath.Join(repoDir, d, "go.mod")); err == nil {
+				break
+			}
+			if d == "." {
+				return nil, fmt.Errorf("package %s: no enclosing go.mod", p)
+			}
+			d = filepath.Dir(d)
+		}
+		rel, _ := filepath.Rel(d, filepath.Clean(p))
+		groups[d] = append(groups[d], "./"+filepath.ToSlash(rel))
+	}
+	return groups, nil
+}
+
+func analyze(bin *binary, repoDir, mod string, pkgs, flags []string, env map[string]string) (moduleRun, []diag) {
+	args := append([]string{"-json", "-test=false"}, flags...)
+	args = append(args, pkgs...)
+	run := moduleRun{Module: mod, Packages: pkgs, Command: "cardinalint " + strings.Join(args, " ")}
+
+	cmdEnv := bin.env()
+	for _, k := range slices.Sorted(maps.Keys(env)) {
+		cmdEnv = append(cmdEnv, k+"="+env[k])
+	}
+	var stdout, stderr bytes.Buffer
+	start := time.Now()
+	// Retry when module downloads hit transient network errors; the module
+	// cache keeps what earlier attempts fetched.
+	for attempt := 1; ; attempt++ {
+		stdout.Reset()
+		stderr.Reset()
+		ctx, cancel := context.WithTimeout(context.Background(), *timeout)
+		cmd := exec.CommandContext(ctx, bin.path, args...)
+		cmd.Dir = filepath.Join(repoDir, mod)
+		cmd.Env = cmdEnv
+		cmd.Stdout, cmd.Stderr = &stdout, &stderr
+		err := cmd.Run()
+		timedOut := ctx.Err() != nil
+		cancel()
+		run.ExitCode = 0
+		if err != nil {
+			run.ExitCode = -1
+			if ee, ok := err.(*exec.ExitError); ok {
+				run.ExitCode = ee.ExitCode()
+			}
+		}
+		if timedOut {
+			run.Errors = append(run.Errors, fmt.Sprintf("timed out after %s", *timeout))
+			break
+		}
+		if attempt == 3 || !networkError.MatchString(stderr.String()) {
+			break
+		}
+		log.Printf("%s: network error while loading %s, retrying", filepath.Base(repoDir), cmp.Or(mod, "."))
+	}
+	run.Seconds = time.Since(start).Round(100 * time.Millisecond).Seconds()
+	for _, ln := range strings.Split(strings.TrimSpace(stderr.String()), "\n") {
+		if ln = strings.TrimSpace(ln); ln != "" {
+			run.Errors = append(run.Errors, relPaths(ln, repoDir))
+		}
+	}
+
+	// -json output: {"<pkg id>": {"<analyzer>": [diagnostics] | {"error": "..."}}}
+	var tree map[string]map[string]json.RawMessage
+	if err := json.Unmarshal(stdout.Bytes(), &tree); err != nil || tree == nil {
+		run.Errors = append(run.Errors, "no JSON output from analyzer")
+		run.failed = true
+		return run, nil
+	}
+	var diags []diag
+	for _, id := range slices.Sorted(maps.Keys(tree)) {
+		raw, ok := tree[id]["cardinalint"]
+		if !ok {
+			continue
+		}
+		var aerr struct{ Error string }
+		if json.Unmarshal(raw, &aerr) == nil && aerr.Error != "" {
+			run.Errors = append(run.Errors, fmt.Sprintf("%s: analysis error: %s", id, relPaths(aerr.Error, repoDir)))
+			continue
+		}
+		var ds []struct{ Posn, Message string }
+		if err := json.Unmarshal(raw, &ds); err != nil {
+			run.Errors = append(run.Errors, fmt.Sprintf("%s: bad JSON: %v", id, err))
+			continue
+		}
+		for _, d := range ds {
+			file, line, col := splitPosn(d.Posn)
+			if rel, err := filepath.Rel(repoDir, file); err == nil && !strings.HasPrefix(rel, "..") {
+				file = filepath.ToSlash(rel)
+			}
+			diags = append(diags, diag{File: file, Line: line, Col: col, Message: d.Message, Package: id})
+		}
+	}
+	return run, diags
+}
+
+func relPaths(s, repoDir string) string {
+	return strings.ReplaceAll(s, repoDir+string(filepath.Separator), "")
+}
+
+// splitPosn splits "file:line:col" (file may itself contain colons).
+func splitPosn(p string) (string, int, int) {
+	i := strings.LastIndexByte(p, ':')
+	j := strings.LastIndexByte(p[:max(i, 0)], ':')
+	if i < 0 || j < 0 {
+		return p, 0, 0
+	}
+	line, _ := strconv.Atoi(p[j+1 : i])
+	col, _ := strconv.Atoi(p[i+1:])
+	return p[:j], line, col
+}
+
+// sinkSpan returns the lines covered by the sink at loc: the widest call
+// expression or ConstLabels key-value starting on that line (the study
+// recorded the line where the sink call expression begins).
+func sinkSpan(repoDir string, loc corpus.Location) (span, error) {
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, filepath.Join(repoDir, loc.File), nil, parser.SkipObjectResolution)
+	if err != nil {
+		return span{}, err
+	}
+	end := 0
+	ast.Inspect(f, func(n ast.Node) bool {
+		switch n.(type) {
+		case *ast.CallExpr, *ast.KeyValueExpr:
+			if fset.Position(n.Pos()).Line == loc.Line {
+				end = max(end, fset.Position(n.End()).Line)
+			}
+		}
+		return true
+	})
+	if end == 0 {
+		return span{}, fmt.Errorf("no call expression starts on this line")
+	}
+	return span{file: loc.File, start: loc.Line, end: end}, nil
+}
+
+// ---- scoring ----
+
+type finding struct {
+	Repo     string   `json:"repo"`
+	File     string   `json:"file"`
+	Line     int      `json:"line"`
+	Label    string   `json:"label"`
+	Rows     []string `json:"rows"`
+	Reason   string   `json:"reason"`
+	Caught   bool     `json:"caught"`
+	Messages []string `json:"messages,omitempty"`
+}
+
+type flagged struct {
+	Repo    string `json:"repo"`
+	File    string `json:"file"`
+	Line    int    `json:"line"`
+	Message string `json:"message"`
+	// Sink is the expected sink the diagnostic was matched to, if any.
+	Sink    string   `json:"sink,omitempty"`
+	Verdict string   `json:"verdict,omitempty"`
+	Labels  []string `json:"labels,omitempty"`
+}
+
+type repoSummary struct {
+	ID       string      `json:"id"`
+	Repo     string      `json:"repo"`
+	SHA      string      `json:"sha"`
+	Anchor   bool        `json:"anchor,omitempty"`
+	Status   string      `json:"status"`
+	Notes    string      `json:"notes,omitempty"`
+	Warnings []string    `json:"warnings,omitempty"`
+	Caught   int         `json:"caught"`
+	Missed   int         `json:"missed"`
+	Diags    int         `json:"diagnostics"`
+	Runs     []moduleRun `json:"runs"`
+}
+
+type scorecard struct {
+	Generated string `json:"generated"`
+	Commit    string `json:"commit"`
+	Partial   bool   `json:"partial,omitempty"`
+	Summary   struct {
+		Repos           int `json:"repos"`
+		ReposOK         int `json:"repos_ok"`
+		ReposWithErrors int `json:"repos_with_errors"`
+		ReposFailed     int `json:"repos_failed"`
+		InScope         int `json:"in_scope_unbounded"`
+		Caught          int `json:"caught"`
+		Missed          int `json:"missed"`
+		FalseAlarms     int `json:"false_alarms"`
+		UnclearFlags    int `json:"unclear_flags"`
+		OutOfScopeFlags int `json:"out_of_scope_unbounded_flags"`
+		UnlabeledFlags  int `json:"unlabeled_flags"`
+	} `json:"summary"`
+	Findings        []finding     `json:"in_scope_findings"`
+	FalseAlarms     []flagged     `json:"false_alarms"`
+	UnclearFlags    []flagged     `json:"unclear_flags"`
+	OutOfScopeFlags []flagged     `json:"out_of_scope_unbounded_flags"`
+	UnlabeledFlags  []flagged     `json:"unlabeled_flags"`
+	Repos           []repoSummary `json:"repos"`
+	HarnessErrors   []string      `json:"harness_errors,omitempty"`
+}
+
+func buildScorecard(repos []corpus.Repo, results []*repoResult, harness []string, partial bool) *scorecard {
+	sc := &scorecard{Generated: time.Now().UTC().Format(time.RFC3339), Partial: partial, HarnessErrors: harness}
+	if out, err := exec.Command("git", "-C", corpus.Root(), "describe", "--always", "--dirty").Output(); err == nil {
+		sc.Commit = strings.TrimSpace(string(out))
+	}
+	for _, res := range results {
+		if res == nil {
+			continue
+		}
+		rs := repoSummary{ID: res.ID, Repo: res.Repo, SHA: res.SHA, Anchor: res.Anchor, Status: res.Status, Notes: res.Notes,
+			Warnings: res.Warnings, Diags: len(res.diags), Runs: res.Runs}
+
+		// Attach each diagnostic to the narrowest expected sink span containing
+		// it; several sinks share a span when they list the same Match location.
+		hits := map[*corpus.Expected][]diag{}
+		for _, d := range res.diags {
+			var matched []*corpus.Expected
+			bestWidth := -1
+			for _, e := range res.expected {
+				for _, s := range res.spans[e] {
+					if s.file != d.File || d.Line < s.start || d.Line > s.end {
+						continue
+					}
+					switch w := s.end - s.start; {
+					case bestWidth < 0 || w < bestWidth:
+						matched, bestWidth = []*corpus.Expected{e}, w
+					case w == bestWidth && !slices.Contains(matched, e):
+						matched = append(matched, e)
+					}
+				}
+			}
+			fl := flagged{Repo: res.Repo, File: d.File, Line: d.Line, Message: d.Message}
+			if len(matched) == 0 {
+				sc.UnlabeledFlags = append(sc.UnlabeledFlags, fl)
+				continue
+			}
+			for _, e := range matched {
+				hits[e] = append(hits[e], d)
+			}
+			best := matched[0]
+			fl.Sink = fmt.Sprintf("%s:%d", best.File, best.Line)
+			fl.Verdict = best.Verdict
+			for _, row := range best.Rows {
+				if row.Verdict == best.Verdict {
+					fl.Labels = append(fl.Labels, row.Label)
+				}
+			}
+			switch {
+			case best.Verdict == "bounded":
+				sc.FalseAlarms = append(sc.FalseAlarms, fl)
+			case best.Verdict == "unclear":
+				sc.UnclearFlags = append(sc.UnclearFlags, fl)
+			case !best.InScope || !hasInScopeUnbounded(best):
+				sc.OutOfScopeFlags = append(sc.OutOfScopeFlags, fl)
+			}
+		}
+
+		// One finding per (sink, label) row that is in scope and unbounded.
+		for _, e := range res.expected {
+			for _, row := range e.Rows {
+				if !row.InScope || row.Verdict != "unbounded" {
+					continue
+				}
+				f := finding{Repo: e.Repo, File: e.File, Line: e.Line, Label: row.Label, Rows: []string{row.ID}, Reason: row.Reason}
+				for _, d := range hits[e] {
+					f.Messages = append(f.Messages, fmt.Sprintf("%s:%d: %s", d.File, d.Line, d.Message))
+				}
+				f.Caught = len(f.Messages) > 0
+				if f.Caught {
+					rs.Caught++
+				} else {
+					rs.Missed++
+				}
+				sc.Findings = append(sc.Findings, f)
+			}
+		}
+		sc.Repos = append(sc.Repos, rs)
+	}
+
+	s := &sc.Summary
+	s.Repos = len(sc.Repos)
+	for _, r := range sc.Repos {
+		switch r.Status {
+		case "ok":
+			s.ReposOK++
+		case "failed":
+			s.ReposFailed++
+		default:
+			s.ReposWithErrors++
+		}
+		s.Caught += r.Caught
+		s.Missed += r.Missed
+	}
+	s.InScope = s.Caught + s.Missed
+	s.FalseAlarms = len(sc.FalseAlarms)
+	s.UnclearFlags = len(sc.UnclearFlags)
+	s.OutOfScopeFlags = len(sc.OutOfScopeFlags)
+	s.UnlabeledFlags = len(sc.UnlabeledFlags)
+	byPos := func(a, b flagged) int {
+		return cmp.Or(cmp.Compare(a.Repo, b.Repo), cmp.Compare(a.File, b.File), cmp.Compare(a.Line, b.Line))
+	}
+	for _, l := range [][]flagged{sc.FalseAlarms, sc.UnclearFlags, sc.OutOfScopeFlags, sc.UnlabeledFlags} {
+		slices.SortFunc(l, byPos)
+	}
+	return sc
+}
+
+func hasInScopeUnbounded(e *corpus.Expected) bool {
+	for _, r := range e.Rows {
+		if r.InScope && r.Verdict == "unbounded" {
+			return true
+		}
+	}
+	return false
+}
+
+// ---- report ----
+
+func markdown(sc *scorecard) string {
+	var b strings.Builder
+	p := func(format string, a ...any) { fmt.Fprintf(&b, format, a...) }
+	s := sc.Summary
+	p("# cardinalint corpus scorecard\n\n")
+	p("Generated %s from cardinalint `%s` by `go run ./corpus/score`.", sc.Generated, sc.Commit)
+	if sc.Partial {
+		p(" **Partial run** (subset of repos).")
+	}
+	p("\n\n")
+	p("| | |\n|---|---|\n")
+	p("| In-scope unbounded findings caught | **%d / %d** |\n", s.Caught, s.InScope)
+	p("| False alarms on bounded sinks (target 0) | **%d** |\n", s.FalseAlarms)
+	p("| Flags on unclear sinks (review) | %d |\n", s.UnclearFlags)
+	p("| Flags on out-of-scope unbounded sinks | %d |\n", s.OutOfScopeFlags)
+	p("| Flags on unlabeled call sites (review) | %d |\n", s.UnlabeledFlags)
+	p("| Repos loaded cleanly / with errors / failed | %d / %d / %d |\n\n", s.ReposOK, s.ReposWithErrors, s.ReposFailed)
+
+	p("## In-scope unbounded findings\n\n")
+	for _, f := range sc.Findings {
+		mark := "MISSED"
+		if f.Caught {
+			mark = "caught"
+		}
+		p("- %s `%s` %s:%d `%s` (%s): %s\n", mark, f.Repo, f.File, f.Line, f.Label, strings.Join(f.Rows, ","), f.Reason)
+	}
+	section := func(title string, l []flagged) {
+		p("\n## %s (%d)\n\n", title, len(l))
+		if len(l) == 0 {
+			p("None.\n")
+		}
+		for _, f := range l {
+			p("- `%s` %s:%d: %s", f.Repo, f.File, f.Line, f.Message)
+			if f.Sink != "" && f.Sink != fmt.Sprintf("%s:%d", f.File, f.Line) {
+				p(" (sink %s)", f.Sink)
+			}
+			if len(f.Labels) > 0 {
+				p(" [labels: %s]", strings.Join(f.Labels, ", "))
+			}
+			p("\n")
+		}
+	}
+	section("False alarms on bounded sinks", sc.FalseAlarms)
+	section("Flags on unclear sinks", sc.UnclearFlags)
+	section("Flags on out-of-scope unbounded sinks", sc.OutOfScopeFlags)
+	section("Flags on unlabeled call sites", sc.UnlabeledFlags)
+
+	p("\n## Repos\n\n| Repo | Status | Caught/in-scope | Diagnostics | Seconds |\n|---|---|---|---|---|\n")
+	for _, r := range sc.Repos {
+		secs := 0.0
+		for _, run := range r.Runs {
+			secs += run.Seconds
+		}
+		name := r.Repo
+		if r.Anchor {
+			name += " (anchor)"
+		}
+		p("| %s | %s | %d/%d | %d | %.0f |\n", name, r.Status, r.Caught, r.Caught+r.Missed, r.Diags, secs)
+	}
+	p("\n## Load and type errors\n\n")
+	any := false
+	for _, r := range sc.Repos {
+		for _, w := range r.Warnings {
+			p("- `%s` warning: %s\n", r.Repo, w)
+			any = true
+		}
+		for _, run := range r.Runs {
+			if len(run.Errors) == 0 {
+				continue
+			}
+			any = true
+			p("- `%s` module `%s` (exit %d), %d error line(s):\n", r.Repo, run.Module, run.ExitCode, len(run.Errors))
+			if r.Notes != "" {
+				p("  - note (repos.json): %s\n", r.Notes)
+			}
+			for i, e := range run.Errors {
+				if i == 10 {
+					p("  - … %d more in scorecard.json\n", len(run.Errors)-10)
+					break
+				}
+				p("  - `%s`\n", strings.ReplaceAll(e, "`", "'"))
+			}
+		}
+	}
+	if !any {
+		p("None.\n")
+	}
+	if len(sc.HarnessErrors) > 0 {
+		p("\n## Harness errors\n\n")
+		for _, e := range sc.HarnessErrors {
+			p("- %s\n", e)
+		}
+	}
+	return b.String()
+}

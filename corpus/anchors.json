@@ -1,0 +1,214 @@
+[
+  {
+    "repo": "gofr-dev/gofr",
+    "file": "pkg/gofr/http/middleware/metrics.go",
+    "line": 155,
+    "sink_api": "metricsAttrer.RecordHistogramAttrs(ctx, name, value, attrs...) [-sinks]",
+    "rows": [
+      {
+        "id": "A1",
+        "label": "path",
+        "origin": "raw request data",
+        "detail": "gorilla mux path template; FALLBACK r.URL.Path when unmatched, template empty, static extension, \"/\" or /static prefix",
+        "verdict": "unbounded",
+        "in_scope": true,
+        "reason": "incoming r.URL.Path fallback (same function) into attribute.String in the fast path; needs -sinks for the metricsAttrer interface (attrs from arg index 3)"
+      },
+      {
+        "id": "A2",
+        "label": "method",
+        "origin": "bounded internal value",
+        "detail": "*http.Request Method",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)"
+      },
+      {
+        "id": "A3",
+        "label": "status",
+        "origin": "bounded internal value",
+        "detail": "StatusResponseWriter.Status()",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)"
+      }
+    ]
+  },
+  {
+    "repo": "gofr-dev/gofr",
+    "file": "pkg/gofr/http/middleware/metrics.go",
+    "line": 161,
+    "sink_api": "metrics.RecordHistogram(ctx, name, value, labels...) [-sinks]",
+    "rows": [
+      {
+        "id": "A4",
+        "label": "path",
+        "origin": "raw request data",
+        "detail": "gorilla mux path template; FALLBACK r.URL.Path when unmatched, template empty, static extension, \"/\" or /static prefix",
+        "verdict": "unbounded",
+        "in_scope": true,
+        "reason": "incoming r.URL.Path fallback (same function); needs -sinks for the metrics interface (labels from arg index 3)"
+      },
+      {
+        "id": "A5",
+        "label": "method",
+        "origin": "bounded internal value",
+        "detail": "*http.Request Method",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)"
+      },
+      {
+        "id": "A6",
+        "label": "status",
+        "origin": "bounded internal value",
+        "detail": "fmt.Sprintf(\"%d\", status)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)"
+      }
+    ]
+  },
+  {
+    "repo": "maximhq/bifrost",
+    "file": "plugins/telemetry/main.go",
+    "line": 968,
+    "sink_api": "CounterVec.WithLabelValues(values...)",
+    "rows": [
+      {
+        "id": "A7",
+        "label": "path",
+        "origin": "raw request data",
+        "detail": "fasthttp RequestCtx.Path() via collectPrometheusKeyValues map and getPrometheusLabelValues slice",
+        "verdict": "unbounded",
+        "in_scope": true,
+        "reason": "incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)"
+      },
+      {
+        "id": "A8",
+        "label": "method",
+        "origin": "bounded internal value",
+        "detail": "fasthttp RequestCtx.Method()",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)"
+      },
+      {
+        "id": "A9",
+        "label": "status",
+        "origin": "bounded internal value",
+        "detail": "strconv.Itoa(ctx.Response.StatusCode())",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)"
+      },
+      {
+        "id": "A10",
+        "label": "<customLabels>",
+        "origin": "raw request data",
+        "detail": "x-bf-dim-*/x-bf-prom-* request header values for configured custom labels",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "request header other than Host, opt-in by config"
+      }
+    ]
+  },
+  {
+    "repo": "maximhq/bifrost",
+    "file": "plugins/telemetry/main.go",
+    "line": 969,
+    "sink_api": "HistogramVec.WithLabelValues(values...)",
+    "rows": [
+      {
+        "id": "A11",
+        "label": "path",
+        "origin": "raw request data",
+        "detail": "fasthttp RequestCtx.Path() via collectPrometheusKeyValues map and getPrometheusLabelValues slice",
+        "verdict": "unbounded",
+        "in_scope": true,
+        "reason": "incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)"
+      },
+      {
+        "id": "A12",
+        "label": "method",
+        "origin": "bounded internal value",
+        "detail": "fasthttp RequestCtx.Method()",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)"
+      },
+      {
+        "id": "A13",
+        "label": "status",
+        "origin": "bounded internal value",
+        "detail": "strconv.Itoa(ctx.Response.StatusCode())",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)"
+      },
+      {
+        "id": "A14",
+        "label": "<customLabels>",
+        "origin": "raw request data",
+        "detail": "x-bf-dim-*/x-bf-prom-* request header values for configured custom labels",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "request header other than Host, opt-in by config"
+      }
+    ]
+  },
+  {
+    "repo": "maximhq/bifrost",
+    "file": "plugins/telemetry/utils.go",
+    "line": 72,
+    "sink_api": "HistogramVec.GetMetricWithLabelValues(labels...) in safeObserve",
+    "match": [
+      {
+        "file": "plugins/telemetry/main.go",
+        "line": 971
+      },
+      {
+        "file": "plugins/telemetry/main.go",
+        "line": 974
+      }
+    ],
+    "rows": [
+      {
+        "id": "A15",
+        "label": "path",
+        "origin": "raw request data",
+        "detail": "fasthttp RequestCtx.Path() via collectPrometheusKeyValues map and getPrometheusLabelValues slice",
+        "verdict": "unbounded",
+        "in_scope": true,
+        "reason": "incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)"
+      },
+      {
+        "id": "A16",
+        "label": "method",
+        "origin": "bounded internal value",
+        "detail": "fasthttp RequestCtx.Method()",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)"
+      },
+      {
+        "id": "A17",
+        "label": "status",
+        "origin": "bounded internal value",
+        "detail": "strconv.Itoa(ctx.Response.StatusCode())",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)"
+      },
+      {
+        "id": "A18",
+        "label": "<customLabels>",
+        "origin": "raw request data",
+        "detail": "x-bf-dim-*/x-bf-prom-* request header values for configured custom labels",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "request header other than Host, opt-in by config"
+      }
+    ]
+  }
+]

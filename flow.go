@@ -146,11 +146,11 @@ func (a *state) tupleOf(fr *frame, v ssa.Value, tup *types.Tuple) []set {
 		out[0] = union(a.use(fr, v.X, blk), a.containerSource(fr, v.X, v.Pos()))
 	case *ssa.TypeAssert: // v, ok := x.(T)
 		out[0] = a.use(fr, v.X, blk)
-	case *ssa.Next: // ok, k, v := range
-		s := a.use(fr, v.Iter, blk)
-		for i := 1; i < len(out); i++ {
-			out[i] = s
-		}
+	case *ssa.Next: // ok, k, v := range m
+		// Values carry the container's atoms. Map keys are not tracked
+		// (path parameter names are not path parameters); string
+		// iteration yields numbers only.
+		out[2] = a.use(fr, v.Iter, blk)
 	}
 	return a.filterTuple(tup, out)
 }

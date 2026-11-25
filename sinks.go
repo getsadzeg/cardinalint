@@ -1,0 +1,159 @@
+package cardinalint
+
+import (
+	"fmt"
+	"go/token"
+	"go/types"
+	"strconv"
+	"strings"
+	"unicode"
+)
+
+// sinkConfig is the value of -sinks: wrapper functions and methods whose
+// arguments from a declared parameter on are metric label values.
+//
+// Each entry is <importpath>.<Func>:<argIndex> or
+// <importpath>.<Type>.<Method>:<argIndex>, where argIndex counts the
+// declared parameters from 0 (a method's receiver is not counted). The
+// last element of an import path may contain dots, so "a.b.c" names
+// either function c of package a.b or method c of type b in package a;
+// both are declared, and only the one that exists matches calls.
+type sinkConfig struct {
+	text    string
+	entries []sinkEntry
+}
+
+type sinkEntry struct {
+	name string // <importpath>.<Func> or <importpath>.<Type>.<Method>
+	arg  int
+}
+
+const sinksFormat = "<importpath>.<Func>:<argIndex> or <importpath>.<Type>.<Method>:<argIndex>"
+
+// parseSinks parses entries separated by commas (or newlines); blanks
+// around entries and empty entries are ignored.
+func parseSinks(s string) ([]sinkEntry, error) {
+	var out []sinkEntry
+	seen := map[string]int{}
+	for _, text := range strings.FieldsFunc(s, func(r rune) bool { return r == ',' || r == '\n' }) {
+		text = strings.TrimSpace(text)
+		if text == "" {
+			continue
+		}
+		e, err := parseSinkEntry(text)
+		if err != nil {
+			return nil, err
+		}
+		if arg, ok := seen[e.name]; ok && arg != e.arg {
+			return nil, fmt.Errorf("sinks entry %q: %s is already declared with argument index %d", text, e.name, arg)
+		}
+		seen[e.name] = e.arg
+		out = append(out, e)
+	}
+	return out, nil
+}
+
+func parseSinkEntry(text string) (sinkEntry, error) {
+	colon := strings.LastIndexByte(text, ':')
+	if colon < 0 {
+		return sinkEntry{}, fmt.Errorf("sinks entry %q: missing :<argIndex>; want %s", text, sinksFormat)
+	}
+	name, idx := text[:colon], text[colon+1:]
+	arg, err := strconv.Atoi(idx)
+	if err != nil || arg < 0 || strings.HasPrefix(idx, "+") {
+		return sinkEntry{}, fmt.Errorf("sinks entry %q: argument index %q is not a non-negative integer", text, idx)
+	}
+	e := sinkEntry{name: name, arg: arg}
+	if len(e.rules()) == 0 || strings.ContainsFunc(name, invalidPathRune) {
+		return sinkEntry{}, fmt.Errorf("sinks entry %q: %q is not a qualified function or method name; want %s", text, name, sinksFormat)
+	}
+	return e, nil
+}
+
+// invalidPathRune reports whether r cannot appear in an import path or
+// identifier ("pkg.(*T).M" is not accepted: write pkg.T.M).
+func invalidPathRune(r rune) bool {
+	return !unicode.IsLetter(r) && !unicode.IsDigit(r) && !strings.ContainsRune("-._~/+", r)
+}
+
+// rules returns the sink rules an entry may mean: a package-level function,
+// and a method when the name has a type element.
+func (e sinkEntry) rules() []sinkRule {
+	slash := strings.LastIndexByte(e.name, '/')
+	parts := strings.Split(e.name[slash+1:], ".")
+	n := len(parts)
+	if n < 2 || !token.IsIdentifier(parts[n-1]) {
+		return nil
+	}
+	// pkg returns the import path made of everything before parts[i].
+	pkg := func(i int) string {
+		return e.name[:slash+1] + strings.Join(parts[:i], ".")
+	}
+	if pkg(n-1) == "" || strings.HasSuffix(pkg(n-1), "/") {
+		return nil
+	}
+	rules := []sinkRule{{m: fn(pkg(n-1), parts[n-1]), from: e.arg}}
+	if n >= 3 && token.IsIdentifier(parts[n-2]) && pkg(n-2) != "" && !strings.HasSuffix(pkg(n-2), "/") {
+		// The receiver is operand 0.
+		rules = append(rules, sinkRule{m: method(pkg(n-2), parts[n-2], parts[n-1]), from: e.arg + 1})
+	}
+	return rules
+}
+
+// Set implements flag.Value.
+func (c *sinkConfig) Set(s string) error {
+	entries, err := parseSinks(s)
+	if err != nil {
+		return err
+	}
+	c.text, c.entries = s, entries
+	return nil
+}
+
+// String implements flag.Value.
+func (c *sinkConfig) String() string {
+	if c == nil {
+		return ""
+	}
+	return c.text
+}
+
+// model returns the sink rules of the configuration. A method named
+// through a type that does not declare it (gmetric.Counter.Inc, promoted
+// from the embedded gmetric.CounterPerformer) also declares the method
+// where it is declared, which is what calls resolve to; imported looks up
+// the packages visible from the analyzed package.
+func (c *sinkConfig) model(imported func(path string) *types.Package) *model {
+	m := &model{}
+	if c == nil {
+		return m
+	}
+	for _, e := range c.entries {
+		for _, r := range e.rules() {
+			m.sinks = append(m.sinks, r)
+			if r.m.typ == "" {
+				continue
+			}
+			if d, ok := declaringMember(imported, r.m); ok && d != r.m {
+				m.sinks = append(m.sinks, sinkRule{m: d, from: r.from})
+			}
+		}
+	}
+	return m
+}
+
+// declaringMember returns the member that declares method m, through
+// embedded fields and interfaces, when m's package is visible.
+func declaringMember(imported func(path string) *types.Package, m member) (member, bool) {
+	p := imported(m.pkg)
+	if p == nil {
+		return member{}, false
+	}
+	tn, _ := p.Scope().Lookup(m.typ).(*types.TypeName)
+	if tn == nil {
+		return member{}, false
+	}
+	obj, _, _ := types.LookupFieldOrMethod(tn.Type(), true, p, m.name)
+	f, _ := obj.(*types.Func)
+	return funcMember(f)
+}

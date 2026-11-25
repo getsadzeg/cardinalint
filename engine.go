@@ -12,7 +12,7 @@ import (
 	"golang.org/x/tools/go/ssa"
 )
 
-// flowAnalyzer is the engine. It tracks values through the SSA form of each
+// newFlowAnalyzer returns the engine, with the wrapper sinks of sinks. It tracks values through the SSA form of each
 // package. Every value is described by a set of atoms: client-controlled
 // sources, and nodes of a package flow graph (parameters, free variables,
 // struct fields, globals, captured locals). Each function is analyzed once
@@ -22,13 +22,15 @@ import (
 // may hold a source becomes a finding. Functions and methods other
 // packages can call are summarized in facts, so the engine runs on every
 // dependency; Analyzer reports the findings of the packages it is run on.
-var flowAnalyzer = &analysis.Analyzer{
-	Name:       "cardinalintflow",
-	Doc:        "tracks client-controlled request data to metric labels (engine of cardinalint)",
-	Requires:   []*analysis.Analyzer{buildssa.Analyzer},
-	Run:        runFlow,
-	FactTypes:  []analysis.Fact{new(funcFact)},
-	ResultType: reflect.TypeFor[[]finding](),
+func newFlowAnalyzer(sinks *sinkConfig) *analysis.Analyzer {
+	return &analysis.Analyzer{
+		Name:       "cardinalintflow",
+		Doc:        "tracks client-controlled request data to metric labels (engine of cardinalint)",
+		Requires:   []*analysis.Analyzer{buildssa.Analyzer},
+		Run:        func(pass *analysis.Pass) (any, error) { return runFlow(pass, sinks) },
+		FactTypes:  []analysis.Fact{new(funcFact)},
+		ResultType: reflect.TypeFor[[]finding](),
+	}
 }
 
 // A finding is a sink call whose label values may hold client-controlled
@@ -58,7 +60,7 @@ type state struct {
 	pkgs       map[string]*types.Package
 }
 
-func runFlow(pass *analysis.Pass) (any, error) {
+func runFlow(pass *analysis.Pass, sinks *sinkConfig) (any, error) {
 	res := pass.ResultOf[buildssa.Analyzer].(*buildssa.SSA)
 	roots := slices.Clone(res.SrcFuncs)
 	if init := res.Pkg.Func("init"); init != nil {
@@ -66,7 +68,6 @@ func runFlow(pass *analysis.Pass) (any, error) {
 	}
 	a := &state{
 		pass:       pass,
-		reg:        newRegistry(models),
 		ix:         newIndex(roots),
 		atoms:      newAtoms(),
 		text:       &exprText{files: pass.Files},
@@ -77,6 +78,7 @@ func runFlow(pass *analysis.Pass) (any, error) {
 		facts:      map[*types.Func]*funcFact{},
 		methodSigs: map[member]*types.Signature{},
 	}
+	a.reg = newRegistry(append(slices.Clip(models), sinks.model(a.imported)))
 	for _, scc := range a.ix.sccs() {
 		a.analyzeSCC(scc)
 	}

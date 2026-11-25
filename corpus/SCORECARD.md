@@ -1,12 +1,12 @@
 # cardinalint corpus scorecard
 
-Generated 2026-11-25T16:13:50Z from cardinalint `fe3895e` by `go run ./corpus/score`.
+Generated 2026-11-25T16:40:31Z from cardinalint `a05e733` by `go run ./corpus/score`.
 
 The sets are scored separately. **Study**: the study's repos plus the anchors; the analyzer is developed against it. **Held-out**: repos labelled before the analyzer existed (`research/heldout/`); it is only scored, never used for tuning.
 
 | | Study set | Held-out set |
 |---|---|---|
-| In-scope unbounded findings caught | **11 / 20** | **1 / 2** |
+| In-scope unbounded findings caught | **14 / 20** | **2 / 2** |
 | False alarms on bounded sinks (target 0) | **0** | **0** |
 | Flags on unclear sinks (review) | 6 | 0 |
 | Flags on out-of-scope unbounded sinks | 0 | 0 |
@@ -32,9 +32,9 @@ The sets are scored separately. **Study**: the study's repos plus the anchors; t
 - caught `zsais/go-gin-prometheus` middleware.go:491 `url` (S3): incoming gin c.Request.URL.Path via the default ReqCntURLLabelMappingFn closure (same package)
 - caught `zsais/go-gin-prometheus` middleware.go:503 `host` (S8): incoming c.Request.Host copied verbatim (same function)
 - caught `zsais/go-gin-prometheus` middleware.go:503 `url` (S9): incoming gin c.Request.URL.Path via the default ReqCntURLLabelMappingFn closure (same package)
-- MISSED `maximhq/bifrost` plugins/telemetry/main.go:968 `path` (A7): incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)
-- MISSED `maximhq/bifrost` plugins/telemetry/main.go:969 `path` (A11): incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)
-- MISSED `maximhq/bifrost` plugins/telemetry/utils.go:72 `path` (A15): incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)
+- caught `maximhq/bifrost` plugins/telemetry/main.go:968 `path` (A7): incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)
+- caught `maximhq/bifrost` plugins/telemetry/main.go:969 `path` (A11): incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)
+- caught `maximhq/bifrost` plugins/telemetry/utils.go:72 `path` (A15): incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)
 - MISSED `gofr-dev/gofr` pkg/gofr/http/middleware/metrics.go:155 `path` (A1): incoming r.URL.Path fallback (same function) into attribute.String in the fast path; needs -sinks for the metricsAttrer interface (attrs from arg index 3)
 - MISSED `gofr-dev/gofr` pkg/gofr/http/middleware/metrics.go:161 `path` (A4): incoming r.URL.Path fallback (same function); needs -sinks for the metrics interface (labels from arg index 3)
 
@@ -54,9 +54,9 @@ The sets are scored separately. **Study**: the study's repos plus the anchors; t
 - flagged `restic/rest-server` metrics.go:75 `repo` (S239 unclear): incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)
 - flagged `restic/rest-server` metrics.go:77 `repo` (S240 unclear): incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)
 - flagged `restic/rest-server` metrics.go:78 `repo` (S241 unclear): incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)
-- quiet `maximhq/bifrost` plugins/telemetry/main.go:968 `<customLabels>` (A10 unclear): incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted
-- quiet `maximhq/bifrost` plugins/telemetry/main.go:969 `<customLabels>` (A14 unclear): incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted
-- quiet `maximhq/bifrost` plugins/telemetry/utils.go:72 `<customLabels>` (A18 unclear): incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted
+- flagged `maximhq/bifrost` plugins/telemetry/main.go:968 `<customLabels>` (A10 unclear): incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted
+- flagged `maximhq/bifrost` plugins/telemetry/main.go:969 `<customLabels>` (A14 unclear): incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted
+- flagged `maximhq/bifrost` plugins/telemetry/utils.go:72 `<customLabels>` (A18 unclear): incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted
 
 ### False alarms on bounded sinks (0)
 
@@ -84,38 +84,38 @@ None.
 | Repo | Status | Caught/in-scope | Diagnostics | Seconds |
 |---|---|---|---|---|
 | ansrivas/fiberprometheus | ok | 0/0 | 0 | 2 |
-| anywherelan/awl | ok | 0/0 | 0 | 3 |
+| anywherelan/awl | ok | 0/0 | 0 | 2 |
 | beego/beego | ok | 0/0 | 0 | 1 |
 | cerbos/cerbos | ok | 0/0 | 0 | 3 |
 | criyle/go-judge | ok | 0/0 | 0 | 3 |
-| element-hq/dendrite | ok | 0/0 | 0 | 8 |
-| fission/fission | ok | 0/0 | 0 | 7 |
+| element-hq/dendrite | ok | 0/0 | 0 | 7 |
+| fission/fission | ok | 0/0 | 0 | 8 |
 | go-kratos/kratos | ok | 0/0 | 0 | 2 |
-| gofiber/contrib | ok | 0/0 | 0 | 6 |
-| gogf/gf | ok | 0/4 | 0 | 4 |
-| grafana/tempo | ok | 0/0 | 0 | 24 |
-| grafana/tns | ok | 0/0 | 0 | 2 |
-| grpc-ecosystem/go-grpc-middleware | ok | 0/0 | 0 | 2 |
-| kalbasit/ncps | errors | 0/0 | 0 | 17 |
-| kubernetes/kubernetes | ok | 0/0 | 0 | 20 |
+| gofiber/contrib | ok | 0/0 | 0 | 7 |
+| gogf/gf | ok | 0/4 | 0 | 6 |
+| grafana/tempo | ok | 0/0 | 0 | 32 |
+| grafana/tns | ok | 0/0 | 0 | 3 |
+| grpc-ecosystem/go-grpc-middleware | ok | 0/0 | 0 | 3 |
+| kalbasit/ncps | errors | 0/0 | 0 | 8 |
+| kubernetes/kubernetes | ok | 0/0 | 0 | 27 |
 | labstack/echo-contrib | ok | 8/8 | 4 | 3 |
-| matrixorigin/matrixone | errors | 0/0 | 0 | 13 |
-| mulgadc/spinifex | ok | 0/0 | 0 | 6 |
-| open-telemetry/opentelemetry-go-contrib | ok | 0/0 | 0 | 5 |
-| owenthereal/upterm | ok | 0/0 | 0 | 1 |
-| redis/go-redis | ok | 0/0 | 0 | 5 |
-| restic/rest-server | ok | 0/0 | 6 | 2 |
-| SaiDotFun/nibiru | ok | 0/0 | 0 | 3 |
-| scionproto/scion | ok | 0/0 | 0 | 3 |
-| sei-protocol/sei-chain | errors | 0/0 | 0 | 11 |
-| SpecterOps/BloodHound | ok | 0/0 | 0 | 5 |
-| thanos-io/thanos | ok | 0/0 | 0 | 8 |
-| TheLunarCompany/lunar | ok | 0/0 | 0 | 4 |
-| ytsaurus/ytsaurus | ok | 0/0 | 0 | 4 |
-| zeromicro/go-zero | ok | 0/0 | 0 | 2 |
-| zsais/go-gin-prometheus | ok | 3/3 | 2 | 2 |
-| maximhq/bifrost (anchor) | ok | 0/3 | 0 | 6 |
-| gofr-dev/gofr (anchor) | ok | 0/2 | 0 | 6 |
+| matrixorigin/matrixone | errors | 0/0 | 0 | 56 |
+| mulgadc/spinifex | ok | 0/0 | 0 | 35 |
+| open-telemetry/opentelemetry-go-contrib | ok | 0/0 | 0 | 16 |
+| owenthereal/upterm | ok | 0/0 | 0 | 7 |
+| redis/go-redis | ok | 0/0 | 0 | 9 |
+| restic/rest-server | ok | 0/0 | 6 | 4 |
+| SaiDotFun/nibiru | ok | 0/0 | 0 | 5 |
+| scionproto/scion | ok | 0/0 | 0 | 6 |
+| sei-protocol/sei-chain | errors | 0/0 | 0 | 16 |
+| SpecterOps/BloodHound | ok | 0/0 | 0 | 9 |
+| thanos-io/thanos | ok | 0/0 | 0 | 11 |
+| TheLunarCompany/lunar | ok | 0/0 | 0 | 6 |
+| ytsaurus/ytsaurus | ok | 0/0 | 0 | 7 |
+| zeromicro/go-zero | ok | 0/0 | 0 | 4 |
+| zsais/go-gin-prometheus | ok | 3/3 | 2 | 5 |
+| maximhq/bifrost (anchor) | ok | 3/3 | 3 | 13 |
+| gofr-dev/gofr (anchor) | ok | 0/2 | 0 | 14 |
 
 ### Load and type errors
 
@@ -156,7 +156,7 @@ None.
 
 ### In-scope unbounded findings (2)
 
-- MISSED `grafana/dskit` middleware/grpc_cluster.go:135 `request_cluster_validation_label` (HS2): gRPC incoming metadata read in package clusterutil (GetClusterFromIncomingContext) and returned to middleware (cross-package concrete call); recorded only when not in the allowed list
+- caught `grafana/dskit` middleware/grpc_cluster.go:135 `request_cluster_validation_label` (HS2): gRPC incoming metadata read in package clusterutil (GetClusterFromIncomingContext) and returned to middleware (cross-package concrete call); recorded only when not in the allowed list
 - caught `grafana/dskit` middleware/http_cluster.go:189 `request_cluster_validation_label` (HS21): net/http request header read in package clusterutil (GetClusterFromRequest) and returned to middleware (cross-package concrete call); recorded only when not in the allowed list
 
 ### Other in-scope rows (bounded must stay quiet; unclear for review) (0)
@@ -183,19 +183,19 @@ None.
 
 | Repo | Status | Caught/in-scope | Diagnostics | Seconds |
 |---|---|---|---|---|
-| anyproto/any-sync | ok | 0/0 | 0 | 1 |
-| apache/dubbo-go | ok | 0/0 | 0 | 3 |
-| civitai/civitai | ok | 0/0 | 0 | 3 |
-| encoredev/encore | ok | 0/0 | 0 | 2 |
-| flanksource/canary-checker | ok | 0/0 | 0 | 52 |
+| anyproto/any-sync | ok | 0/0 | 0 | 5 |
+| apache/dubbo-go | ok | 0/0 | 0 | 5 |
+| civitai/civitai | ok | 0/0 | 0 | 5 |
+| encoredev/encore | ok | 0/0 | 0 | 4 |
+| flanksource/canary-checker | ok | 0/0 | 0 | 333 |
 | golang/exp | ok | 0/0 | 0 | 1 |
-| goravel/framework | ok | 0/0 | 0 | 3 |
-| grafana/dskit | ok | 1/2 | 1 | 3 |
-| kubernetes-sigs/controller-runtime | ok | 0/0 | 0 | 5 |
-| micro/go-micro | ok | 0/0 | 0 | 2 |
-| milvus-io/milvus | errors | 0/0 | 0 | 42 |
+| goravel/framework | ok | 0/0 | 0 | 4 |
+| grafana/dskit | ok | 2/2 | 2 | 4 |
+| kubernetes-sigs/controller-runtime | ok | 0/0 | 0 | 6 |
+| micro/go-micro | ok | 0/0 | 0 | 3 |
+| milvus-io/milvus | errors | 0/0 | 0 | 310 |
 | storj/storj | ok | 0/0 | 0 | 2 |
-| strukturag/nextcloud-spreed-signaling | ok | 0/0 | 0 | 7 |
+| strukturag/nextcloud-spreed-signaling | ok | 0/0 | 0 | 6 |
 
 ### Load and type errors
 

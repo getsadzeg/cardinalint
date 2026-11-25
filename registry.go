@@ -126,6 +126,7 @@ var models = []*model{
 	&fasthttpModel,
 	&fiberV2Model,
 	&fiberV3Model,
+	&fiberUtilsModel,
 	&gfModel,
 	&grpcMetadataModel,
 	&otelModel,

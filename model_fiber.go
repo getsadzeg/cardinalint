@@ -23,6 +23,29 @@ var fiberV2Model = fiberModel(fiberV2, "Ctx")
 
 var fiberV3Model = fiberModel(fiberV3, "Ctx")
 
+// fiberUtilsModel describes fiber's copy and zero-copy conversion helpers
+// (github.com/gofiber/fiber/v2/utils, and github.com/gofiber/utils, v1 and
+// v2, which fiber v3 uses): each result holds its argument. Fiber's docs
+// tell handlers to copy request values with utils.CopyString before
+// keeping them, so the raw path often goes through one.
+var fiberUtilsModel = model{
+	transforms: fiberCopyHelpers(fiberV2+"/utils", "github.com/gofiber/utils", "github.com/gofiber/utils/v2"),
+}
+
+func fiberCopyHelpers(pkgs ...string) []transformRule {
+	var out []transformRule
+	for _, pkg := range pkgs {
+		for _, name := range []string{
+			"CopyString", "CopyBytes",
+			"UnsafeString", "UnsafeBytes",
+			"ImmutableString", "GetString", "GetBytes", // deprecated aliases
+		} {
+			out = append(out, transformRule{m: fn(pkg, name), dest: -1})
+		}
+	}
+	return out
+}
+
 func fiberModel(pkg, ctx string) model {
 	src := func(name, desc string) sourceRule {
 		return sourceRule{m: method(pkg, ctx, name), desc: desc, base: 0}

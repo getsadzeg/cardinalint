@@ -4,17 +4,19 @@ package cardinalint
 
 import (
 	"golang.org/x/tools/go/analysis"
-	"golang.org/x/tools/go/analysis/passes/buildssa"
 )
 
 // Analyzer reports unbounded values reaching metric labels.
 var Analyzer = &analysis.Analyzer{
 	Name:     "cardinalint",
 	Doc:      "reports metric labels whose values can come from unbounded request data",
-	Requires: []*analysis.Analyzer{buildssa.Analyzer},
+	Requires: []*analysis.Analyzer{flowAnalyzer},
 	Run:      run,
 }
 
 func run(pass *analysis.Pass) (any, error) {
+	for _, f := range pass.ResultOf[flowAnalyzer].([]finding) {
+		pass.Report(analysis.Diagnostic{Pos: f.pos, Message: f.message})
+	}
 	return nil, nil
 }

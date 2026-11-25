@@ -1,0 +1,62 @@
+package cardinalint
+
+import (
+	"fmt"
+	"strings"
+)
+
+// funcFact summarizes a function or method for the packages that call it.
+// Parameter indices count the receiver of a method as parameter 0.
+type funcFact struct {
+	// Results describes how each result may carry client-controlled data.
+	Results []resultFact
+	// SinkParams are the parameters whose values reach a metric label.
+	SinkParams []int
+}
+
+type resultFact struct {
+	Sources []factSource // client-controlled data the result may hold
+	Params  []int        // parameters whose values the result may hold
+}
+
+// factSource is a source a result may hold, unconditionally (Param < 0)
+// or when parameter Param is an incoming request object.
+type factSource struct {
+	Desc  string
+	Expr  string
+	Param int
+}
+
+func (*funcFact) AFact() {}
+
+func (f *funcFact) String() string {
+	var parts []string
+	for i, r := range f.Results {
+		for _, s := range r.Sources {
+			if s.Param < 0 {
+				parts = append(parts, fmt.Sprintf("result %d: %s (%s)", i, s.Desc, s.Expr))
+			} else {
+				parts = append(parts, fmt.Sprintf("result %d: %s (%s) if param %d is incoming", i, s.Desc, s.Expr, s.Param))
+			}
+		}
+		for _, p := range r.Params {
+			parts = append(parts, fmt.Sprintf("result %d: param %d", i, p))
+		}
+	}
+	for _, p := range f.SinkParams {
+		parts = append(parts, fmt.Sprintf("param %d: label", p))
+	}
+	return "cardinalint(" + strings.Join(parts, "; ") + ")"
+}
+
+func (f *funcFact) empty() bool {
+	if len(f.SinkParams) > 0 {
+		return false
+	}
+	for _, r := range f.Results {
+		if len(r.Sources) > 0 || len(r.Params) > 0 {
+			return false
+		}
+	}
+	return true
+}

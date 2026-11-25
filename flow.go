@@ -1,0 +1,350 @@
+package cardinalint
+
+import (
+	"go/token"
+	"go/types"
+
+	"golang.org/x/tools/go/ssa"
+)
+
+// A frame holds the analysis state of one function: the atoms of each
+// value, relative to the function (its parameters appear as atomParam),
+// and what is stored into the containers it allocates.
+type frame struct {
+	fn      *ssa.Function
+	vals    map[ssa.Value]set
+	tuples  map[ssa.Value][]set
+	content map[ssa.Value]set // local Alloc, MakeSlice and MakeMap → stored atoms
+	changed bool
+}
+
+// analyzeFunc runs the function's instructions to a fixed point.
+func (a *state) analyzeFunc(fr *frame) {
+	for {
+		fr.changed = false
+		for _, b := range fr.fn.Blocks {
+			for _, instr := range b.Instrs {
+				a.visit(fr, instr)
+			}
+		}
+		if !fr.changed {
+			return
+		}
+	}
+}
+
+// summarize returns the atoms of each result of fr's function.
+func (a *state) summarize(fr *frame) []set {
+	out := make([]set, fr.fn.Signature.Results().Len())
+	for _, r := range a.ix.returns[fr.fn] {
+		for i, v := range r.Results {
+			out[i] = union(out[i], a.sym(fr, v))
+		}
+	}
+	return out
+}
+
+func (a *state) visit(fr *frame, instr ssa.Instruction) {
+	switch in := instr.(type) {
+	case *ssa.Store:
+		a.store(fr, in.Addr, a.sym(fr, in.Val))
+		return
+	case *ssa.MapUpdate:
+		a.store(fr, in.Map, a.sym(fr, in.Value))
+		return
+	case *ssa.MakeClosure:
+		fn := in.Fn.(*ssa.Function)
+		for i, b := range in.Bindings {
+			a.edge(atom{kind: atomFreeVar, fn: fn, idx: i}, a.sym(fr, b))
+		}
+		return
+	case ssa.CallInstruction:
+		a.call(fr, in)
+		return
+	}
+	v, ok := instr.(ssa.Value)
+	if !ok {
+		return
+	}
+	if tup, ok := v.Type().(*types.Tuple); ok {
+		a.setTuple(fr, v, a.tupleOf(fr, v, tup))
+		return
+	}
+	a.setVal(fr, v, a.transfer(fr, v))
+}
+
+// transfer computes the atoms of a value defined by a non-call instruction.
+func (a *state) transfer(fr *frame, v ssa.Value) set {
+	switch v := v.(type) {
+	case *ssa.Alloc:
+		s := fr.content[v]
+		if a.ix.captured[v] {
+			s = union(s, a.atoms.one(atom{kind: atomCell, val: v}))
+		}
+		return s
+	case *ssa.MakeSlice, *ssa.MakeMap:
+		return fr.content[v]
+	case *ssa.Phi:
+		var s set
+		for _, e := range v.Edges {
+			s = union(s, a.sym(fr, e))
+		}
+		return s
+	case *ssa.UnOp:
+		if v.Op == token.MUL {
+			return a.sym(fr, v.X) // a pointer holds what is stored through it
+		}
+	case *ssa.BinOp:
+		if v.Op == token.ADD {
+			return union(a.sym(fr, v.X), a.sym(fr, v.Y))
+		}
+	case *ssa.ChangeType:
+		return a.sym(fr, v.X)
+	case *ssa.Convert:
+		return a.sym(fr, v.X)
+	case *ssa.MultiConvert:
+		return a.sym(fr, v.X)
+	case *ssa.ChangeInterface:
+		return a.sym(fr, v.X)
+	case *ssa.MakeInterface:
+		return a.sym(fr, v.X)
+	case *ssa.SliceToArrayPointer:
+		return a.sym(fr, v.X)
+	case *ssa.TypeAssert:
+		return a.sym(fr, v.X)
+	case *ssa.Slice:
+		return a.sym(fr, v.X)
+	case *ssa.Index:
+		return a.sym(fr, v.X)
+	case *ssa.IndexAddr:
+		return a.sym(fr, v.X)
+	case *ssa.Lookup:
+		return union(a.sym(fr, v.X), a.containerSource(fr, v.X, v.Pos()))
+	case *ssa.Range:
+		return union(a.sym(fr, v.X), a.containerSource(fr, v.X, v.Pos()))
+	case *ssa.Field:
+		return a.fieldSym(fr, v.X, v.Field, v.Pos())
+	case *ssa.FieldAddr:
+		return a.fieldSym(fr, v.X, v.Field, v.Pos())
+	case *ssa.Extract:
+		if t := fr.tuples[v.Tuple]; v.Index < len(t) {
+			return t[v.Index]
+		}
+	}
+	return nil
+}
+
+// tupleOf computes the atoms of each component of a tuple-valued
+// non-call instruction.
+func (a *state) tupleOf(fr *frame, v ssa.Value, tup *types.Tuple) []set {
+	out := make([]set, tup.Len())
+	switch v := v.(type) {
+	case *ssa.Lookup: // v, ok := m[k]
+		out[0] = union(a.sym(fr, v.X), a.containerSource(fr, v.X, v.Pos()))
+	case *ssa.TypeAssert: // v, ok := x.(T)
+		out[0] = a.sym(fr, v.X)
+	case *ssa.Next: // ok, k, v := range
+		s := a.sym(fr, v.Iter)
+		for i := 1; i < len(out); i++ {
+			out[i] = s
+		}
+	}
+	return a.filterTuple(tup, out)
+}
+
+func (a *state) filterTuple(tup *types.Tuple, out []set) []set {
+	for i := range out {
+		if !carries(tup.At(i).Type()) {
+			out[i] = nil
+		}
+	}
+	return out
+}
+
+// sym returns the atoms of value v in frame fr.
+func (a *state) sym(fr *frame, v ssa.Value) set {
+	if !carries(v.Type()) {
+		return nil
+	}
+	switch v := v.(type) {
+	case *ssa.Parameter:
+		return a.atoms.one(atom{kind: atomParam, fn: v.Parent(), idx: paramIndex(v)})
+	case *ssa.FreeVar:
+		return a.atoms.one(atom{kind: atomFreeVar, fn: v.Parent(), idx: freeVarIndex(v)})
+	case *ssa.Global:
+		return a.atoms.one(atom{kind: atomGlobal, val: v})
+	case *ssa.Const, *ssa.Function, *ssa.Builtin:
+		return nil
+	}
+	return fr.vals[v]
+}
+
+// carries reports whether values of type t can hold client-controlled
+// data: strings, byte slices, containers, pointers (unsafe ones too, the
+// type of SSA range iterators), interfaces and structs can; bools,
+// numbers, funcs and channels cannot.
+func carries(t types.Type) bool {
+	switch u := t.Underlying().(type) {
+	case *types.Basic:
+		return u.Info()&types.IsString != 0 || u.Kind() == types.UnsafePointer
+	case *types.Signature, *types.Chan:
+		return false
+	}
+	return true
+}
+
+func (a *state) setVal(fr *frame, v ssa.Value, s set) {
+	if !carries(v.Type()) {
+		return
+	}
+	old := fr.vals[v]
+	if s = union(old, s); len(s) > len(old) {
+		fr.vals[v] = s
+		fr.changed = true
+	}
+}
+
+func (a *state) setTuple(fr *frame, v ssa.Value, s []set) {
+	old := fr.tuples[v]
+	if old == nil {
+		old = make([]set, len(s))
+		fr.tuples[v] = old
+	}
+	for i := range s {
+		if u := union(old[i], s[i]); len(u) > len(old[i]) {
+			old[i] = u
+			fr.changed = true
+		}
+	}
+}
+
+// fieldSym returns the atoms of field i of x (a struct, or a pointer to
+// one, at pos): a source when the table says so and x is an incoming
+// request object, otherwise whatever the package stores in that field.
+func (a *state) fieldSym(fr *frame, x ssa.Value, i int, pos token.Pos) set {
+	f := fieldVar(x.Type(), i)
+	if f == nil {
+		return nil
+	}
+	if m, ok := fieldMember(x.Type(), f); ok {
+		if rule, ok := a.reg.sources[m]; ok {
+			src := a.sourceAt(rule.desc, pos)
+			if rule.base == noBase {
+				return a.atoms.one(atom{kind: atomSource, src: src})
+			}
+			if s := a.requestSource(fr.fn, x, src); len(s) > 0 {
+				return s
+			}
+		}
+		if _, ok := a.reg.requests[m]; ok || a.reg.bounded[m] {
+			return nil
+		}
+	}
+	return a.atoms.one(atom{kind: atomField, obj: f})
+}
+
+// containerSource returns a source when x, indexed or ranged over at pos,
+// is a request object whose elements are client-controlled (http.Header).
+func (a *state) containerSource(fr *frame, x ssa.Value, pos token.Pos) set {
+	m, ok := typeMember(x.Type())
+	if !ok {
+		return nil
+	}
+	rule, ok := a.reg.containerSources[m]
+	if !ok {
+		return nil
+	}
+	return a.requestSource(fr.fn, x, a.sourceAt(rule.desc, pos))
+}
+
+func (a *state) sourceAt(desc string, pos token.Pos) *source {
+	return a.atoms.source(source{desc: desc, expr: a.text.at(pos), pos: pos})
+}
+
+// store records that atoms s are written through addr.
+func (a *state) store(fr *frame, addr ssa.Value, s set) {
+	if len(s) == 0 {
+		return
+	}
+	a.storeRoots(fr, addr, s, map[ssa.Value]bool{})
+}
+
+func (a *state) storeRoots(fr *frame, addr ssa.Value, s set, seen map[ssa.Value]bool) {
+	if seen[addr] {
+		return
+	}
+	seen[addr] = true
+	switch p := addr.(type) {
+	case *ssa.Alloc, *ssa.MakeSlice, *ssa.MakeMap:
+		if p.Parent() == fr.fn {
+			old := fr.content[p]
+			if u := union(old, s); len(u) > len(old) {
+				fr.content[p] = u
+				fr.changed = true
+			}
+		} else {
+			a.edge(atom{kind: atomCell, val: p}, s)
+		}
+	case *ssa.FieldAddr:
+		if f := fieldVar(p.X.Type(), p.Field); f != nil {
+			a.edge(atom{kind: atomField, obj: f}, s)
+		}
+	case *ssa.Field:
+		if f := fieldVar(p.X.Type(), p.Field); f != nil {
+			a.edge(atom{kind: atomField, obj: f}, s)
+		}
+	case *ssa.Global:
+		a.edge(atom{kind: atomGlobal, val: p}, s)
+	case *ssa.IndexAddr:
+		a.storeRoots(fr, p.X, s, seen)
+	case *ssa.Slice:
+		a.storeRoots(fr, p.X, s, seen)
+	case *ssa.ChangeType:
+		a.storeRoots(fr, p.X, s, seen)
+	case *ssa.MakeInterface:
+		a.storeRoots(fr, p.X, s, seen)
+	case *ssa.TypeAssert:
+		a.storeRoots(fr, p.X, s, seen)
+	case *ssa.UnOp:
+		if p.Op == token.MUL {
+			a.storeRoots(fr, p.X, s, seen) // a container loaded from a location
+		}
+	case *ssa.Phi:
+		for _, e := range p.Edges {
+			a.storeRoots(fr, e, s, seen)
+		}
+	case *ssa.FreeVar:
+		// A store into a variable captured from the enclosing function.
+		for _, b := range a.ix.bindings(p) {
+			a.storeForeign(b, s, seen)
+		}
+	}
+}
+
+// storeForeign records a store into a location of another function, seen
+// through a closure binding.
+func (a *state) storeForeign(addr ssa.Value, s set, seen map[ssa.Value]bool) {
+	switch p := addr.(type) {
+	case *ssa.Alloc:
+		a.edge(atom{kind: atomCell, val: p}, s)
+	case *ssa.FreeVar:
+		for _, b := range a.ix.bindings(p) {
+			a.storeForeign(b, s, seen)
+		}
+	case *ssa.FieldAddr:
+		if f := fieldVar(p.X.Type(), p.Field); f != nil {
+			a.edge(atom{kind: atomField, obj: f}, s)
+		}
+	case *ssa.Global:
+		a.edge(atom{kind: atomGlobal, val: p}, s)
+	}
+}
+
+// edge records that atoms s flow into node n of the package flow graph.
+func (a *state) edge(n atom, s set) {
+	if len(s) == 0 {
+		return
+	}
+	id := a.atoms.id(n)
+	a.graph[id] = union(a.graph[id], s)
+}

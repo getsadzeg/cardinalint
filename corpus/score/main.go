@@ -1,8 +1,11 @@
 // Command score builds cardinalint from the current tree, runs it over the
 // fetched corpus and scores the diagnostics against corpus/expected.json.
-// Usage: go run ./corpus/score [-j N] [id...]
+// Usage: go run ./corpus/score [-j N] [-set all|study|heldout] [id...]
 //
-// It writes corpus/SCORECARD.md and corpus/scorecard.json. It exits non-zero
+// It writes corpus/SCORECARD.md and corpus/scorecard.json. The study set
+// (study repos plus anchors) and the held-out set are scored separately: the
+// study set is what the analyzer is developed against, the held-out set is
+// only scored. It exits non-zero
 // only on harness errors (build failure, repo not fetched at its SHA, an
 // expected line that has no sink call); the score and repo load errors are
 // reported, not fatal.
@@ -41,6 +44,7 @@ var (
 	jobs    = flag.Int("j", 3, "repos analyzed in parallel")
 	timeout = flag.Duration("timeout", 30*time.Minute, "per-module analyzer timeout")
 	outDir  = flag.String("o", "", "output directory (default: corpus/)")
+	setFlag = flag.String("set", "all", "repo set to score: all, study or heldout")
 )
 
 // defaultEnv is applied to every analyzer run; repos.json env overrides it.
@@ -74,6 +78,13 @@ func run(ids []string) error {
 	repos, err = corpus.Filter(repos, ids)
 	if err != nil {
 		return err
+	}
+	switch *setFlag {
+	case "all":
+	case corpus.SetStudy, corpus.SetHeldout:
+		repos = slices.DeleteFunc(repos, func(r corpus.Repo) bool { return r.SetName() != *setFlag })
+	default:
+		return fmt.Errorf("-set %q: want all, study or heldout", *setFlag)
 	}
 	expected, err := corpus.LoadExpected()
 	if err != nil {
@@ -120,15 +131,18 @@ func run(ids []string) error {
 	}
 	wg.Wait()
 
-	sc := buildScorecard(repos, results, harness, len(ids) > 0)
+	sc := buildScorecard(results, harness, len(ids) > 0 || *setFlag != "all")
 	if err := corpus.WriteJSON(filepath.Join(*outDir, "scorecard.json"), sc); err != nil {
 		return err
 	}
 	if err := os.WriteFile(filepath.Join(*outDir, "SCORECARD.md"), []byte(markdown(sc)), 0o644); err != nil {
 		return err
 	}
-	log.Printf("in-scope unbounded: %d caught, %d missed; false alarms: %d; unclear flags: %d; unlabeled flags: %d; repos with load errors: %d",
-		sc.Summary.Caught, sc.Summary.Missed, sc.Summary.FalseAlarms, sc.Summary.UnclearFlags, sc.Summary.UnlabeledFlags, sc.Summary.ReposWithErrors)
+	for _, set := range sc.Sets {
+		s := set.Summary
+		log.Printf("%s: in-scope unbounded: %d caught, %d missed; false alarms: %d; unclear flags: %d; unlabeled flags: %d; repos with load errors: %d, failed: %d",
+			set.Name, s.Caught, s.Missed, s.FalseAlarms, s.UnclearFlags, s.UnlabeledFlags, s.ReposWithErrors, s.ReposFailed)
+	}
 	log.Printf("wrote %s and %s", filepath.Join(*outDir, "SCORECARD.md"), filepath.Join(*outDir, "scorecard.json"))
 	if len(harness) > 0 {
 		return fmt.Errorf("%d repo(s) could not be scored", len(harness))
@@ -251,6 +265,7 @@ type repoResult struct {
 	Repo     string      `json:"repo"`
 	SHA      string      `json:"sha"`
 	Anchor   bool        `json:"anchor,omitempty"`
+	Set      string      `json:"set"`
 	Status   string      `json:"status"` // ok, errors, failed
 	Notes    string      `json:"notes,omitempty"`
 	Warnings []string    `json:"warnings,omitempty"`
@@ -272,7 +287,7 @@ func scoreRepo(r corpus.Repo, expected []*corpus.Expected, bins *builder) (*repo
 	if err != nil || strings.TrimSpace(string(head)) != r.SHA {
 		return nil, fmt.Errorf("not fetched at %s (run: go run ./corpus/fetch %s)", r.SHA[:12], r.ID)
 	}
-	res := &repoResult{ID: r.ID, Repo: r.Repo, SHA: r.SHA, Anchor: r.Anchor, Status: "ok", Notes: r.Notes, expected: expected}
+	res := &repoResult{ID: r.ID, Repo: r.Repo, SHA: r.SHA, Anchor: r.Anchor, Set: r.SetName(), Status: "ok", Notes: r.Notes, expected: expected}
 
 	// Resolve every expected location to the line span of its sink call.
 	res.spans = map[*corpus.Expected][]span{}
@@ -470,9 +485,10 @@ type finding struct {
 	File     string   `json:"file"`
 	Line     int      `json:"line"`
 	Label    string   `json:"label"`
+	Verdict  string   `json:"verdict"`
 	Rows     []string `json:"rows"`
 	Reason   string   `json:"reason"`
-	Caught   bool     `json:"caught"`
+	Caught   bool     `json:"caught"` // a diagnostic was reported at the sink
 	Messages []string `json:"messages,omitempty"`
 }
 
@@ -501,41 +517,74 @@ type repoSummary struct {
 	Runs     []moduleRun `json:"runs"`
 }
 
-type scorecard struct {
-	Generated string `json:"generated"`
-	Commit    string `json:"commit"`
-	Partial   bool   `json:"partial,omitempty"`
-	Summary   struct {
-		Repos           int `json:"repos"`
-		ReposOK         int `json:"repos_ok"`
-		ReposWithErrors int `json:"repos_with_errors"`
-		ReposFailed     int `json:"repos_failed"`
-		InScope         int `json:"in_scope_unbounded"`
-		Caught          int `json:"caught"`
-		Missed          int `json:"missed"`
-		FalseAlarms     int `json:"false_alarms"`
-		UnclearFlags    int `json:"unclear_flags"`
-		OutOfScopeFlags int `json:"out_of_scope_unbounded_flags"`
-		UnlabeledFlags  int `json:"unlabeled_flags"`
-	} `json:"summary"`
-	Findings        []finding     `json:"in_scope_findings"`
+type summary struct {
+	Repos           int `json:"repos"`
+	ReposOK         int `json:"repos_ok"`
+	ReposWithErrors int `json:"repos_with_errors"`
+	ReposFailed     int `json:"repos_failed"`
+	InScope         int `json:"in_scope_unbounded"`
+	Caught          int `json:"caught"`
+	Missed          int `json:"missed"`
+	FalseAlarms     int `json:"false_alarms"`
+	UnclearFlags    int `json:"unclear_flags"`
+	OutOfScopeFlags int `json:"out_of_scope_unbounded_flags"`
+	UnlabeledFlags  int `json:"unlabeled_flags"`
+}
+
+// setScore is the score of one repo set (study or held-out).
+type setScore struct {
+	Name     string    `json:"set"`
+	Summary  summary   `json:"summary"`
+	Findings []finding `json:"in_scope_findings"`
+	// OtherInScope are in-scope rows whose verdict is bounded (must stay
+	// quiet) or unclear; Caught means the sink was flagged.
+	OtherInScope    []finding     `json:"in_scope_other_rows"`
 	FalseAlarms     []flagged     `json:"false_alarms"`
 	UnclearFlags    []flagged     `json:"unclear_flags"`
 	OutOfScopeFlags []flagged     `json:"out_of_scope_unbounded_flags"`
 	UnlabeledFlags  []flagged     `json:"unlabeled_flags"`
 	Repos           []repoSummary `json:"repos"`
-	HarnessErrors   []string      `json:"harness_errors,omitempty"`
 }
 
-func buildScorecard(repos []corpus.Repo, results []*repoResult, harness []string, partial bool) *scorecard {
+type scorecard struct {
+	Generated     string      `json:"generated"`
+	Commit        string      `json:"commit"`
+	Partial       bool        `json:"partial,omitempty"`
+	Sets          []*setScore `json:"sets"`
+	HarnessErrors []string    `json:"harness_errors,omitempty"`
+}
+
+func (sc *scorecard) set(name string) *setScore {
+	for _, s := range sc.Sets {
+		if s.Name == name {
+			return s
+		}
+	}
+	return nil
+}
+
+func buildScorecard(results []*repoResult, harness []string, partial bool) *scorecard {
 	sc := &scorecard{Generated: time.Now().UTC().Format(time.RFC3339), Partial: partial, HarnessErrors: harness}
 	if out, err := exec.Command("git", "-C", corpus.Root(), "describe", "--always", "--dirty").Output(); err == nil {
 		sc.Commit = strings.TrimSpace(string(out))
 	}
-	for _, res := range results {
-		if res == nil {
-			continue
+	for _, name := range []string{corpus.SetStudy, corpus.SetHeldout} {
+		var rs []*repoResult
+		for _, res := range results {
+			if res != nil && cmp.Or(res.Set, corpus.SetStudy) == name {
+				rs = append(rs, res)
+			}
 		}
+		if len(rs) > 0 {
+			sc.Sets = append(sc.Sets, scoreSet(name, rs))
+		}
+	}
+	return sc
+}
+
+func scoreSet(name string, results []*repoResult) *setScore {
+	sc := &setScore{Name: name}
+	for _, res := range results {
 		rs := repoSummary{ID: res.ID, Repo: res.Repo, SHA: res.SHA, Anchor: res.Anchor, Status: res.Status, Notes: res.Notes,
 			Warnings: res.Warnings, Diags: len(res.diags), Runs: res.Runs}
 
@@ -584,17 +633,21 @@ func buildScorecard(repos []corpus.Repo, results []*repoResult, harness []string
 			}
 		}
 
-		// One finding per (sink, label) row that is in scope and unbounded.
+		// One finding per (sink, label) row that is in scope.
 		for _, e := range res.expected {
 			for _, row := range e.Rows {
-				if !row.InScope || row.Verdict != "unbounded" {
+				if !row.InScope {
 					continue
 				}
-				f := finding{Repo: e.Repo, File: e.File, Line: e.Line, Label: row.Label, Rows: []string{row.ID}, Reason: row.Reason}
+				f := finding{Repo: e.Repo, File: e.File, Line: e.Line, Label: row.Label, Verdict: row.Verdict, Rows: []string{row.ID}, Reason: row.Reason}
 				for _, d := range hits[e] {
 					f.Messages = append(f.Messages, fmt.Sprintf("%s:%d: %s", d.File, d.Line, d.Message))
 				}
 				f.Caught = len(f.Messages) > 0
+				if row.Verdict != "unbounded" {
+					sc.OtherInScope = append(sc.OtherInScope, f)
+					continue
+				}
 				if f.Caught {
 					rs.Caught++
 				} else {
@@ -645,34 +698,81 @@ func hasInScopeUnbounded(e *corpus.Expected) bool {
 
 // ---- report ----
 
+var setTitles = map[string]string{
+	corpus.SetStudy:   "Study set",
+	corpus.SetHeldout: "Held-out set",
+}
+
 func markdown(sc *scorecard) string {
 	var b strings.Builder
 	p := func(format string, a ...any) { fmt.Fprintf(&b, format, a...) }
-	s := sc.Summary
 	p("# cardinalint corpus scorecard\n\n")
 	p("Generated %s from cardinalint `%s` by `go run ./corpus/score`.", sc.Generated, sc.Commit)
 	if sc.Partial {
 		p(" **Partial run** (subset of repos).")
 	}
 	p("\n\n")
-	p("| | |\n|---|---|\n")
-	p("| In-scope unbounded findings caught | **%d / %d** |\n", s.Caught, s.InScope)
-	p("| False alarms on bounded sinks (target 0) | **%d** |\n", s.FalseAlarms)
-	p("| Flags on unclear sinks (review) | %d |\n", s.UnclearFlags)
-	p("| Flags on out-of-scope unbounded sinks | %d |\n", s.OutOfScopeFlags)
-	p("| Flags on unlabeled call sites (review) | %d |\n", s.UnlabeledFlags)
-	p("| Repos loaded cleanly / with errors / failed | %d / %d / %d |\n\n", s.ReposOK, s.ReposWithErrors, s.ReposFailed)
+	p("The sets are scored separately. **Study**: the study's repos plus the anchors; the analyzer is developed against it. " +
+		"**Held-out**: repos labelled before the analyzer existed (`research/heldout/`); it is only scored, never used for tuning.\n\n")
 
-	p("## In-scope unbounded findings\n\n")
-	for _, f := range sc.Findings {
-		mark := "MISSED"
-		if f.Caught {
-			mark = "caught"
+	row := func(name string, f func(s summary) string) {
+		p("| %s |", name)
+		for _, set := range sc.Sets {
+			p(" %s |", f(set.Summary))
 		}
-		p("- %s `%s` %s:%d `%s` (%s): %s\n", mark, f.Repo, f.File, f.Line, f.Label, strings.Join(f.Rows, ","), f.Reason)
+		p("\n")
 	}
+	p("| |")
+	for _, set := range sc.Sets {
+		p(" %s |", setTitles[set.Name])
+	}
+	p("\n|---|%s\n", strings.Repeat("---|", len(sc.Sets)))
+	row("In-scope unbounded findings caught", func(s summary) string { return fmt.Sprintf("**%d / %d**", s.Caught, s.InScope) })
+	row("False alarms on bounded sinks (target 0)", func(s summary) string { return fmt.Sprintf("**%d**", s.FalseAlarms) })
+	row("Flags on unclear sinks (review)", func(s summary) string { return strconv.Itoa(s.UnclearFlags) })
+	row("Flags on out-of-scope unbounded sinks", func(s summary) string { return strconv.Itoa(s.OutOfScopeFlags) })
+	row("Flags on unlabeled call sites (review)", func(s summary) string { return strconv.Itoa(s.UnlabeledFlags) })
+	row("Repos loaded cleanly / with errors / failed", func(s summary) string {
+		return fmt.Sprintf("%d / %d / %d", s.ReposOK, s.ReposWithErrors, s.ReposFailed)
+	})
+
+	for _, set := range sc.Sets {
+		p("\n## %s\n", setTitles[set.Name])
+		markdownSet(&b, set)
+	}
+	if len(sc.HarnessErrors) > 0 {
+		p("\n## Harness errors\n\n")
+		for _, e := range sc.HarnessErrors {
+			p("- %s\n", e)
+		}
+	}
+	return b.String()
+}
+
+func markdownSet(b *strings.Builder, sc *setScore) {
+	p := func(format string, a ...any) { fmt.Fprintf(b, format, a...) }
+	findings := func(title, hit, miss string, l []finding) {
+		p("\n### %s (%d)\n\n", title, len(l))
+		if len(l) == 0 {
+			p("None.\n")
+		}
+		for _, f := range l {
+			mark := miss
+			if f.Caught {
+				mark = hit
+			}
+			verdict := ""
+			if f.Verdict != "unbounded" {
+				verdict = " " + f.Verdict
+			}
+			p("- %s `%s` %s:%d `%s` (%s%s): %s\n", mark, f.Repo, f.File, f.Line, f.Label, strings.Join(f.Rows, ","), verdict, f.Reason)
+		}
+	}
+	findings("In-scope unbounded findings", "caught", "MISSED", sc.Findings)
+	findings("Other in-scope rows (bounded must stay quiet; unclear for review)", "flagged", "quiet", sc.OtherInScope)
+
 	section := func(title string, l []flagged) {
-		p("\n## %s (%d)\n\n", title, len(l))
+		p("\n### %s (%d)\n\n", title, len(l))
 		if len(l) == 0 {
 			p("None.\n")
 		}
@@ -692,7 +792,7 @@ func markdown(sc *scorecard) string {
 	section("Flags on out-of-scope unbounded sinks", sc.OutOfScopeFlags)
 	section("Flags on unlabeled call sites", sc.UnlabeledFlags)
 
-	p("\n## Repos\n\n| Repo | Status | Caught/in-scope | Diagnostics | Seconds |\n|---|---|---|---|---|\n")
+	p("\n### Repos\n\n| Repo | Status | Caught/in-scope | Diagnostics | Seconds |\n|---|---|---|---|---|\n")
 	for _, r := range sc.Repos {
 		secs := 0.0
 		for _, run := range r.Runs {
@@ -704,7 +804,7 @@ func markdown(sc *scorecard) string {
 		}
 		p("| %s | %s | %d/%d | %d | %.0f |\n", name, r.Status, r.Caught, r.Caught+r.Missed, r.Diags, secs)
 	}
-	p("\n## Load and type errors\n\n")
+	p("\n### Load and type errors\n\n")
 	any := false
 	for _, r := range sc.Repos {
 		for _, w := range r.Warnings {
@@ -732,11 +832,4 @@ func markdown(sc *scorecard) string {
 	if !any {
 		p("None.\n")
 	}
-	if len(sc.HarnessErrors) > 0 {
-		p("\n## Harness errors\n\n")
-		for _, e := range sc.HarnessErrors {
-			p("- %s\n", e)
-		}
-	}
-	return b.String()
 }

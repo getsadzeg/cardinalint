@@ -42,7 +42,7 @@ func f(v vec, a, b string) {
 		Rows: []corpus.Row{{ID: "S1", Label: "url", Verdict: "unbounded", InScope: true}}}
 	bnd := &corpus.Expected{Repo: "r", File: "p.go", Line: 8, Verdict: "bounded",
 		Rows: []corpus.Row{{ID: "S2", Label: "code", Verdict: "bounded"}}}
-	res := &repoResult{ID: "r", Repo: "r", Status: "ok",
+	res := &repoResult{ID: "r", Repo: "r", Set: corpus.SetStudy, Status: "ok",
 		expected: []*corpus.Expected{unb, bnd},
 		spans: map[*corpus.Expected][]span{
 			unb: {{file: "p.go", start: 4, end: 7}},
@@ -54,8 +54,20 @@ func f(v vec, a, b string) {
 			{File: "p.go", Line: 2, Message: "elsewhere"},
 		},
 	}
-	sc := buildScorecard(nil, []*repoResult{res}, nil, false)
-	if sc.Summary.Caught != 1 || sc.Summary.Missed != 0 || sc.Summary.FalseAlarms != 1 || sc.Summary.UnlabeledFlags != 1 {
-		t.Fatalf("summary = %+v", sc.Summary)
+	held := &repoResult{ID: "h", Repo: "h", Set: corpus.SetHeldout, Status: "ok",
+		expected: []*corpus.Expected{{Repo: "h", File: "p.go", Line: 4, Verdict: "unbounded", InScope: true,
+			Rows: []corpus.Row{{ID: "H1", Label: "host", Verdict: "unbounded", InScope: true}}}},
+	}
+	held.spans = map[*corpus.Expected][]span{held.expected[0]: {{file: "p.go", start: 4, end: 7}}}
+	sc := buildScorecard([]*repoResult{res, held}, nil, false)
+	study, heldout := sc.set(corpus.SetStudy), sc.set(corpus.SetHeldout)
+	if study == nil || heldout == nil {
+		t.Fatalf("sets = %+v", sc.Sets)
+	}
+	if s := study.Summary; s.Caught != 1 || s.Missed != 0 || s.FalseAlarms != 1 || s.UnlabeledFlags != 1 || s.Repos != 1 {
+		t.Fatalf("study summary = %+v", s)
+	}
+	if s := heldout.Summary; s.Caught != 0 || s.Missed != 1 || s.FalseAlarms != 0 || s.Repos != 1 {
+		t.Fatalf("held-out summary = %+v", s)
 	}
 }

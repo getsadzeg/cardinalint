@@ -1,17 +1,21 @@
 # cardinalint corpus scorecard
 
-Generated 2026-11-25T14:46:48Z from cardinalint `f321d68` by `go run ./corpus/score`.
+Generated 2026-11-25T15:12:50Z from cardinalint `0848406-dirty` by `go run ./corpus/score`.
 
-| | |
-|---|---|
-| In-scope unbounded findings caught | **0 / 20** |
-| False alarms on bounded sinks (target 0) | **0** |
-| Flags on unclear sinks (review) | 0 |
-| Flags on out-of-scope unbounded sinks | 0 |
-| Flags on unlabeled call sites (review) | 0 |
-| Repos loaded cleanly / with errors / failed | 30 / 3 / 0 |
+The sets are scored separately. **Study**: the study's repos plus the anchors; the analyzer is developed against it. **Held-out**: repos labelled before the analyzer existed (`research/heldout/`); it is only scored, never used for tuning.
 
-## In-scope unbounded findings
+| | Study set | Held-out set |
+|---|---|---|
+| In-scope unbounded findings caught | **0 / 20** | **0 / 0** |
+| False alarms on bounded sinks (target 0) | **0** | **0** |
+| Flags on unclear sinks (review) | 0 | 0 |
+| Flags on out-of-scope unbounded sinks | 0 | 0 |
+| Flags on unlabeled call sites (review) | 0 | 0 |
+| Repos loaded cleanly / with errors / failed | 30 / 3 / 0 | 12 / 1 / 0 |
+
+## Study set
+
+### In-scope unbounded findings (20)
 
 - MISSED `gogf/gf` contrib/metric/otelmetric/otelmetric_util.go:38 `server.address (ghttp server)` (S107): incoming ghttp Request.Host; crosses the gmetric interface, caught at the ghttp call via -sinks
 - MISSED `gogf/gf` contrib/metric/otelmetric/otelmetric_util.go:38 `http.route (ghttp server)` (S109): ghttp Router.Uri with raw URL.Path fallback; crosses the gmetric interface, caught at the ghttp call via -sinks
@@ -34,61 +38,81 @@ Generated 2026-11-25T14:46:48Z from cardinalint `f321d68` by `go run ./corpus/sc
 - MISSED `gofr-dev/gofr` pkg/gofr/http/middleware/metrics.go:155 `path` (A1): incoming r.URL.Path fallback (same function) into attribute.String in the fast path; needs -sinks for the metricsAttrer interface (attrs from arg index 3)
 - MISSED `gofr-dev/gofr` pkg/gofr/http/middleware/metrics.go:161 `path` (A4): incoming r.URL.Path fallback (same function); needs -sinks for the metrics interface (labels from arg index 3)
 
-## False alarms on bounded sinks (0)
+### Other in-scope rows (bounded must stay quiet; unclear for review) (17)
+
+- quiet `ansrivas/fiberprometheus` middleware.go:289 `path` (S40 bounded): fiber c.Route().Path with c.Path() fallback, guarded by membership in registeredRoutes built from app.GetRoutes(); must not be flagged
+- quiet `ansrivas/fiberprometheus` middleware.go:295 `path` (S41 bounded): fiber c.Route().Path with c.Path() fallback, guarded by membership in registeredRoutes built from app.GetRoutes(); must not be flagged
+- quiet `gofiber/contrib` v3/otel/metrics.go:192 `http.route` (S60 bounded): fiber c.Route().Path via routePattern(), which returns "" unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)
+- quiet `gofiber/contrib` v3/otel/metrics.go:205 `http.route` (S61 bounded): fiber c.Route().Path via routePattern(), which returns "" unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)
+- quiet `gofiber/contrib` v3/prometheus/prometheus.go:103 `path` (S78 bounded): fiber c.Route().Path via pathLabel(), which returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)
+- quiet `gofiber/contrib` v3/prometheus/prometheus.go:1122 `path` (S79 bounded): fiber c.Route().Path via pathLabel(), which returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)
+- quiet `gofiber/contrib` v3/prometheus/prometheus.go:1125 `path` (S80 bounded): fiber c.Route().Path via pathLabel(), which returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)
+- quiet `gofiber/contrib` v3/prometheus/prometheus.go:1130 `path` (S81 bounded): fiber c.Route().Path via pathLabel(), which returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged (guard is c.Matched(), not a 404 branch or a GetRoutes/Stack allowlist)
+- quiet `restic/rest-server` metrics.go:71 `repo` (S236 unclear): incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)
+- quiet `restic/rest-server` metrics.go:72 `repo` (S237 unclear): incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)
+- quiet `restic/rest-server` metrics.go:74 `repo` (S238 unclear): incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)
+- quiet `restic/rest-server` metrics.go:75 `repo` (S239 unclear): incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)
+- quiet `restic/rest-server` metrics.go:77 `repo` (S240 unclear): incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)
+- quiet `restic/rest-server` metrics.go:78 `repo` (S241 unclear): incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)
+- quiet `maximhq/bifrost` plugins/telemetry/main.go:968 `<customLabels>` (A10 unclear): incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted
+- quiet `maximhq/bifrost` plugins/telemetry/main.go:969 `<customLabels>` (A14 unclear): incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted
+- quiet `maximhq/bifrost` plugins/telemetry/utils.go:72 `<customLabels>` (A18 unclear): incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted
+
+### False alarms on bounded sinks (0)
 
 None.
 
-## Flags on unclear sinks (0)
+### Flags on unclear sinks (0)
 
 None.
 
-## Flags on out-of-scope unbounded sinks (0)
+### Flags on out-of-scope unbounded sinks (0)
 
 None.
 
-## Flags on unlabeled call sites (0)
+### Flags on unlabeled call sites (0)
 
 None.
 
-## Repos
+### Repos
 
 | Repo | Status | Caught/in-scope | Diagnostics | Seconds |
 |---|---|---|---|---|
-| ansrivas/fiberprometheus | ok | 0/0 | 0 | 1 |
+| ansrivas/fiberprometheus | ok | 0/0 | 0 | 2 |
 | anywherelan/awl | ok | 0/0 | 0 | 2 |
 | beego/beego | ok | 0/0 | 0 | 1 |
 | cerbos/cerbos | ok | 0/0 | 0 | 2 |
-| criyle/go-judge | ok | 0/0 | 0 | 2 |
-| element-hq/dendrite | ok | 0/0 | 0 | 4 |
-| fission/fission | ok | 0/0 | 0 | 3 |
+| criyle/go-judge | ok | 0/0 | 0 | 3 |
+| element-hq/dendrite | ok | 0/0 | 0 | 6 |
+| fission/fission | ok | 0/0 | 0 | 4 |
 | go-kratos/kratos | ok | 0/0 | 0 | 1 |
 | gofiber/contrib | ok | 0/0 | 0 | 3 |
-| gogf/gf | ok | 0/4 | 0 | 3 |
-| grafana/tempo | ok | 0/0 | 0 | 8 |
+| gogf/gf | ok | 0/4 | 0 | 4 |
+| grafana/tempo | ok | 0/0 | 0 | 13 |
 | grafana/tns | ok | 0/0 | 0 | 1 |
 | grpc-ecosystem/go-grpc-middleware | ok | 0/0 | 0 | 1 |
-| kalbasit/ncps | errors | 0/0 | 0 | 3 |
-| kubernetes/kubernetes | ok | 0/0 | 0 | 4 |
-| labstack/echo-contrib | ok | 0/8 | 0 | 1 |
-| matrixorigin/matrixone | errors | 0/0 | 0 | 9 |
-| mulgadc/spinifex | ok | 0/0 | 0 | 5 |
-| open-telemetry/opentelemetry-go-contrib | ok | 0/0 | 0 | 4 |
-| owenthereal/upterm | ok | 0/0 | 0 | 1 |
+| kalbasit/ncps | errors | 0/0 | 0 | 4 |
+| kubernetes/kubernetes | ok | 0/0 | 0 | 10 |
+| labstack/echo-contrib | ok | 0/8 | 0 | 2 |
+| matrixorigin/matrixone | errors | 0/0 | 0 | 13 |
+| mulgadc/spinifex | ok | 0/0 | 0 | 8 |
+| open-telemetry/opentelemetry-go-contrib | ok | 0/0 | 0 | 3 |
+| owenthereal/upterm | ok | 0/0 | 0 | 2 |
 | redis/go-redis | ok | 0/0 | 0 | 2 |
 | restic/rest-server | ok | 0/0 | 0 | 1 |
-| SaiDotFun/nibiru | ok | 0/0 | 0 | 1 |
-| scionproto/scion | ok | 0/0 | 0 | 1 |
-| sei-protocol/sei-chain | errors | 0/0 | 0 | 4 |
+| SaiDotFun/nibiru | ok | 0/0 | 0 | 2 |
+| scionproto/scion | ok | 0/0 | 0 | 2 |
+| sei-protocol/sei-chain | errors | 0/0 | 0 | 6 |
 | SpecterOps/BloodHound | ok | 0/0 | 0 | 2 |
 | thanos-io/thanos | ok | 0/0 | 0 | 4 |
 | TheLunarCompany/lunar | ok | 0/0 | 0 | 2 |
-| ytsaurus/ytsaurus | ok | 0/0 | 0 | 3 |
+| ytsaurus/ytsaurus | ok | 0/0 | 0 | 4 |
 | zeromicro/go-zero | ok | 0/0 | 0 | 2 |
 | zsais/go-gin-prometheus | ok | 0/3 | 0 | 2 |
-| maximhq/bifrost (anchor) | ok | 0/3 | 0 | 2 |
-| gofr-dev/gofr (anchor) | ok | 0/2 | 0 | 2 |
+| maximhq/bifrost (anchor) | ok | 0/3 | 0 | 3 |
+| gofr-dev/gofr (anchor) | ok | 0/2 | 0 | 4 |
 
-## Load and type errors
+### Load and type errors
 
 - `gogf/gf` warning: analyzer has no -sinks flag yet; dropped -sinks=github.com/gogf/gf/v2/os/gmetric.CounterPerformer.Inc:1,github.com/gogf/gf/v2/os/gmetric.CounterPerformer.Add:2,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Inc:1,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Dec:1,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Add:2,github.com/gogf/gf/v2/os/gmetric.HistogramPerformer.Record:1
 - `kalbasit/ncps` module `.` (exit 1), 9 error line(s):
@@ -122,3 +146,63 @@ None.
   - `github.com/sei-protocol/sei-chain/app: analysis error: failed prerequisites: buildssa@github.com/sei-protocol/sei-chain/app`
   - `github.com/sei-protocol/sei-chain/evmrpc: analysis error: failed prerequisites: buildssa@github.com/sei-protocol/sei-chain/evmrpc`
 - `gofr-dev/gofr` warning: analyzer has no -sinks flag yet; dropped -sinks=gofr.dev/pkg/gofr/http/middleware.metrics.RecordHistogram:3,gofr.dev/pkg/gofr/http/middleware.metricsAttrer.RecordHistogramAttrs:3
+
+## Held-out set
+
+### In-scope unbounded findings (0)
+
+None.
+
+### Other in-scope rows (bounded must stay quiet; unclear for review) (0)
+
+None.
+
+### False alarms on bounded sinks (0)
+
+None.
+
+### Flags on unclear sinks (0)
+
+None.
+
+### Flags on out-of-scope unbounded sinks (0)
+
+None.
+
+### Flags on unlabeled call sites (0)
+
+None.
+
+### Repos
+
+| Repo | Status | Caught/in-scope | Diagnostics | Seconds |
+|---|---|---|---|---|
+| anyproto/any-sync | ok | 0/0 | 0 | 1 |
+| apache/dubbo-go | ok | 0/0 | 0 | 1 |
+| civitai/civitai | ok | 0/0 | 0 | 2 |
+| encoredev/encore | ok | 0/0 | 0 | 2 |
+| flanksource/canary-checker | ok | 0/0 | 0 | 12 |
+| golang/exp | ok | 0/0 | 0 | 0 |
+| goravel/framework | ok | 0/0 | 0 | 2 |
+| grafana/dskit | ok | 0/0 | 0 | 2 |
+| kubernetes-sigs/controller-runtime | ok | 0/0 | 0 | 3 |
+| micro/go-micro | ok | 0/0 | 0 | 2 |
+| milvus-io/milvus | errors | 0/0 | 0 | 8 |
+| storj/storj | ok | 0/0 | 0 | 1 |
+| strukturag/nextcloud-spreed-signaling | ok | 0/0 | 0 | 2 |
+
+### Load and type errors
+
+- `milvus-io/milvus` module `.` (exit 1), 1322 error line(s):
+  - note (repos.json): Held-out. Known partial load failure: internal/storagev2/packed is cgo-only (milvus-storage C++ FFI), so with CGO_ENABLED=0 cmd/milvus, internal/coordinator and internal/datacoord/bulkimport are ill-typed and skipped (21 bounded rows); internal/cdc/replication/replicatestream loads (no in-scope rows).
+  - `internal/storagev2/packed/milvus_table.go:50:11: undefined: FileInfo`
+  - `internal/storagev2/packed/stats_resolver.go:51:28: undefined: ManifestStat`
+  - `internal/storagev2/packed/utils.go:41:35: undefined: Fragment`
+  - `internal/storagev2/packed/manifest_delta_proto.go:18:42: undefined: ColumnGroupEntry`
+  - `internal/storagev2/packed/manifest_delta_proto.go:44:74: undefined: ColumnGroupEntry`
+  - `internal/storagev2/packed/manifest_delta_proto.go:69:35: undefined: StatEntry`
+  - `internal/storagev2/packed/manifest_delta_proto.go:85:66: undefined: StatEntry`
+  - `internal/storagev2/packed/milvus_table.go:113:6: undefined: FileInfo`
+  - `internal/storagev2/packed/milvus_table.go:237:8: undefined: ExternalSpecContext`
+  - `internal/storagev2/packed/milvus_table.go:267:60: undefined: ExternalSpecContext`
+  - … 1312 more in scorecard.json

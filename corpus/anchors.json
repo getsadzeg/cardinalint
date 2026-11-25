@@ -108,8 +108,8 @@
         "origin": "raw request data",
         "detail": "x-bf-dim-*/x-bf-prom-* request header values for configured custom labels",
         "verdict": "unclear",
-        "in_scope": false,
-        "reason": "request header other than Host, opt-in by config"
+        "in_scope": true,
+        "reason": "incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted"
       }
     ]
   },
@@ -152,8 +152,8 @@
         "origin": "raw request data",
         "detail": "x-bf-dim-*/x-bf-prom-* request header values for configured custom labels",
         "verdict": "unclear",
-        "in_scope": false,
-        "reason": "request header other than Host, opt-in by config"
+        "in_scope": true,
+        "reason": "incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted"
       }
     ]
   },
@@ -206,8 +206,8 @@
         "origin": "raw request data",
         "detail": "x-bf-dim-*/x-bf-prom-* request header values for configured custom labels",
         "verdict": "unclear",
-        "in_scope": false,
-        "reason": "request header other than Host, opt-in by config"
+        "in_scope": true,
+        "reason": "incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted"
       }
     ]
   }

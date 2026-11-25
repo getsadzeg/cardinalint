@@ -419,5 +419,163 @@
       "-sinks=gofr.dev/pkg/gofr/http/middleware.metrics.RecordHistogram:3,gofr.dev/pkg/gofr/http/middleware.metricsAttrer.RecordHistogramAttrs:3"
     ],
     "notes": "Anchor (pre-fix). The middleware calls its unexported metrics interface (string label varargs, slow path) or metricsAttrer (attribute.KeyValue varargs, fast path used by the default manager); both need -sinks."
+  },
+  {
+    "id": "any-sync",
+    "repo": "anyproto/any-sync",
+    "url": "https://github.com/anyproto/any-sync",
+    "sha": "1b62c46ba259a3e86f1bf512ceef50a4bd7526e5",
+    "set": "heldout",
+    "packages": [
+      "metric"
+    ]
+  },
+  {
+    "id": "dubbo-go",
+    "repo": "apache/dubbo-go",
+    "url": "https://github.com/apache/dubbo-go",
+    "sha": "2b68845f61459afefcaa86a7e20c60d0e293dcba",
+    "set": "heldout",
+    "packages": [
+      "metrics/prometheus"
+    ]
+  },
+  {
+    "id": "civitai",
+    "repo": "civitai/civitai",
+    "url": "https://github.com/civitai/civitai",
+    "sha": "7083f04c07ee1b604a8bb943058c084b5c0ac9c0",
+    "set": "heldout",
+    "packages": [
+      "apps/app-data-go/cmd/app-data-go",
+      "apps/app-data-go/internal/api",
+      "apps/app-data-go/internal/metrics",
+      "apps/app-data-go/internal/writes",
+      "apps/app-index-go/internal/api",
+      "apps/app-index-go/internal/index"
+    ],
+    "sparse": [
+      "/apps/app-data-go/",
+      "/apps/app-index-go/"
+    ],
+    "notes": "Held-out. Monorepo (mostly TypeScript): sparse checkout of the two Go modules analyzed (no replace directives)."
+  },
+  {
+    "id": "encore",
+    "repo": "encoredev/encore",
+    "url": "https://github.com/encoredev/encore",
+    "sha": "4bd01c70f33c9227dc848d264509c981125b1d1d",
+    "set": "heldout",
+    "packages": [
+      "runtimes/go/appruntime/apisdk/api"
+    ]
+  },
+  {
+    "id": "canary-checker",
+    "repo": "flanksource/canary-checker",
+    "url": "https://github.com/flanksource/canary-checker",
+    "sha": "52bc4470544b9ae351560c6411528b8861b29dbd",
+    "set": "heldout",
+    "packages": [
+      "checks",
+      "pkg/metrics"
+    ],
+    "toolchain": "go1.27.4"
+  },
+  {
+    "id": "golang-exp",
+    "repo": "golang/exp",
+    "url": "https://github.com/golang/exp",
+    "sha": "d6646c509b6df548d9bfb2ad630ae596e99f3a56",
+    "set": "heldout",
+    "packages": [
+      "event/otel"
+    ]
+  },
+  {
+    "id": "goravel",
+    "repo": "goravel/framework",
+    "url": "https://github.com/goravel/framework",
+    "sha": "9193b0c282e15d3faced6c4876be0713b4b31a3a",
+    "set": "heldout",
+    "packages": [
+      "telemetry/instrumentation/database",
+      "telemetry/instrumentation/http"
+    ]
+  },
+  {
+    "id": "dskit",
+    "repo": "grafana/dskit",
+    "url": "https://github.com/grafana/dskit",
+    "sha": "238db5271da146d72ed23ab316fc3f65742058e5",
+    "set": "heldout",
+    "packages": [
+      "cache",
+      "middleware",
+      "server"
+    ],
+    "toolchain": "go1.27.4"
+  },
+  {
+    "id": "controller-runtime",
+    "repo": "kubernetes-sigs/controller-runtime",
+    "url": "https://github.com/kubernetes-sigs/controller-runtime",
+    "sha": "b0a1cf3c65657be652ce31b5b03da152268dfc2e",
+    "set": "heldout",
+    "packages": [
+      "pkg/client",
+      "pkg/internal/controller",
+      "pkg/internal/metrics",
+      "pkg/webhook/internal/metrics"
+    ],
+    "toolchain": "go1.27.4"
+  },
+  {
+    "id": "go-micro",
+    "repo": "micro/go-micro",
+    "url": "https://github.com/micro/go-micro",
+    "sha": "0eeeb8def7a64d44ae8425df5eea2b46d768b3f0",
+    "set": "heldout",
+    "packages": [
+      "wrapper/monitoring/prometheus"
+    ]
+  },
+  {
+    "id": "milvus",
+    "repo": "milvus-io/milvus",
+    "url": "https://github.com/milvus-io/milvus",
+    "sha": "451649885f53d637759d46827aefc256ae225a71",
+    "set": "heldout",
+    "packages": [
+      "cmd/milvus",
+      "internal/cdc/replication/replicatestream",
+      "internal/coordinator",
+      "internal/datacoord/bulkimport"
+    ],
+    "toolchain": "go1.27.4",
+    "notes": "Held-out. Known partial load failure: internal/storagev2/packed is cgo-only (milvus-storage C++ FFI), so with CGO_ENABLED=0 cmd/milvus, internal/coordinator and internal/datacoord/bulkimport are ill-typed and skipped (21 bounded rows); internal/cdc/replication/replicatestream loads (no in-scope rows)."
+  },
+  {
+    "id": "storj",
+    "repo": "storj/storj",
+    "url": "https://github.com/storj/storj",
+    "sha": "3135adb9f9371a0328722fd3363fa8e67c230ff0",
+    "set": "heldout",
+    "packages": [
+      "shared/hotel"
+    ]
+  },
+  {
+    "id": "spreed-signaling",
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "url": "https://github.com/strukturag/nextcloud-spreed-signaling",
+    "sha": "8b3ebfc505c2b5fd187b5fd9f33ba3da5b4f12a5",
+    "set": "heldout",
+    "packages": [
+      "async",
+      "client",
+      "cmd/proxy",
+      "grpc"
+    ]
   }
 ]

@@ -1,0 +1,278 @@
+id,repo,sink_file,sink_line,label,origin_category,verdict,v1_in_scope,in_scope,in_scope_reason
+H1,anyproto/any-sync,metric/drpc.go,20,rpc,raw request data,unbounded,false,false,drpc method name (RPC method names are out of scope)
+H2,apache/dubbo-go,metrics/prometheus/gauge_func.go,95,application_name/application_version/hostname/ip/interface/group/version/git_commit_id,config/startup value,bounded,false,false,config/startup value
+H3,apache/dubbo-go,metrics/prometheus/gauge_func.go,95,key/config_center/change_type,external-system data,unclear,false,false,"external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data"
+H4,apache/dubbo-go,metrics/prometheus/gauge_func.go,95,method,raw request data,unclear,false,false,dubbo RPC method name (RPC method names are out of scope)
+H5,apache/dubbo-go,metrics/prometheus/rt_vec.go,190,application_name/application_version/hostname/ip/interface/group/version/git_commit_id,config/startup value,bounded,false,false,config/startup value
+H6,apache/dubbo-go,metrics/prometheus/rt_vec.go,190,key/config_center/change_type,external-system data,unclear,false,false,"external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data"
+H7,apache/dubbo-go,metrics/prometheus/rt_vec.go,190,method,raw request data,unclear,false,false,dubbo RPC method name (RPC method names are out of scope)
+H8,civitai/civitai,apps/app-data-go/cmd/app-data-go/main.go,128,outcome,constant/literal,bounded,false,false,constant value
+H9,civitai/civitai,apps/app-data-go/cmd/app-data-go/main.go,148,reason,constant/literal,bounded,false,false,constant value
+H10,civitai/civitai,apps/app-data-go/cmd/app-data-go/main.go,152,outcome,constant/literal,bounded,false,false,constant value
+H11,civitai/civitai,apps/app-data-go/cmd/app-data-go/main.go,153,kind,constant/literal,bounded,false,false,constant value
+H12,civitai/civitai,apps/app-data-go/cmd/app-data-go/main.go,177,reason,constant/literal,bounded,false,false,constant value
+H13,civitai/civitai,apps/app-data-go/internal/api/api.go,427,reason,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H14,civitai/civitai,apps/app-data-go/internal/api/api.go,572,source/outcome,constant/literal,bounded,false,false,constant value
+H15,civitai/civitai,apps/app-data-go/internal/api/api.go,573,source/outcome,constant/literal,bounded,false,false,constant value
+H16,civitai/civitai,apps/app-data-go/internal/api/shared.go,209,outcome,constant/literal,bounded,false,false,constant value
+H17,civitai/civitai,apps/app-data-go/internal/metrics/metrics.go,175,<pre-created series>,constant/literal,bounded,false,false,constant value
+H18,civitai/civitai,apps/app-data-go/internal/metrics/metrics.go,177,<pre-created series>,constant/literal,bounded,false,false,constant value
+H19,civitai/civitai,apps/app-data-go/internal/metrics/metrics.go,181,<pre-created series>,constant/literal,bounded,false,false,constant value
+H20,civitai/civitai,apps/app-data-go/internal/metrics/metrics.go,184,<pre-created series>,constant/literal,bounded,false,false,constant value
+H21,civitai/civitai,apps/app-data-go/internal/metrics/metrics.go,187,<pre-created series>,constant/literal,bounded,false,false,constant value
+H22,civitai/civitai,apps/app-data-go/internal/metrics/metrics.go,190,<pre-created series>,constant/literal,bounded,false,false,constant value
+H23,civitai/civitai,apps/app-data-go/internal/metrics/metrics.go,193,<pre-created series>,constant/literal,bounded,false,false,constant value
+H24,civitai/civitai,apps/app-data-go/internal/metrics/metrics.go,196,<pre-created series>,constant/literal,bounded,false,false,constant value
+H25,civitai/civitai,apps/app-data-go/internal/metrics/metrics.go,198,<pre-created series>,constant/literal,bounded,false,false,constant value
+H26,civitai/civitai,apps/app-data-go/internal/metrics/metrics.go,202,<pre-created series>,constant/literal,bounded,false,false,constant value
+H27,civitai/civitai,apps/app-data-go/internal/metrics/metrics.go,206,<pre-created series>,constant/literal,bounded,false,false,constant value
+H28,civitai/civitai,apps/app-data-go/internal/metrics/metrics.go,210,<pre-created series>,constant/literal,bounded,false,false,constant value
+H29,civitai/civitai,apps/app-data-go/internal/metrics/metrics.go,220,outcome/code,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H30,civitai/civitai,apps/app-data-go/internal/writes/writes.go,453,op,constant/literal,bounded,false,false,constant value
+H31,civitai/civitai,apps/app-data-go/internal/writes/writes.go,459,op,constant/literal,bounded,false,false,constant value
+H32,civitai/civitai,apps/app-data-go/internal/writes/writes.go,499,op/outcome,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H33,civitai/civitai,apps/app-data-go/internal/writes/writes.go,593,op/outcome,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H34,civitai/civitai,apps/app-data-go/internal/writes/writes.go,610,op/outcome,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H35,civitai/civitai,apps/app-index-go/internal/api/api.go,160,outcome,constant/literal,bounded,false,false,constant value
+H36,civitai/civitai,apps/app-index-go/internal/api/listings.go,177,route/outcome,constant/literal,bounded,false,false,constant value
+H37,civitai/civitai,apps/app-index-go/internal/index/consumer.go,201,<pos0>,constant/literal,bounded,false,false,constant value
+H38,encoredev/encore,runtimes/go/appruntime/apisdk/api/reqtrack.go,308,code,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H39,encoredev/encore,runtimes/go/appruntime/apisdk/api/reqtrack.go,308,endpoint,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H40,flanksource/canary-checker,checks/database_backup_gcp.go,28,project/instance,config/startup value,bounded,false,false,config/startup value
+H41,flanksource/canary-checker,checks/database_backup_gcp.go,42,project/instance,config/startup value,bounded,false,false,config/startup value
+H42,flanksource/canary-checker,checks/database_backup_gcp.go,50,project/instance,config/startup value,bounded,false,false,config/startup value
+H43,flanksource/canary-checker,checks/database_backup_gcp.go,113,project/instance,config/startup value,bounded,false,false,config/startup value
+H44,flanksource/canary-checker,checks/http.go,413,code/class,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H45,flanksource/canary-checker,checks/http.go,413,url,config/startup value,bounded,false,false,config/startup value
+H46,flanksource/canary-checker,checks/http.go,416,url,config/startup value,bounded,false,false,config/startup value
+H47,flanksource/canary-checker,checks/icmp.go,89,endpoint,config/startup value,bounded,false,false,config/startup value
+H48,flanksource/canary-checker,checks/icmp.go,89,ip,external-system data,unclear,false,false,"external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data"
+H49,flanksource/canary-checker,checks/metrics.go,150,<custom metric labels>,external-system data,unclear,false,false,"external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data"
+H50,flanksource/canary-checker,checks/metrics.go,152,<custom metric labels>,external-system data,unclear,false,false,"external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data"
+H51,flanksource/canary-checker,checks/metrics.go,157,<custom metric labels>,external-system data,unclear,false,false,"external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data"
+H52,flanksource/canary-checker,checks/s3.go,90,endpoint/bucket,config/startup value,bounded,false,false,config/startup value
+H53,flanksource/canary-checker,checks/s3.go,107,endpoint/bucket,config/startup value,bounded,false,false,config/startup value
+H54,flanksource/canary-checker,pkg/metrics/metrics.go,237,type/endpoint/canary_name/canary_namespace/owner/severity/key/name/<AdditionalCheckMetricLabels>,config/startup value,bounded,false,false,config/startup value
+H55,flanksource/canary-checker,pkg/metrics/metrics.go,240,type/endpoint/canary_name/canary_namespace/owner/severity/key/name/<AdditionalCheckMetricLabels>,config/startup value,bounded,false,false,config/startup value
+H56,flanksource/canary-checker,pkg/metrics/metrics.go,248,type/endpoint/canary_name/canary_namespace/owner/severity/key/name/<AdditionalCheckMetricLabels>,config/startup value,bounded,false,false,config/startup value
+H57,flanksource/canary-checker,pkg/metrics/metrics.go,250,type/endpoint/canary_name/canary_namespace/owner/severity/key/name/<AdditionalCheckMetricLabels>,config/startup value,bounded,false,false,config/startup value
+H58,flanksource/canary-checker,pkg/metrics/metrics.go,251,type/endpoint/canary_name/canary_namespace/owner/severity/key/name/<AdditionalCheckMetricLabels>,config/startup value,bounded,false,false,config/startup value
+H59,flanksource/canary-checker,pkg/metrics/metrics.go,254,type/endpoint/canary_name/canary_namespace/owner/severity/key/name/<AdditionalCheckMetricLabels>,config/startup value,bounded,false,false,config/startup value
+H60,flanksource/canary-checker,pkg/metrics/metrics.go,275,type/endpoint/canary_name/canary_namespace/owner/severity/key/name/<AdditionalCheckMetricLabels>,config/startup value,bounded,false,false,config/startup value
+H61,flanksource/canary-checker,pkg/metrics/metrics.go,276,type/endpoint/canary_name/canary_namespace/owner/severity/key/name/<AdditionalCheckMetricLabels>,config/startup value,bounded,false,false,config/startup value
+H62,flanksource/canary-checker,pkg/metrics/metrics.go,289,type/endpoint/canary_name/canary_namespace/owner/severity/key/name/<AdditionalCheckMetricLabels>,config/startup value,bounded,false,false,config/startup value
+H63,flanksource/canary-checker,pkg/metrics/metrics.go,291,type/endpoint/canary_name/canary_namespace/owner/severity/key/name/<AdditionalCheckMetricLabels>,config/startup value,bounded,false,false,config/startup value
+H64,flanksource/canary-checker,pkg/metrics/metrics.go,294,type/endpoint/canary_name/canary_namespace/owner/severity/key/name/<AdditionalCheckMetricLabels>,config/startup value,bounded,false,false,config/startup value
+H65,flanksource/canary-checker,pkg/metrics/metrics.go,326,<result metric labels>,external-system data,unclear,false,false,"external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data"
+H66,flanksource/canary-checker,pkg/metrics/metrics.go,348,<result metric labels>,external-system data,unclear,false,false,"external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data"
+H67,flanksource/canary-checker,pkg/metrics/metrics.go,368,<result metric labels>,external-system data,unclear,false,false,"external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data"
+H68,golang/exp,event/otel/metric.go,92,<event labels>,unknown,unclear,false,false,unknown origin (user callback or metrics abstraction)
+H69,golang/exp,event/otel/metric.go,103,<event labels>,unknown,unclear,false,false,unknown origin (user callback or metrics abstraction)
+H70,golang/exp,event/otel/metric.go,115,<event labels>,unknown,unclear,false,false,unknown origin (user callback or metrics abstraction)
+H71,goravel/framework,telemetry/instrumentation/database/database.go,215,db.collection.name,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H72,goravel/framework,telemetry/instrumentation/database/database.go,215,db.operation.name,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H73,goravel/framework,telemetry/instrumentation/database/database.go,215,db.system/db.namespace/server.address/server.port/db.client.connection.pool.name,config/startup value,bounded,false,false,config/startup value
+H74,goravel/framework,telemetry/instrumentation/database/database.go,215,error.type,error text,bounded,false,false,error text (err.Error()) is out of v1 scope
+H75,goravel/framework,telemetry/instrumentation/database/pool.go,36,db.client.connection.state,constant/literal,bounded,false,false,constant value
+H76,goravel/framework,telemetry/instrumentation/database/pool.go,36,db.system/db.namespace/server.address/server.port/db.client.connection.pool.name,config/startup value,bounded,false,false,config/startup value
+H77,goravel/framework,telemetry/instrumentation/database/pool.go,37,db.client.connection.state,constant/literal,bounded,false,false,constant value
+H78,goravel/framework,telemetry/instrumentation/database/pool.go,37,db.system/db.namespace/server.address/server.port/db.client.connection.pool.name,config/startup value,bounded,false,false,config/startup value
+H79,goravel/framework,telemetry/instrumentation/database/pool.go,38,db.system/db.namespace/server.address/server.port/db.client.connection.pool.name,config/startup value,bounded,false,false,config/startup value
+H80,goravel/framework,telemetry/instrumentation/http/middleware.go,187,<cfg.MetricAttributes>,config/startup value,bounded,false,false,config/startup value
+H81,goravel/framework,telemetry/instrumentation/http/middleware.go,187,client.address,raw request data,unbounded,false,false,request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)
+H82,goravel/framework,telemetry/instrumentation/http/middleware.go,187,http.request.method,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H83,goravel/framework,telemetry/instrumentation/http/middleware.go,187,http.response.status_code,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H84,goravel/framework,telemetry/instrumentation/http/middleware.go,187,http.route,route template,unclear,false,false,request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)
+H85,goravel/framework,telemetry/instrumentation/http/middleware.go,187,server.address,raw request data,unbounded,false,false,request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)
+H86,goravel/framework,telemetry/instrumentation/http/middleware.go,187,url.scheme,raw request data,unbounded,false,false,request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)
+H87,goravel/framework,telemetry/instrumentation/http/middleware.go,187,user_agent.original,raw request data,unbounded,false,false,request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)
+H88,goravel/framework,telemetry/instrumentation/http/middleware.go,211,<cfg.MetricAttributes>,config/startup value,bounded,false,false,config/startup value
+H89,goravel/framework,telemetry/instrumentation/http/middleware.go,211,client.address,raw request data,unbounded,false,false,request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)
+H90,goravel/framework,telemetry/instrumentation/http/middleware.go,211,http.request.method,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H91,goravel/framework,telemetry/instrumentation/http/middleware.go,211,http.response.status_code,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H92,goravel/framework,telemetry/instrumentation/http/middleware.go,211,http.route,route template,unclear,false,false,request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)
+H93,goravel/framework,telemetry/instrumentation/http/middleware.go,211,server.address,raw request data,unbounded,false,false,request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)
+H94,goravel/framework,telemetry/instrumentation/http/middleware.go,211,url.scheme,raw request data,unbounded,false,false,request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)
+H95,goravel/framework,telemetry/instrumentation/http/middleware.go,211,user_agent.original,raw request data,unbounded,false,false,request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)
+H96,grafana/dskit,cache/lru.go,58,name,config/startup value,bounded,false,false,config/startup value
+H97,grafana/dskit,cache/lru.go,63,name,config/startup value,bounded,false,false,config/startup value
+H98,grafana/dskit,cache/lru.go,70,name,config/startup value,bounded,false,false,config/startup value
+H99,grafana/dskit,cache/memcached_client.go,295,timeout/min_idle_connections_headroom_percentage/max_idle_connections/max_async_concurrency/max_async_buffer_size/max_item_size/max_get_multi_concurrency/max_get_multi_batch_size,config/startup value,bounded,false,false,config/startup value
+H100,grafana/dskit,cache/memcached_client.go,347,operation/reason,constant/literal,bounded,false,false,constant value
+H101,grafana/dskit,cache/memcached_client.go,354,operation/reason,constant/literal,bounded,false,false,constant value
+H102,grafana/dskit,cache/memcached_client.go,355,operation/reason,constant/literal,bounded,false,false,constant value
+H103,grafana/dskit,cache/memcached_client.go,501,operation/reason,constant/literal,bounded,false,false,constant value
+H104,grafana/dskit,cache/memcached_client.go,517,operation/reason,constant/literal,bounded,false,false,constant value
+H105,grafana/dskit,cache/memcached_client.go,540,operation/reason,constant/literal,bounded,false,false,constant value
+H106,grafana/dskit,cache/memcached_client.go,556,operation/reason,constant/literal,bounded,false,false,constant value
+H107,grafana/dskit,cache/memcached_client.go,564,operation/reason,constant/literal,bounded,false,false,constant value
+H108,grafana/dskit,cache/memcached_client.go,580,operation/reason,constant/literal,bounded,false,false,constant value
+H109,grafana/dskit,cache/memcached_client.go,625,operation/reason,constant/literal,bounded,false,false,constant value
+H110,grafana/dskit,cache/memcached_client.go,639,operation/reason,constant/literal,bounded,false,false,constant value
+H111,grafana/dskit,cache/memcached_client.go,651,operation/reason,constant/literal,bounded,false,false,constant value
+H112,grafana/dskit,cache/memcached_client.go,664,operation/reason,constant/literal,bounded,false,false,constant value
+H113,grafana/dskit,cache/memcached_client.go,665,operation/reason,constant/literal,bounded,false,false,constant value
+H114,grafana/dskit,cache/memcached_client.go,693,operation/reason,error text,bounded,false,false,error text (err.Error()) is out of v1 scope
+H115,grafana/dskit,cache/memcached_client.go,696,operation/reason,error text,bounded,false,false,error text (err.Error()) is out of v1 scope
+H116,grafana/dskit,cache/memcached_client.go,698,operation/reason,error text,bounded,false,false,error text (err.Error()) is out of v1 scope
+H117,grafana/dskit,cache/memcached_client.go,701,operation/reason,error text,bounded,false,false,error text (err.Error()) is out of v1 scope
+H118,grafana/dskit,cache/memcached_client.go,703,operation/reason,error text,bounded,false,false,error text (err.Error()) is out of v1 scope
+H119,grafana/dskit,cache/memcached_client.go,705,operation/reason,error text,bounded,false,false,error text (err.Error()) is out of v1 scope
+H120,grafana/dskit,cache/memcached_client.go,707,operation/reason,error text,bounded,false,false,error text (err.Error()) is out of v1 scope
+H121,grafana/dskit,cache/memcached_client.go,709,operation/reason,error text,bounded,false,false,error text (err.Error()) is out of v1 scope
+H122,grafana/dskit,cache/memcached_client.go,711,operation/reason,error text,bounded,false,false,error text (err.Error()) is out of v1 scope
+H123,grafana/dskit,cache/memcached_client.go,713,operation/reason,error text,bounded,false,false,error text (err.Error()) is out of v1 scope
+H124,grafana/dskit,cache/memcached_client.go,715,operation/reason,error text,bounded,false,false,error text (err.Error()) is out of v1 scope
+H125,grafana/dskit,cache/memcached_client.go,805,operation/reason,constant/literal,bounded,false,false,constant value
+H126,kubernetes-sigs/controller-runtime,pkg/client/consistency.go,173,operation/result,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H127,kubernetes-sigs/controller-runtime,pkg/client/consistency.go,218,operation/result,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H128,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,199,controller/result,config/startup value,bounded,false,false,config/startup value
+H129,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,231,controller/result,config/startup value,bounded,false,false,config/startup value
+H130,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,437,controller/result,config/startup value,bounded,false,false,config/startup value
+H131,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,438,controller/result,config/startup value,bounded,false,false,config/startup value
+H132,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,452,controller/result,config/startup value,bounded,false,false,config/startup value
+H133,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,453,controller/result,config/startup value,bounded,false,false,config/startup value
+H134,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,454,controller/result,config/startup value,bounded,false,false,config/startup value
+H135,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,455,controller/result,config/startup value,bounded,false,false,config/startup value
+H136,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,456,controller/result,config/startup value,bounded,false,false,config/startup value
+H137,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,457,controller/result,config/startup value,bounded,false,false,config/startup value
+H138,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,458,controller/result,config/startup value,bounded,false,false,config/startup value
+H139,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,459,controller/result,config/startup value,bounded,false,false,config/startup value
+H140,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,460,controller/result,config/startup value,bounded,false,false,config/startup value
+H141,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,461,controller/result,config/startup value,bounded,false,false,config/startup value
+H142,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,488,controller/result,config/startup value,bounded,false,false,config/startup value
+H143,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,492,controller/result,config/startup value,bounded,false,false,config/startup value
+H144,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,493,controller/result,config/startup value,bounded,false,false,config/startup value
+H145,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,506,controller/result,config/startup value,bounded,false,false,config/startup value
+H146,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,510,controller/result,config/startup value,bounded,false,false,config/startup value
+H147,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,516,controller/result,config/startup value,bounded,false,false,config/startup value
+H148,kubernetes-sigs/controller-runtime,pkg/internal/controller/controller.go,527,controller/result,config/startup value,bounded,false,false,config/startup value
+H149,kubernetes-sigs/controller-runtime,pkg/internal/metrics/workqueue.go,117,controller/name/priority,config/startup value,bounded,false,false,config/startup value
+H150,kubernetes-sigs/controller-runtime,pkg/internal/metrics/workqueue.go,121,controller/name/priority,config/startup value,bounded,false,false,config/startup value
+H151,kubernetes-sigs/controller-runtime,pkg/internal/metrics/workqueue.go,125,controller/name/priority,config/startup value,bounded,false,false,config/startup value
+H152,kubernetes-sigs/controller-runtime,pkg/internal/metrics/workqueue.go,129,controller/name/priority,config/startup value,bounded,false,false,config/startup value
+H153,kubernetes-sigs/controller-runtime,pkg/internal/metrics/workqueue.go,133,controller/name/priority,config/startup value,bounded,false,false,config/startup value
+H154,kubernetes-sigs/controller-runtime,pkg/internal/metrics/workqueue.go,137,controller/name/priority,config/startup value,bounded,false,false,config/startup value
+H155,kubernetes-sigs/controller-runtime,pkg/internal/metrics/workqueue.go,141,controller/name/priority,config/startup value,bounded,false,false,config/startup value
+H156,micro/go-micro,wrapper/monitoring/prometheus/metrics.go,48,<opts.ConstLabels>,config/startup value,bounded,false,false,config/startup value
+H157,micro/go-micro,wrapper/monitoring/prometheus/metrics.go,59,<opts.ConstLabels>,config/startup value,bounded,false,false,config/startup value
+H158,micro/go-micro,wrapper/monitoring/prometheus/wrapper.go,87,endpoint,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H159,micro/go-micro,wrapper/monitoring/prometheus/wrapper.go,87,service,raw request data,unbounded,false,false,"Micro-Service header of go-micro's own RPC transport, read through the server.Request interface (not a v1 source framework)"
+H160,micro/go-micro,wrapper/monitoring/prometheus/wrapper.go,87,status,constant/literal,bounded,false,false,constant value
+H161,micro/go-micro,wrapper/monitoring/prometheus/wrapper.go,88,endpoint,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H162,micro/go-micro,wrapper/monitoring/prometheus/wrapper.go,88,service,raw request data,unbounded,false,false,"Micro-Service header of go-micro's own RPC transport, read through the server.Request interface (not a v1 source framework)"
+H163,micro/go-micro,wrapper/monitoring/prometheus/wrapper.go,88,status,constant/literal,bounded,false,false,constant value
+H164,milvus-io/milvus,cmd/milvus/run.go,65,version/built/git_commit,config/startup value,bounded,false,false,config/startup value
+H165,milvus-io/milvus,internal/cdc/replication/replicatestream/metrics.go,58,source_channel/target_channel,config/startup value,bounded,false,false,config/startup value
+H166,milvus-io/milvus,internal/cdc/replication/replicatestream/metrics.go,105,msg_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H167,milvus-io/milvus,internal/cdc/replication/replicatestream/metrics.go,105,source_channel/target_channel,config/startup value,bounded,false,false,config/startup value
+H168,milvus-io/milvus,internal/cdc/replication/replicatestream/metrics.go,110,msg_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H169,milvus-io/milvus,internal/cdc/replication/replicatestream/metrics.go,110,source_channel/target_channel,config/startup value,bounded,false,false,config/startup value
+H170,milvus-io/milvus,internal/cdc/replication/replicatestream/metrics.go,124,source_channel/target_channel,config/startup value,bounded,false,false,config/startup value
+H171,milvus-io/milvus,internal/cdc/replication/replicatestream/metrics.go,133,target_cluster/status,config/startup value,bounded,false,false,config/startup value
+H172,milvus-io/milvus,internal/cdc/replication/replicatestream/metrics.go,141,target_cluster/status,config/startup value,bounded,false,false,config/startup value
+H173,milvus-io/milvus,internal/cdc/replication/replicatestream/metrics.go,145,target_cluster/status,config/startup value,bounded,false,false,config/startup value
+H174,milvus-io/milvus,internal/cdc/replication/replicatestream/metrics.go,153,target_cluster/status,config/startup value,bounded,false,false,config/startup value
+H175,milvus-io/milvus,internal/cdc/replication/replicatestream/metrics.go,157,target_cluster/status,config/startup value,bounded,false,false,config/startup value
+H176,milvus-io/milvus,internal/cdc/replication/replicatestream/metrics.go,162,target_cluster/status,config/startup value,bounded,false,false,config/startup value
+H177,milvus-io/milvus,internal/coordinator/mix_coord.go,149,node_id/role,config/startup value,bounded,false,false,config/startup value
+H178,milvus-io/milvus,internal/datacoord/bulkimport/checker.go,237,stage/version_or_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H179,milvus-io/milvus,internal/datacoord/bulkimport/checker.go,237,state/version/task_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H180,milvus-io/milvus,internal/datacoord/bulkimport/checker.go,254,state/version/task_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H181,milvus-io/milvus,internal/datacoord/bulkimport/checker.go,255,state/version/task_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H182,milvus-io/milvus,internal/datacoord/bulkimport/checker.go,256,state/version/task_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H183,milvus-io/milvus,internal/datacoord/bulkimport/checker.go,257,state/version/task_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H184,milvus-io/milvus,internal/datacoord/bulkimport/checker.go,327,stage/version_or_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H185,milvus-io/milvus,internal/datacoord/bulkimport/checker.go,355,stage/version_or_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H186,milvus-io/milvus,internal/datacoord/bulkimport/checker.go,690,stage/version_or_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H187,milvus-io/milvus,internal/datacoord/bulkimport/checker.go,703,stage/version_or_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H188,milvus-io/milvus,internal/datacoord/bulkimport/checker.go,794,stage/version_or_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H189,milvus-io/milvus,internal/datacoord/bulkimport/checker.go,854,stage/version_or_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H190,milvus-io/milvus,internal/datacoord/bulkimport/task_import.go,237,stage/version_or_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H191,milvus-io/milvus,internal/datacoord/bulkimport/task_import.go,297,db_name/collection_id,ID,bounded,false,false,database name and server-assigned collection ID (domain ID)
+H192,milvus-io/milvus,internal/datacoord/bulkimport/task_import.go,366,stage/version_or_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H193,milvus-io/milvus,internal/datacoord/bulkimport/task_import_v3.go,289,db_name/collection_id,ID,bounded,false,false,database name and server-assigned collection ID (domain ID)
+H194,milvus-io/milvus,internal/datacoord/bulkimport/task_preimport.go,184,stage/version_or_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H195,milvus-io/milvus,internal/datacoord/bulkimport/task_preimport.go,233,stage/version_or_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H196,milvus-io/milvus,internal/datacoord/bulkimport/task_preimport_v3.go,212,stage/version_or_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H197,storj/storj,shared/hotel/adapter.go,65,<SeriesTag values>,unknown,unclear,false,false,unknown origin (user callback or metrics abstraction)
+H198,storj/storj,shared/hotel/adapter.go,92,<SeriesTag values>,unknown,unclear,false,false,unknown origin (user callback or metrics abstraction)
+H199,strukturag/nextcloud-spreed-signaling,async/throttle.go,291,action,constant/literal,bounded,false,false,constant value
+H200,strukturag/nextcloud-spreed-signaling,async/throttle.go,316,action,constant/literal,bounded,false,false,constant value
+H201,strukturag/nextcloud-spreed-signaling,async/throttle.go,316,delay,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H202,strukturag/nextcloud-spreed-signaling,client/client.go,322,direction,constant/literal,bounded,false,false,constant value
+H203,strukturag/nextcloud-spreed-signaling,client/client.go,385,direction,constant/literal,bounded,false,false,constant value
+H204,strukturag/nextcloud-spreed-signaling,client/client.go,386,direction,constant/literal,bounded,false,false,constant value
+H205,strukturag/nextcloud-spreed-signaling,client/client.go,454,direction,constant/literal,bounded,false,false,constant value
+H206,strukturag/nextcloud-spreed-signaling,client/client.go,455,direction,constant/literal,bounded,false,false,constant value
+H207,strukturag/nextcloud-spreed-signaling,client/client.go,517,direction,constant/literal,bounded,false,false,constant value
+H208,strukturag/nextcloud-spreed-signaling,cmd/proxy/proxy_server.go,1199,type,raw request data,unclear,false,false,field of a websocket JSON message (body)
+H209,strukturag/nextcloud-spreed-signaling,cmd/proxy/proxy_server.go,1243,stream_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H210,strukturag/nextcloud-spreed-signaling,cmd/proxy/proxy_server.go,1244,stream_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H211,strukturag/nextcloud-spreed-signaling,cmd/proxy/proxy_server.go,1348,stream_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H212,strukturag/nextcloud-spreed-signaling,cmd/proxy/proxy_server.go,1349,stream_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H213,strukturag/nextcloud-spreed-signaling,cmd/proxy/proxy_server.go,1369,stream_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H214,strukturag/nextcloud-spreed-signaling,cmd/proxy/proxy_server.go,1404,stream_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H215,strukturag/nextcloud-spreed-signaling,cmd/proxy/proxy_server.go,1546,type,raw request data,unclear,false,false,field of a websocket JSON message (body)
+H216,strukturag/nextcloud-spreed-signaling,cmd/proxy/proxy_server.go,1694,reason,constant/literal,bounded,false,false,constant value
+H217,strukturag/nextcloud-spreed-signaling,cmd/proxy/proxy_session.go,263,stream_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H218,strukturag/nextcloud-spreed-signaling,cmd/proxy/proxy_session.go,280,stream_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H219,strukturag/nextcloud-spreed-signaling,cmd/proxy/proxy_session.go,351,stream_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H220,strukturag/nextcloud-spreed-signaling,cmd/proxy/proxy_session.go,384,stream_type,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+H221,strukturag/nextcloud-spreed-signaling,grpc/client.go,206,method,constant/literal,bounded,false,false,constant value
+H222,strukturag/nextcloud-spreed-signaling,grpc/client.go,216,method,constant/literal,bounded,false,false,constant value
+H223,strukturag/nextcloud-spreed-signaling,grpc/client.go,236,method,constant/literal,bounded,false,false,constant value
+H224,strukturag/nextcloud-spreed-signaling,grpc/client.go,258,method,constant/literal,bounded,false,false,constant value
+H225,strukturag/nextcloud-spreed-signaling,grpc/client.go,276,method,constant/literal,bounded,false,false,constant value
+H226,strukturag/nextcloud-spreed-signaling,grpc/client.go,313,method,constant/literal,bounded,false,false,constant value
+H227,strukturag/nextcloud-spreed-signaling,grpc/client.go,330,method,constant/literal,bounded,false,false,constant value
+H228,strukturag/nextcloud-spreed-signaling,grpc/client.go,346,method,constant/literal,bounded,false,false,constant value
+H229,strukturag/nextcloud-spreed-signaling,grpc/client.go,382,method,constant/literal,bounded,false,false,constant value
+HS1,grafana/dskit,middleware/grpc_cluster.go,135,protocol/method/expected_cluster,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS2,grafana/dskit,middleware/grpc_cluster.go,135,request_cluster_validation_label,raw request data,unbounded,false,false,gRPC metadata value (gRPC is not a v1 source framework)
+HS3,grafana/dskit,middleware/grpc_cluster.go,148,protocol/method/expected_cluster,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS4,grafana/dskit,middleware/grpc_cluster.go,160,protocol/method/expected_cluster,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS5,grafana/dskit,middleware/grpc_instrumentation.go,34,method,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS6,grafana/dskit,middleware/grpc_instrumentation.go,34,status_code,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS7,grafana/dskit,middleware/grpc_instrumentation.go,38,method,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS8,grafana/dskit,middleware/grpc_instrumentation.go,38,status_code,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS9,grafana/dskit,middleware/grpc_instrumentation.go,38,tenant,unknown,unclear,false,false,unknown origin (user callback or metrics abstraction)
+HS10,grafana/dskit,middleware/grpc_instrumentation.go,41,method,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS11,grafana/dskit,middleware/grpc_instrumentation.go,41,status_code,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS12,grafana/dskit,middleware/grpc_instrumentation.go,41,tenant,unknown,unclear,false,false,unknown origin (user callback or metrics abstraction)
+HS13,grafana/dskit,middleware/grpc_instrumentation.go,75,method,config/startup value,bounded,false,false,config/startup value
+HS14,grafana/dskit,middleware/grpc_instrumentation.go,75,status_code,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS15,grafana/dskit,middleware/grpc_instrumentation.go,142,method,config/startup value,bounded,false,false,config/startup value
+HS16,grafana/dskit,middleware/grpc_instrumentation.go,142,status_code,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS17,grafana/dskit,middleware/grpc_stats.go,71,protocol/method,raw request data,unbounded,false,false,gRPC FullMethodName (RPC method names are out of scope)
+HS18,grafana/dskit,middleware/grpc_stats.go,72,protocol/method,raw request data,unbounded,false,false,gRPC FullMethodName (RPC method names are out of scope)
+HS19,grafana/dskit,middleware/grpc_stats.go,73,protocol/method,raw request data,unbounded,false,false,gRPC FullMethodName (RPC method names are out of scope)
+HS20,grafana/dskit,middleware/http_cluster.go,189,protocol/route/expected_cluster,route template,bounded,false,false,"dskit route name from the gorilla mux RouteInjector (route template), ""<unknown-route>"" otherwise"
+HS21,grafana/dskit,middleware/http_cluster.go,189,request_cluster_validation_label,raw request data,unbounded,false,false,"net/http request header, but read in package clusterutil (GetClusterFromRequest) and returned to middleware: a cross-package concrete call on the source side, outside v1's one-package flow"
+HS22,grafana/dskit,middleware/http_cluster.go,202,protocol/route/expected_cluster,route template,bounded,false,false,"dskit route name from the gorilla mux RouteInjector (route template), ""<unknown-route>"" otherwise"
+HS23,grafana/dskit,middleware/http_cluster.go,214,protocol/route/expected_cluster,route template,bounded,false,false,"dskit route name from the gorilla mux RouteInjector (route template), ""<unknown-route>"" otherwise"
+HS24,grafana/dskit,middleware/http_connection_ttl_middleware.go,140,reason,constant/literal,bounded,false,false,constant value
+HS25,grafana/dskit,middleware/http_connection_ttl_middleware.go,170,reason,constant/literal,bounded,false,false,constant value
+HS26,grafana/dskit,middleware/instrument.go,83,method,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS27,grafana/dskit,middleware/instrument.go,83,route,route template,bounded,false,false,"dskit route name from the gorilla mux RouteInjector (route template), ""notfound""/""other"" otherwise"
+HS28,grafana/dskit,middleware/instrument.go,102,method,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS29,grafana/dskit,middleware/instrument.go,102,route,route template,bounded,false,false,"dskit route name from the gorilla mux RouteInjector (route template), ""notfound""/""other"" otherwise"
+HS30,grafana/dskit,middleware/instrument.go,103,method,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS31,grafana/dskit,middleware/instrument.go,103,route,route template,bounded,false,false,"dskit route name from the gorilla mux RouteInjector (route template), ""notfound""/""other"" otherwise"
+HS32,grafana/dskit,middleware/instrument.go,113,method/route/status_code/ws,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS33,grafana/dskit,middleware/instrument.go,117,method/route/status_code/ws,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS34,grafana/dskit,middleware/instrument.go,117,tenant,unknown,unclear,false,false,unknown origin (user callback or metrics abstraction)
+HS35,grafana/dskit,middleware/instrument.go,120,method/route/status_code/ws,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS36,grafana/dskit,middleware/instrument.go,120,tenant,unknown,unclear,false,false,unknown origin (user callback or metrics abstraction)
+HS37,grafana/dskit,middleware/instrument.go,126,method,bounded internal value,bounded,false,false,"bounded internal value (status code, method, enum)"
+HS38,grafana/dskit,middleware/instrument.go,126,route,route template,bounded,false,false,"dskit route name from the gorilla mux RouteInjector (route template), ""notfound""/""other"" otherwise"
+HS39,grafana/dskit,server/metrics.go,106,cutoff_ms,config/startup value,bounded,false,false,config/startup value
+HS40,grafana/dskit,server/server.go,335,protocol,constant/literal,bounded,false,false,constant value
+HS41,grafana/dskit,server/server.go,340,protocol,constant/literal,bounded,false,false,constant value
+HS42,grafana/dskit,server/server.go,353,protocol,constant/literal,bounded,false,false,constant value
+HS43,grafana/dskit,server/server.go,355,protocol,constant/literal,bounded,false,false,constant value
+HS44,grafana/dskit,server/server.go,513,(no label values),constant/literal,bounded,false,false,constant value
+HS45,kubernetes-sigs/controller-runtime,pkg/webhook/internal/metrics/metrics.go,75,webhook,config/startup value,bounded,false,false,config/startup value
+HS46,kubernetes-sigs/controller-runtime,pkg/webhook/internal/metrics/metrics.go,76,webhook,config/startup value,bounded,false,false,config/startup value
+HS47,kubernetes-sigs/controller-runtime,pkg/webhook/internal/metrics/metrics.go,80,code,constant/literal,bounded,false,false,constant value
+HS48,kubernetes-sigs/controller-runtime,pkg/webhook/internal/metrics/metrics.go,81,code,constant/literal,bounded,false,false,constant value

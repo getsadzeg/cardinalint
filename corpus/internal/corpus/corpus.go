@@ -18,6 +18,9 @@ type Repo struct {
 	SHA  string `json:"sha"`
 	// Anchor marks a repo added for a known bug rather than by the study's sampling.
 	Anchor bool `json:"anchor,omitempty"`
+	// Set is SetHeldout for the held-out validation repos; empty means the
+	// study set (study repos plus anchors).
+	Set string `json:"set,omitempty"`
 	// Packages are package directories relative to the repo root. The scorer
 	// runs the analyzer from the nearest enclosing module of each one.
 	Packages []string `json:"packages"`
@@ -34,6 +37,22 @@ type Repo struct {
 	Notes  string   `json:"notes,omitempty"`
 }
 
+// The two scored sets. The study set (research/callsites.csv plus anchors)
+// is what the analyzer is developed against; the held-out set
+// (research/heldout/) is only scored, never used for tuning.
+const (
+	SetStudy   = "study"
+	SetHeldout = "heldout"
+)
+
+// SetName returns the repo's set, SetStudy when unset.
+func (r Repo) SetName() string {
+	if r.Set == "" {
+		return SetStudy
+	}
+	return r.Set
+}
+
 // Location is a file:line in a repo.
 type Location struct {
 	File string `json:"file"`
@@ -42,7 +61,9 @@ type Location struct {
 
 // Row is one study row (or anchor row) attached to an expected location.
 type Row struct {
-	ID       string `json:"id"` // S<n> = data row n of research/callsites.csv; A<n> = anchor
+	// S<n> = data row n of research/callsites.csv; A<n> = anchor;
+	// H<n> / HS<n> = data row n of research/heldout/callsites.csv / callsites_supplement.csv.
+	ID       string `json:"id"`
 	Label    string `json:"label"`
 	Origin   string `json:"origin"`
 	Detail   string `json:"detail,omitempty"`
@@ -60,6 +81,8 @@ type Expected struct {
 	SinkAPI string `json:"sink_api"`
 	// Verdict is the worst verdict among Rows (unbounded > unclear > bounded).
 	Verdict string `json:"verdict"`
+	// Set is SetHeldout for held-out sinks, empty for the study set.
+	Set string `json:"set,omitempty"`
 	// InScope is true when at least one row is in v1 scope.
 	InScope bool `json:"in_scope"`
 	// Match lists further locations where a diagnostic also counts for this
@@ -100,10 +123,24 @@ func LoadRepos() ([]Repo, error) {
 	return rs, nil
 }
 
-// LoadExpected reads corpus/expected.json.
+// Expected files, relative to Root: the study set (with anchors) and the
+// held-out set are kept apart so tuning work only needs to read the first.
+const (
+	ExpectedFile        = "expected.json"
+	ExpectedHeldoutFile = "expected_heldout.json"
+)
+
+// LoadExpected reads corpus/expected.json and corpus/expected_heldout.json.
 func LoadExpected() ([]Expected, error) {
-	var es []Expected
-	return es, readJSON(filepath.Join(Root(), "expected.json"), &es)
+	var all []Expected
+	for _, f := range []string{ExpectedFile, ExpectedHeldoutFile} {
+		var es []Expected
+		if err := readJSON(filepath.Join(Root(), f), &es); err != nil {
+			return nil, err
+		}
+		all = append(all, es...)
+	}
+	return all, nil
 }
 
 func readJSON(path string, v any) error {

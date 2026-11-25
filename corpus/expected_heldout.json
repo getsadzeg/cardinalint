@@ -1,0 +1,5280 @@
+[
+  {
+    "repo": "anyproto/any-sync",
+    "file": "metric/drpc.go",
+    "line": 20,
+    "sink_api": "SummaryVec.WithLabelValues",
+    "verdict": "unbounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H1",
+        "label": "rpc",
+        "origin": "raw request data",
+        "detail": "drpc.Handler.HandleRPC rpc string (method name read from the incoming drpc stream)",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "drpc method name (RPC method names are out of scope)",
+        "study_reason": "metric wrapper is the outer handler (net/rpc/server/drpcserver.go:64) so any client-sent rpc name, including ones the drpcmux rejects, becomes a series"
+      }
+    ]
+  },
+  {
+    "repo": "apache/dubbo-go",
+    "file": "metrics/prometheus/gauge_func.go",
+    "line": 95,
+    "sink_api": "prom.MustNewConstMetric (generic registry Collect)",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H2",
+        "label": "application_name/application_version/hostname/ip/interface/group/version/git_commit_id",
+        "origin": "config/startup value",
+        "detail": "MetricId tags from metrics/rpc buildLabels(url, invocation) and Application/Service/ConfigCenter levels: url.Service(), url.Group(), local host/ip, app config",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "service URL, local host and application config fixed at startup (representative callers traced)"
+      },
+      {
+        "id": "H3",
+        "label": "key/config_center/change_type",
+        "origin": "external-system data",
+        "detail": "config-center change event key/group (metrics/config_center/collector.go NewConfigCenterLevel)",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data",
+        "study_reason": "config keys come from the external config center; number of keys is operator-controlled but not bounded in code"
+      },
+      {
+        "id": "H4",
+        "label": "method",
+        "origin": "raw request data",
+        "detail": "invocation.MethodName() via metrics/rpc buildLabels",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "dubbo RPC method name (RPC method names are out of scope)",
+        "study_reason": "provider side takes the method name from the incoming invocation; whether every protocol rejects unknown method names before the metrics filter runs was not verified (triple routes by registered path)"
+      }
+    ]
+  },
+  {
+    "repo": "apache/dubbo-go",
+    "file": "metrics/prometheus/rt_vec.go",
+    "line": 190,
+    "sink_api": "prom.MustNewConstMetric (generic registry Collect)",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H5",
+        "label": "application_name/application_version/hostname/ip/interface/group/version/git_commit_id",
+        "origin": "config/startup value",
+        "detail": "MetricId tags from metrics/rpc buildLabels(url, invocation) and Application/Service/ConfigCenter levels: url.Service(), url.Group(), local host/ip, app config",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "service URL, local host and application config fixed at startup (representative callers traced)"
+      },
+      {
+        "id": "H6",
+        "label": "key/config_center/change_type",
+        "origin": "external-system data",
+        "detail": "config-center change event key/group (metrics/config_center/collector.go NewConfigCenterLevel)",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data",
+        "study_reason": "config keys come from the external config center; number of keys is operator-controlled but not bounded in code"
+      },
+      {
+        "id": "H7",
+        "label": "method",
+        "origin": "raw request data",
+        "detail": "invocation.MethodName() via metrics/rpc buildLabels",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "dubbo RPC method name (RPC method names are out of scope)",
+        "study_reason": "provider side takes the method name from the incoming invocation; whether every protocol rejects unknown method names before the metrics filter runs was not verified (triple routes by registered path)"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/cmd/app-data-go/main.go",
+    "line": 128,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H8",
+        "label": "outcome",
+        "origin": "constant/literal",
+        "detail": "exchange.Guard observe(outcome): Guard* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "Guard outcome constants (GuardThrottled/Remembered/Joined...)"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/cmd/app-data-go/main.go",
+    "line": 148,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H9",
+        "label": "reason",
+        "origin": "constant/literal",
+        "detail": "session/shared Closed(reason) callback; reason values session.Close* constants (metrics.CloseReasons)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "close-reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/cmd/app-data-go/main.go",
+    "line": 152,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H10",
+        "label": "outcome",
+        "origin": "constant/literal",
+        "detail": "session observeFloor(FloorMet/FloorStillBehind...)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "floor outcome constants"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/cmd/app-data-go/main.go",
+    "line": 153,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H11",
+        "label": "kind",
+        "origin": "constant/literal",
+        "detail": "session stream ack() kind (metrics.OverlayKinds: record/delete_marker)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "two overlay kinds"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/cmd/app-data-go/main.go",
+    "line": 177,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H12",
+        "label": "reason",
+        "origin": "constant/literal",
+        "detail": "session/shared Closed(reason) callback; reason values session.Close* constants (metrics.CloseReasons)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "close-reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/api/api.go",
+    "line": 427,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H13",
+        "label": "reason",
+        "origin": "bounded internal value",
+        "detail": "literal reasons or fallbackReason(err) errors.Is switch",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "fallback-reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/api/api.go",
+    "line": 572,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H14",
+        "label": "source/outcome",
+        "origin": "constant/literal",
+        "detail": "write()/refuse()/writeShared() callers pass literals (\"registry\",\"none\",\"ok\",\"refused\"...) or sharedRefusal outcome (\"unavailable\"/\"floor_not_met\")",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal arguments at every caller (representative callers traced)"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/api/api.go",
+    "line": 573,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H15",
+        "label": "source/outcome",
+        "origin": "constant/literal",
+        "detail": "write()/refuse()/writeShared() callers pass literals (\"registry\",\"none\",\"ok\",\"refused\"...) or sharedRefusal outcome (\"unavailable\"/\"floor_not_met\")",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal arguments at every caller (representative callers traced)"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/api/shared.go",
+    "line": 209,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H16",
+        "label": "outcome",
+        "origin": "constant/literal",
+        "detail": "writeShared outcome literals; sharedRefusal \"unavailable\"/\"floor_not_met\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal outcomes"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/metrics/metrics.go",
+    "line": 175,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H17",
+        "label": "\u003cpre-created series\u003e",
+        "origin": "constant/literal",
+        "detail": "range over package slices Sources/Outcomes/FallbackReasons/CloseReasons/FloorOutcomes/OverlayKinds/WriteOps/WriteOutcomes/GuardOutcomes/BlockOutcomes/RefusalCodes",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "series pre-created from constant slices"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/metrics/metrics.go",
+    "line": 177,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H18",
+        "label": "\u003cpre-created series\u003e",
+        "origin": "constant/literal",
+        "detail": "range over package slices Sources/Outcomes/FallbackReasons/CloseReasons/FloorOutcomes/OverlayKinds/WriteOps/WriteOutcomes/GuardOutcomes/BlockOutcomes/RefusalCodes",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "series pre-created from constant slices"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/metrics/metrics.go",
+    "line": 181,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H19",
+        "label": "\u003cpre-created series\u003e",
+        "origin": "constant/literal",
+        "detail": "range over package slices Sources/Outcomes/FallbackReasons/CloseReasons/FloorOutcomes/OverlayKinds/WriteOps/WriteOutcomes/GuardOutcomes/BlockOutcomes/RefusalCodes",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "series pre-created from constant slices"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/metrics/metrics.go",
+    "line": 184,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H20",
+        "label": "\u003cpre-created series\u003e",
+        "origin": "constant/literal",
+        "detail": "range over package slices Sources/Outcomes/FallbackReasons/CloseReasons/FloorOutcomes/OverlayKinds/WriteOps/WriteOutcomes/GuardOutcomes/BlockOutcomes/RefusalCodes",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "series pre-created from constant slices"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/metrics/metrics.go",
+    "line": 187,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H21",
+        "label": "\u003cpre-created series\u003e",
+        "origin": "constant/literal",
+        "detail": "range over package slices Sources/Outcomes/FallbackReasons/CloseReasons/FloorOutcomes/OverlayKinds/WriteOps/WriteOutcomes/GuardOutcomes/BlockOutcomes/RefusalCodes",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "series pre-created from constant slices"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/metrics/metrics.go",
+    "line": 190,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H22",
+        "label": "\u003cpre-created series\u003e",
+        "origin": "constant/literal",
+        "detail": "range over package slices Sources/Outcomes/FallbackReasons/CloseReasons/FloorOutcomes/OverlayKinds/WriteOps/WriteOutcomes/GuardOutcomes/BlockOutcomes/RefusalCodes",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "series pre-created from constant slices"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/metrics/metrics.go",
+    "line": 193,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H23",
+        "label": "\u003cpre-created series\u003e",
+        "origin": "constant/literal",
+        "detail": "range over package slices Sources/Outcomes/FallbackReasons/CloseReasons/FloorOutcomes/OverlayKinds/WriteOps/WriteOutcomes/GuardOutcomes/BlockOutcomes/RefusalCodes",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "series pre-created from constant slices"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/metrics/metrics.go",
+    "line": 196,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H24",
+        "label": "\u003cpre-created series\u003e",
+        "origin": "constant/literal",
+        "detail": "range over package slices Sources/Outcomes/FallbackReasons/CloseReasons/FloorOutcomes/OverlayKinds/WriteOps/WriteOutcomes/GuardOutcomes/BlockOutcomes/RefusalCodes",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "series pre-created from constant slices"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/metrics/metrics.go",
+    "line": 198,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H25",
+        "label": "\u003cpre-created series\u003e",
+        "origin": "constant/literal",
+        "detail": "range over package slices Sources/Outcomes/FallbackReasons/CloseReasons/FloorOutcomes/OverlayKinds/WriteOps/WriteOutcomes/GuardOutcomes/BlockOutcomes/RefusalCodes",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "series pre-created from constant slices"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/metrics/metrics.go",
+    "line": 202,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H26",
+        "label": "\u003cpre-created series\u003e",
+        "origin": "constant/literal",
+        "detail": "range over package slices Sources/Outcomes/FallbackReasons/CloseReasons/FloorOutcomes/OverlayKinds/WriteOps/WriteOutcomes/GuardOutcomes/BlockOutcomes/RefusalCodes",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "series pre-created from constant slices"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/metrics/metrics.go",
+    "line": 206,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H27",
+        "label": "\u003cpre-created series\u003e",
+        "origin": "constant/literal",
+        "detail": "range over package slices Sources/Outcomes/FallbackReasons/CloseReasons/FloorOutcomes/OverlayKinds/WriteOps/WriteOutcomes/GuardOutcomes/BlockOutcomes/RefusalCodes",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "series pre-created from constant slices"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/metrics/metrics.go",
+    "line": 210,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H28",
+        "label": "\u003cpre-created series\u003e",
+        "origin": "constant/literal",
+        "detail": "range over package slices Sources/Outcomes/FallbackReasons/CloseReasons/FloorOutcomes/OverlayKinds/WriteOps/WriteOutcomes/GuardOutcomes/BlockOutcomes/RefusalCodes",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "series pre-created from constant slices"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/metrics/metrics.go",
+    "line": 220,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H29",
+        "label": "outcome/code",
+        "origin": "bounded internal value",
+        "detail": "BlockCache observe(outcome, RefusalCode(err)): Block* constants; refusal code mapped to RefusalCodes allowlist else \"other\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "external hub error code normalized to allowlist"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/writes/writes.go",
+    "line": 453,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H30",
+        "label": "op",
+        "origin": "constant/literal",
+        "detail": "route.op literals (\"create\",\"put\",\"delete\",\"info\") copied into outbound.op",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "fixed route table"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/writes/writes.go",
+    "line": 459,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H31",
+        "label": "op",
+        "origin": "constant/literal",
+        "detail": "route.op literals (\"create\",\"put\",\"delete\",\"info\") copied into outbound.op",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "fixed route table"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/writes/writes.go",
+    "line": 499,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H32",
+        "label": "op/outcome",
+        "origin": "bounded internal value",
+        "detail": "route.op literals; outcome \"2xx\"/\"4xx\"/\"501\" from status class, \"unknown\", refusal.outcome literals",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "status-class buckets and literals"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/writes/writes.go",
+    "line": 593,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H33",
+        "label": "op/outcome",
+        "origin": "bounded internal value",
+        "detail": "route.op literals; outcome \"2xx\"/\"4xx\"/\"501\" from status class, \"unknown\", refusal.outcome literals",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "status-class buckets and literals"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-data-go/internal/writes/writes.go",
+    "line": 610,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H34",
+        "label": "op/outcome",
+        "origin": "bounded internal value",
+        "detail": "route.op literals; outcome \"2xx\"/\"4xx\"/\"501\" from status class, \"unknown\", refusal.outcome literals",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "status-class buckets and literals"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-index-go/internal/api/api.go",
+    "line": 160,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H35",
+        "label": "outcome",
+        "origin": "constant/literal",
+        "detail": "outcome local var set to literals (\"ok\",\"bad_request\",\"not_ready\",\"error\")",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literals"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-index-go/internal/api/listings.go",
+    "line": 177,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H36",
+        "label": "route/outcome",
+        "origin": "constant/literal",
+        "detail": "route arg literal at registration (\"list\",\"detail\"); outcome from fn literals",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "registered route names, not request path"
+      }
+    ]
+  },
+  {
+    "repo": "civitai/civitai",
+    "file": "apps/app-index-go/internal/index/consumer.go",
+    "line": 201,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H37",
+        "label": "\u003cpos0\u003e",
+        "origin": "constant/literal",
+        "detail": "\"store\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "encoredev/encore",
+    "file": "runtimes/go/appruntime/apisdk/api/reqtrack.go",
+    "line": 308,
+    "sink_api": "metrics.CounterGroup.With(labels struct) [encore metrics]",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H38",
+        "label": "code",
+        "origin": "bounded internal value",
+        "detail": "Code(resp.Err, resp.HTTPStatus): errs.Code.String() or \"http_\"+status",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "error-code enum or HTTP status integer"
+      },
+      {
+        "id": "H39",
+        "label": "endpoint",
+        "origin": "bounded internal value",
+        "detail": "req.RPCData.Desc.Endpoint = handler descriptor d.Endpoint (generated endpoint name)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "static endpoint name of a declared API handler"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "checks/database_backup_gcp.go",
+    "line": 28,
+    "sink_api": "GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H40",
+        "label": "project/instance",
+        "origin": "config/startup value",
+        "detail": "check.GCP.Project / check.GCP.Instance from the Canary CRD spec",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "configured check target"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "checks/database_backup_gcp.go",
+    "line": 42,
+    "sink_api": "GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H41",
+        "label": "project/instance",
+        "origin": "config/startup value",
+        "detail": "check.GCP.Project / check.GCP.Instance from the Canary CRD spec",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "configured check target"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "checks/database_backup_gcp.go",
+    "line": 50,
+    "sink_api": "GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H42",
+        "label": "project/instance",
+        "origin": "config/startup value",
+        "detail": "check.GCP.Project / check.GCP.Instance from the Canary CRD spec",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "configured check target"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "checks/database_backup_gcp.go",
+    "line": 113,
+    "sink_api": "GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H43",
+        "label": "project/instance",
+        "origin": "config/startup value",
+        "detail": "check.GCP.Project / check.GCP.Instance from the Canary CRD spec",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "configured check target"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "checks/http.go",
+    "line": 413,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H44",
+        "label": "code/class",
+        "origin": "bounded internal value",
+        "detail": "strconv.Itoa(status) and statusCodeToClass(status) of the probed response",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "HTTP status code of an outgoing probe"
+      },
+      {
+        "id": "H45",
+        "label": "url",
+        "origin": "config/startup value",
+        "detail": "check.URL from the Canary CRD spec (outgoing probe URL)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per configured HTTP check"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "checks/http.go",
+    "line": 416,
+    "sink_api": "CounterVec/GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H46",
+        "label": "url",
+        "origin": "config/startup value",
+        "detail": "check.URL from the Canary CRD spec (outgoing probe URL)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per configured HTTP check"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "checks/icmp.go",
+    "line": 89,
+    "sink_api": "GaugeVec.WithLabelValues",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H47",
+        "label": "endpoint",
+        "origin": "config/startup value",
+        "detail": "check endpoint from the Canary CRD spec",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "configured target"
+      },
+      {
+        "id": "H48",
+        "label": "ip",
+        "origin": "external-system data",
+        "detail": "ips[0].String() from DNS resolution of the configured endpoint",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data",
+        "study_reason": "depends on how many addresses DNS returns over time for a configured host"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "checks/metrics.go",
+    "line": 150,
+    "sink_api": "HistogramVec/GaugeVec/CounterVec.With(spec.Labels)",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H49",
+        "label": "\u003ccustom metric labels\u003e",
+        "origin": "external-system data",
+        "detail": "pkg.Metric.Labels: Canary spec metric labels (static Value or ValueExpr template evaluated against the check result) and check-produced result metrics",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data",
+        "study_reason": "label values can be templated from check output (external system responses); cardinality depends on user-written expressions"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "checks/metrics.go",
+    "line": 152,
+    "sink_api": "HistogramVec/GaugeVec/CounterVec.With(spec.Labels)",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H50",
+        "label": "\u003ccustom metric labels\u003e",
+        "origin": "external-system data",
+        "detail": "pkg.Metric.Labels: Canary spec metric labels (static Value or ValueExpr template evaluated against the check result) and check-produced result metrics",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data",
+        "study_reason": "label values can be templated from check output (external system responses); cardinality depends on user-written expressions"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "checks/metrics.go",
+    "line": 157,
+    "sink_api": "HistogramVec/GaugeVec/CounterVec.With(spec.Labels)",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H51",
+        "label": "\u003ccustom metric labels\u003e",
+        "origin": "external-system data",
+        "detail": "pkg.Metric.Labels: Canary spec metric labels (static Value or ValueExpr template evaluated against the check result) and check-produced result metrics",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data",
+        "study_reason": "label values can be templated from check output (external system responses); cardinality depends on user-written expressions"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "checks/s3.go",
+    "line": 90,
+    "sink_api": "CounterVec/GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H52",
+        "label": "endpoint/bucket",
+        "origin": "config/startup value",
+        "detail": "check.AWSConnection.Endpoint / check.BucketName from Canary spec",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "configured check target"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "checks/s3.go",
+    "line": 107,
+    "sink_api": "CounterVec/GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H53",
+        "label": "endpoint/bucket",
+        "origin": "config/startup value",
+        "detail": "check.AWSConnection.Endpoint / check.BucketName from Canary spec",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "configured check target"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "pkg/metrics/metrics.go",
+    "line": 237,
+    "sink_api": "CounterVec/HistogramVec/GaugeVec.WithLabelValues(labels...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H54",
+        "label": "type/endpoint/canary_name/canary_namespace/owner/severity/key/name/\u003cAdditionalCheckMetricLabels\u003e",
+        "origin": "config/startup value",
+        "detail": "Canary CRD fields: name, namespace, Spec.Owner/Severity, check name/type/description, status check ID, check labels for configured keys",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one series set per configured, registered check"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "pkg/metrics/metrics.go",
+    "line": 240,
+    "sink_api": "CounterVec/HistogramVec/GaugeVec.WithLabelValues(labels...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H55",
+        "label": "type/endpoint/canary_name/canary_namespace/owner/severity/key/name/\u003cAdditionalCheckMetricLabels\u003e",
+        "origin": "config/startup value",
+        "detail": "Canary CRD fields: name, namespace, Spec.Owner/Severity, check name/type/description, status check ID, check labels for configured keys",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one series set per configured, registered check"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "pkg/metrics/metrics.go",
+    "line": 248,
+    "sink_api": "CounterVec/HistogramVec/GaugeVec.WithLabelValues(labels...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H56",
+        "label": "type/endpoint/canary_name/canary_namespace/owner/severity/key/name/\u003cAdditionalCheckMetricLabels\u003e",
+        "origin": "config/startup value",
+        "detail": "Canary CRD fields: name, namespace, Spec.Owner/Severity, check name/type/description, status check ID, check labels for configured keys",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one series set per configured, registered check"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "pkg/metrics/metrics.go",
+    "line": 250,
+    "sink_api": "CounterVec/HistogramVec/GaugeVec.WithLabelValues(labels...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H57",
+        "label": "type/endpoint/canary_name/canary_namespace/owner/severity/key/name/\u003cAdditionalCheckMetricLabels\u003e",
+        "origin": "config/startup value",
+        "detail": "Canary CRD fields: name, namespace, Spec.Owner/Severity, check name/type/description, status check ID, check labels for configured keys",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one series set per configured, registered check"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "pkg/metrics/metrics.go",
+    "line": 251,
+    "sink_api": "CounterVec/HistogramVec/GaugeVec.WithLabelValues(labels...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H58",
+        "label": "type/endpoint/canary_name/canary_namespace/owner/severity/key/name/\u003cAdditionalCheckMetricLabels\u003e",
+        "origin": "config/startup value",
+        "detail": "Canary CRD fields: name, namespace, Spec.Owner/Severity, check name/type/description, status check ID, check labels for configured keys",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one series set per configured, registered check"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "pkg/metrics/metrics.go",
+    "line": 254,
+    "sink_api": "CounterVec/HistogramVec/GaugeVec.WithLabelValues(labels...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H59",
+        "label": "type/endpoint/canary_name/canary_namespace/owner/severity/key/name/\u003cAdditionalCheckMetricLabels\u003e",
+        "origin": "config/startup value",
+        "detail": "Canary CRD fields: name, namespace, Spec.Owner/Severity, check name/type/description, status check ID, check labels for configured keys",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one series set per configured, registered check"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "pkg/metrics/metrics.go",
+    "line": 275,
+    "sink_api": "CounterVec/HistogramVec/GaugeVec.WithLabelValues(labels...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H60",
+        "label": "type/endpoint/canary_name/canary_namespace/owner/severity/key/name/\u003cAdditionalCheckMetricLabels\u003e",
+        "origin": "config/startup value",
+        "detail": "Canary CRD fields: name, namespace, Spec.Owner/Severity, check name/type/description, status check ID, check labels for configured keys",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one series set per configured, registered check"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "pkg/metrics/metrics.go",
+    "line": 276,
+    "sink_api": "CounterVec/HistogramVec/GaugeVec.WithLabelValues(labels...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H61",
+        "label": "type/endpoint/canary_name/canary_namespace/owner/severity/key/name/\u003cAdditionalCheckMetricLabels\u003e",
+        "origin": "config/startup value",
+        "detail": "Canary CRD fields: name, namespace, Spec.Owner/Severity, check name/type/description, status check ID, check labels for configured keys",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one series set per configured, registered check"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "pkg/metrics/metrics.go",
+    "line": 289,
+    "sink_api": "CounterVec/HistogramVec/GaugeVec.WithLabelValues(labels...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H62",
+        "label": "type/endpoint/canary_name/canary_namespace/owner/severity/key/name/\u003cAdditionalCheckMetricLabels\u003e",
+        "origin": "config/startup value",
+        "detail": "Canary CRD fields: name, namespace, Spec.Owner/Severity, check name/type/description, status check ID, check labels for configured keys",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one series set per configured, registered check"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "pkg/metrics/metrics.go",
+    "line": 291,
+    "sink_api": "CounterVec/HistogramVec/GaugeVec.WithLabelValues(labels...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H63",
+        "label": "type/endpoint/canary_name/canary_namespace/owner/severity/key/name/\u003cAdditionalCheckMetricLabels\u003e",
+        "origin": "config/startup value",
+        "detail": "Canary CRD fields: name, namespace, Spec.Owner/Severity, check name/type/description, status check ID, check labels for configured keys",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one series set per configured, registered check"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "pkg/metrics/metrics.go",
+    "line": 294,
+    "sink_api": "CounterVec/HistogramVec/GaugeVec.WithLabelValues(labels...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H64",
+        "label": "type/endpoint/canary_name/canary_namespace/owner/severity/key/name/\u003cAdditionalCheckMetricLabels\u003e",
+        "origin": "config/startup value",
+        "detail": "Canary CRD fields: name, namespace, Spec.Owner/Severity, check name/type/description, status check ID, check labels for configured keys",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one series set per configured, registered check"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "pkg/metrics/metrics.go",
+    "line": 326,
+    "sink_api": "GaugeVec/CounterVec/HistogramVec.GetMetricWith(m.Labels)",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H65",
+        "label": "\u003cresult metric labels\u003e",
+        "origin": "external-system data",
+        "detail": "result.Metrics labels produced by checks (e.g. http check {code,url}, templated custom metrics)",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data",
+        "study_reason": "label sets produced per check type; some come from check output"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "pkg/metrics/metrics.go",
+    "line": 348,
+    "sink_api": "GaugeVec/CounterVec/HistogramVec.GetMetricWith(m.Labels)",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H66",
+        "label": "\u003cresult metric labels\u003e",
+        "origin": "external-system data",
+        "detail": "result.Metrics labels produced by checks (e.g. http check {code,url}, templated custom metrics)",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data",
+        "study_reason": "label sets produced per check type; some come from check output"
+      }
+    ]
+  },
+  {
+    "repo": "flanksource/canary-checker",
+    "file": "pkg/metrics/metrics.go",
+    "line": 368,
+    "sink_api": "GaugeVec/CounterVec/HistogramVec.GetMetricWith(m.Labels)",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H67",
+        "label": "\u003cresult metric labels\u003e",
+        "origin": "external-system data",
+        "detail": "result.Metrics labels produced by checks (e.g. http check {code,url}, templated custom metrics)",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data",
+        "study_reason": "label sets produced per check type; some come from check output"
+      }
+    ]
+  },
+  {
+    "repo": "golang/exp",
+    "file": "event/otel/metric.go",
+    "line": 92,
+    "sink_api": "metric.WithAttributes(attrs...)",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H68",
+        "label": "\u003cevent labels\u003e",
+        "origin": "unknown",
+        "detail": "labelsToAttributes(e.Labels) of the event being exported",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "unknown origin (user callback or metrics abstraction)",
+        "study_reason": "generic event-to-OTel adapter; label values come from whatever code emits events (callers outside this module)"
+      }
+    ]
+  },
+  {
+    "repo": "golang/exp",
+    "file": "event/otel/metric.go",
+    "line": 103,
+    "sink_api": "metric.WithAttributes(attrs...)",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H69",
+        "label": "\u003cevent labels\u003e",
+        "origin": "unknown",
+        "detail": "labelsToAttributes(e.Labels) of the event being exported",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "unknown origin (user callback or metrics abstraction)",
+        "study_reason": "generic event-to-OTel adapter; label values come from whatever code emits events (callers outside this module)"
+      }
+    ]
+  },
+  {
+    "repo": "golang/exp",
+    "file": "event/otel/metric.go",
+    "line": 115,
+    "sink_api": "metric.WithAttributes(attrs...)",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H70",
+        "label": "\u003cevent labels\u003e",
+        "origin": "unknown",
+        "detail": "labelsToAttributes(e.Labels) of the event being exported",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "unknown origin (user callback or metrics abstraction)",
+        "study_reason": "generic event-to-OTel adapter; label values come from whatever code emits events (callers outside this module)"
+      }
+    ]
+  },
+  {
+    "repo": "goravel/framework",
+    "file": "telemetry/instrumentation/database/database.go",
+    "line": 215,
+    "sink_api": "metric.WithAttributes(attrs...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H71",
+        "label": "db.collection.name",
+        "origin": "bounded internal value",
+        "detail": "table argument from gorm callback (statement table of a model)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "table names defined by application models"
+      },
+      {
+        "id": "H72",
+        "label": "db.operation.name",
+        "origin": "bounded internal value",
+        "detail": "operationName(query): first whitespace-delimited token of the SQL text, upper-cased; \"UNKNOWN\" if empty",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "SQL is produced by application/ORM code, first token is a statement keyword"
+      },
+      {
+        "id": "H73",
+        "label": "db.system/db.namespace/server.address/server.port/db.client.connection.pool.name",
+        "origin": "config/startup value",
+        "detail": "baseAttributes(pool, connection): configured writer driver/database/host/port and connection name",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "database connection config fixed at startup"
+      },
+      {
+        "id": "H74",
+        "label": "error.type",
+        "origin": "error text",
+        "detail": "semconv.ErrorType(err) (Go type name of the error)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "error text (err.Error()) is out of v1 scope",
+        "study_reason": "set of error types is fixed by code"
+      }
+    ]
+  },
+  {
+    "repo": "goravel/framework",
+    "file": "telemetry/instrumentation/database/pool.go",
+    "line": 36,
+    "sink_api": "metric.WithAttributes(attrs...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H75",
+        "label": "db.client.connection.state",
+        "origin": "constant/literal",
+        "detail": "semconv.DBClientConnectionStateIdle/Used",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "semconv constants"
+      },
+      {
+        "id": "H76",
+        "label": "db.system/db.namespace/server.address/server.port/db.client.connection.pool.name",
+        "origin": "config/startup value",
+        "detail": "baseAttributes(pool, connection): configured writer driver/database/host/port and connection name",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "database connection config fixed at startup"
+      }
+    ]
+  },
+  {
+    "repo": "goravel/framework",
+    "file": "telemetry/instrumentation/database/pool.go",
+    "line": 37,
+    "sink_api": "metric.WithAttributes(attrs...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H77",
+        "label": "db.client.connection.state",
+        "origin": "constant/literal",
+        "detail": "semconv.DBClientConnectionStateIdle/Used",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "semconv constants"
+      },
+      {
+        "id": "H78",
+        "label": "db.system/db.namespace/server.address/server.port/db.client.connection.pool.name",
+        "origin": "config/startup value",
+        "detail": "baseAttributes(pool, connection): configured writer driver/database/host/port and connection name",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "database connection config fixed at startup"
+      }
+    ]
+  },
+  {
+    "repo": "goravel/framework",
+    "file": "telemetry/instrumentation/database/pool.go",
+    "line": 38,
+    "sink_api": "metric.WithAttributes(attrs...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H79",
+        "label": "db.system/db.namespace/server.address/server.port/db.client.connection.pool.name",
+        "origin": "config/startup value",
+        "detail": "baseAttributes(pool, connection): configured writer driver/database/host/port and connection name",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "database connection config fixed at startup"
+      }
+    ]
+  },
+  {
+    "repo": "goravel/framework",
+    "file": "telemetry/instrumentation/http/middleware.go",
+    "line": 187,
+    "sink_api": "metric.WithAttributes(append(baseAttrs, ...)...)",
+    "verdict": "unbounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H80",
+        "label": "\u003ccfg.MetricAttributes\u003e",
+        "origin": "config/startup value",
+        "detail": "ServerConfig.MetricAttributes (WithMetricAttributes option)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "static attributes from options"
+      },
+      {
+        "id": "H81",
+        "label": "client.address",
+        "origin": "raw request data",
+        "detail": "req.Ip() client IP",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)",
+        "study_reason": "one series per client IP address"
+      },
+      {
+        "id": "H82",
+        "label": "http.request.method",
+        "origin": "bounded internal value",
+        "detail": "req.Method() (goravel contracts/http.ContextRequest)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "HTTP method"
+      },
+      {
+        "id": "H83",
+        "label": "http.response.status_code",
+        "origin": "bounded internal value",
+        "detail": "ctx.Response().Origin().Status() / 500 on panic",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "HTTP status code"
+      },
+      {
+        "id": "H84",
+        "label": "http.route",
+        "origin": "route template",
+        "detail": "req.OriginPath() route template; FALLBACK req.Path() raw path when OriginPath()==\"\"",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)",
+        "study_reason": "falls back to the raw request path whenever no route template is available; whether unmatched (404) requests reach this global middleware depends on the HTTP driver module (goravel/gin, goravel/fiber), which is outside this repo"
+      },
+      {
+        "id": "H85",
+        "label": "server.address",
+        "origin": "raw request data",
+        "detail": "req.Host() (goravel contracts/http.ContextRequest)",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)",
+        "study_reason": "request Host is copied verbatim into a metric attribute on every request"
+      },
+      {
+        "id": "H86",
+        "label": "url.scheme",
+        "origin": "raw request data",
+        "detail": "req.Header(\"X-Forwarded-Proto\") else \"http\"",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)",
+        "study_reason": "client-controlled X-Forwarded-Proto header copied verbatim when present"
+      },
+      {
+        "id": "H87",
+        "label": "user_agent.original",
+        "origin": "raw request data",
+        "detail": "req.Header(\"User-Agent\")",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)",
+        "study_reason": "client-controlled User-Agent header copied verbatim"
+      }
+    ]
+  },
+  {
+    "repo": "goravel/framework",
+    "file": "telemetry/instrumentation/http/middleware.go",
+    "line": 211,
+    "sink_api": "metric.WithAttributes(append(baseAttrs, ...)...)",
+    "verdict": "unbounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H88",
+        "label": "\u003ccfg.MetricAttributes\u003e",
+        "origin": "config/startup value",
+        "detail": "ServerConfig.MetricAttributes (WithMetricAttributes option)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "static attributes from options"
+      },
+      {
+        "id": "H89",
+        "label": "client.address",
+        "origin": "raw request data",
+        "detail": "req.Ip() client IP",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)",
+        "study_reason": "one series per client IP address"
+      },
+      {
+        "id": "H90",
+        "label": "http.request.method",
+        "origin": "bounded internal value",
+        "detail": "req.Method() (goravel contracts/http.ContextRequest)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "HTTP method"
+      },
+      {
+        "id": "H91",
+        "label": "http.response.status_code",
+        "origin": "bounded internal value",
+        "detail": "ctx.Response().Origin().Status() / 500 on panic",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "HTTP status code"
+      },
+      {
+        "id": "H92",
+        "label": "http.route",
+        "origin": "route template",
+        "detail": "req.OriginPath() route template; FALLBACK req.Path() raw path when OriginPath()==\"\"",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)",
+        "study_reason": "falls back to the raw request path whenever no route template is available; whether unmatched (404) requests reach this global middleware depends on the HTTP driver module (goravel/gin, goravel/fiber), which is outside this repo"
+      },
+      {
+        "id": "H93",
+        "label": "server.address",
+        "origin": "raw request data",
+        "detail": "req.Host() (goravel contracts/http.ContextRequest)",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)",
+        "study_reason": "request Host is copied verbatim into a metric attribute on every request"
+      },
+      {
+        "id": "H94",
+        "label": "url.scheme",
+        "origin": "raw request data",
+        "detail": "req.Header(\"X-Forwarded-Proto\") else \"http\"",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)",
+        "study_reason": "client-controlled X-Forwarded-Proto header copied verbatim when present"
+      },
+      {
+        "id": "H95",
+        "label": "user_agent.original",
+        "origin": "raw request data",
+        "detail": "req.Header(\"User-Agent\")",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "request data read through goravel's contracts/http.ContextRequest interface whose gin/fiber driver lives in another module (source-side interface hop)",
+        "study_reason": "client-controlled User-Agent header copied verbatim"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/lru.go",
+    "line": 58,
+    "sink_api": "Opts.ConstLabels",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H96",
+        "label": "name",
+        "origin": "config/startup value",
+        "detail": "WrapWithLRUCache name parameter",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "cache name chosen by the caller at construction"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/lru.go",
+    "line": 63,
+    "sink_api": "Opts.ConstLabels",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H97",
+        "label": "name",
+        "origin": "config/startup value",
+        "detail": "WrapWithLRUCache name parameter",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "cache name chosen by the caller at construction"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/lru.go",
+    "line": 70,
+    "sink_api": "Opts.ConstLabels",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H98",
+        "label": "name",
+        "origin": "config/startup value",
+        "detail": "WrapWithLRUCache name parameter",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "cache name chosen by the caller at construction"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 295,
+    "sink_api": "Opts.ConstLabels",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H99",
+        "label": "timeout/min_idle_connections_headroom_percentage/max_idle_connections/max_async_concurrency/max_async_buffer_size/max_item_size/max_get_multi_concurrency/max_get_multi_batch_size",
+        "origin": "config/startup value",
+        "detail": "MemcachedClientConfig fields formatted as strings",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "static config values"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 347,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H100",
+        "label": "operation/reason",
+        "origin": "constant/literal",
+        "detail": "op* constants passed by every caller (opSet/opAdd/opIncrement/opDecrement/opCompareAndSwap/opDelete/opTouch/opFlush/opGetMulti); reason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "operation and reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 354,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H101",
+        "label": "operation/reason",
+        "origin": "constant/literal",
+        "detail": "op* constants passed by every caller (opSet/opAdd/opIncrement/opDecrement/opCompareAndSwap/opDelete/opTouch/opFlush/opGetMulti); reason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "operation and reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 355,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H102",
+        "label": "operation/reason",
+        "origin": "constant/literal",
+        "detail": "op* constants passed by every caller (opSet/opAdd/opIncrement/opDecrement/opCompareAndSwap/opDelete/opTouch/opFlush/opGetMulti); reason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "operation and reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 501,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H103",
+        "label": "operation/reason",
+        "origin": "constant/literal",
+        "detail": "op* constants passed by every caller (opSet/opAdd/opIncrement/opDecrement/opCompareAndSwap/opDelete/opTouch/opFlush/opGetMulti); reason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "operation and reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 517,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H104",
+        "label": "operation/reason",
+        "origin": "constant/literal",
+        "detail": "op* constants passed by every caller (opSet/opAdd/opIncrement/opDecrement/opCompareAndSwap/opDelete/opTouch/opFlush/opGetMulti); reason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "operation and reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 540,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H105",
+        "label": "operation/reason",
+        "origin": "constant/literal",
+        "detail": "op* constants passed by every caller (opSet/opAdd/opIncrement/opDecrement/opCompareAndSwap/opDelete/opTouch/opFlush/opGetMulti); reason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "operation and reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 556,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H106",
+        "label": "operation/reason",
+        "origin": "constant/literal",
+        "detail": "op* constants passed by every caller (opSet/opAdd/opIncrement/opDecrement/opCompareAndSwap/opDelete/opTouch/opFlush/opGetMulti); reason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "operation and reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 564,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H107",
+        "label": "operation/reason",
+        "origin": "constant/literal",
+        "detail": "op* constants passed by every caller (opSet/opAdd/opIncrement/opDecrement/opCompareAndSwap/opDelete/opTouch/opFlush/opGetMulti); reason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "operation and reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 580,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H108",
+        "label": "operation/reason",
+        "origin": "constant/literal",
+        "detail": "op* constants passed by every caller (opSet/opAdd/opIncrement/opDecrement/opCompareAndSwap/opDelete/opTouch/opFlush/opGetMulti); reason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "operation and reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 625,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H109",
+        "label": "operation/reason",
+        "origin": "constant/literal",
+        "detail": "op* constants passed by every caller (opSet/opAdd/opIncrement/opDecrement/opCompareAndSwap/opDelete/opTouch/opFlush/opGetMulti); reason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "operation and reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 639,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H110",
+        "label": "operation/reason",
+        "origin": "constant/literal",
+        "detail": "op* constants passed by every caller (opSet/opAdd/opIncrement/opDecrement/opCompareAndSwap/opDelete/opTouch/opFlush/opGetMulti); reason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "operation and reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 651,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H111",
+        "label": "operation/reason",
+        "origin": "constant/literal",
+        "detail": "op* constants passed by every caller (opSet/opAdd/opIncrement/opDecrement/opCompareAndSwap/opDelete/opTouch/opFlush/opGetMulti); reason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "operation and reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 664,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H112",
+        "label": "operation/reason",
+        "origin": "constant/literal",
+        "detail": "op* constants passed by every caller (opSet/opAdd/opIncrement/opDecrement/opCompareAndSwap/opDelete/opTouch/opFlush/opGetMulti); reason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "operation and reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 665,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H113",
+        "label": "operation/reason",
+        "origin": "constant/literal",
+        "detail": "op* constants passed by every caller (opSet/opAdd/opIncrement/opDecrement/opCompareAndSwap/opDelete/opTouch/opFlush/opGetMulti); reason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "operation and reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 693,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H114",
+        "label": "operation/reason",
+        "origin": "error text",
+        "detail": "trackError(op, err): op constants; reason chosen by errors.As/errors.Is switch",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "error text (err.Error()) is out of v1 scope",
+        "study_reason": "error normalized to constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 696,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H115",
+        "label": "operation/reason",
+        "origin": "error text",
+        "detail": "trackError(op, err): op constants; reason chosen by errors.As/errors.Is switch",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "error text (err.Error()) is out of v1 scope",
+        "study_reason": "error normalized to constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 698,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H116",
+        "label": "operation/reason",
+        "origin": "error text",
+        "detail": "trackError(op, err): op constants; reason chosen by errors.As/errors.Is switch",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "error text (err.Error()) is out of v1 scope",
+        "study_reason": "error normalized to constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 701,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H117",
+        "label": "operation/reason",
+        "origin": "error text",
+        "detail": "trackError(op, err): op constants; reason chosen by errors.As/errors.Is switch",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "error text (err.Error()) is out of v1 scope",
+        "study_reason": "error normalized to constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 703,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H118",
+        "label": "operation/reason",
+        "origin": "error text",
+        "detail": "trackError(op, err): op constants; reason chosen by errors.As/errors.Is switch",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "error text (err.Error()) is out of v1 scope",
+        "study_reason": "error normalized to constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 705,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H119",
+        "label": "operation/reason",
+        "origin": "error text",
+        "detail": "trackError(op, err): op constants; reason chosen by errors.As/errors.Is switch",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "error text (err.Error()) is out of v1 scope",
+        "study_reason": "error normalized to constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 707,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H120",
+        "label": "operation/reason",
+        "origin": "error text",
+        "detail": "trackError(op, err): op constants; reason chosen by errors.As/errors.Is switch",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "error text (err.Error()) is out of v1 scope",
+        "study_reason": "error normalized to constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 709,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H121",
+        "label": "operation/reason",
+        "origin": "error text",
+        "detail": "trackError(op, err): op constants; reason chosen by errors.As/errors.Is switch",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "error text (err.Error()) is out of v1 scope",
+        "study_reason": "error normalized to constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 711,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H122",
+        "label": "operation/reason",
+        "origin": "error text",
+        "detail": "trackError(op, err): op constants; reason chosen by errors.As/errors.Is switch",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "error text (err.Error()) is out of v1 scope",
+        "study_reason": "error normalized to constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 713,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H123",
+        "label": "operation/reason",
+        "origin": "error text",
+        "detail": "trackError(op, err): op constants; reason chosen by errors.As/errors.Is switch",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "error text (err.Error()) is out of v1 scope",
+        "study_reason": "error normalized to constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 715,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H124",
+        "label": "operation/reason",
+        "origin": "error text",
+        "detail": "trackError(op, err): op constants; reason chosen by errors.As/errors.Is switch",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "error text (err.Error()) is out of v1 scope",
+        "study_reason": "error normalized to constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "cache/memcached_client.go",
+    "line": 805,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H125",
+        "label": "operation/reason",
+        "origin": "constant/literal",
+        "detail": "op* constants passed by every caller (opSet/opAdd/opIncrement/opDecrement/opCompareAndSwap/opDelete/opTouch/opFlush/opGetMulti); reason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "operation and reason constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/grpc_cluster.go",
+    "line": 135,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "unbounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS1",
+        "label": "protocol/method/expected_cluster",
+        "origin": "bounded internal value",
+        "detail": "\"grpc\" literal; info.FullMethod of the server interceptor (registered method); expectedClusters[0] from config",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "registered methods and configured cluster label"
+      },
+      {
+        "id": "HS2",
+        "label": "request_cluster_validation_label",
+        "origin": "raw request data",
+        "detail": "reqCluster = clusterutil.GetClusterFromIncomingContext(ctx): gRPC metadata value sent by the client",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "gRPC metadata value (gRPC is not a v1 source framework)",
+        "study_reason": "any client-sent cluster-validation metadata value that does not match becomes a series"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/grpc_cluster.go",
+    "line": 148,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS3",
+        "label": "protocol/method/expected_cluster",
+        "origin": "bounded internal value",
+        "detail": "\"grpc\" literal; info.FullMethod of the server interceptor (registered method); expectedClusters[0] from config",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "registered methods and configured cluster label"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/grpc_cluster.go",
+    "line": 160,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS4",
+        "label": "protocol/method/expected_cluster",
+        "origin": "bounded internal value",
+        "detail": "\"grpc\" literal; info.FullMethod of the server interceptor (registered method); expectedClusters[0] from config",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "registered methods and configured cluster label"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/grpc_instrumentation.go",
+    "line": 34,
+    "sink_api": "HistogramVec/CounterVec.WithLabelValues(labelValues...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS5",
+        "label": "method",
+        "origin": "bounded internal value",
+        "detail": "info.FullMethod from Unary/StreamServerInstrumentInterceptor",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "registered gRPC method"
+      },
+      {
+        "id": "HS6",
+        "label": "status_code",
+        "origin": "bounded internal value",
+        "detail": "getInstrumentationLabel(err): HTTP status code / xx family / grpc code name / success/cancel/error",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "status codes and constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/grpc_instrumentation.go",
+    "line": 38,
+    "sink_api": "HistogramVec/CounterVec.WithLabelValues(labelValues...)",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS7",
+        "label": "method",
+        "origin": "bounded internal value",
+        "detail": "info.FullMethod from Unary/StreamServerInstrumentInterceptor",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "registered gRPC method"
+      },
+      {
+        "id": "HS8",
+        "label": "status_code",
+        "origin": "bounded internal value",
+        "detail": "getInstrumentationLabel(err): HTTP status code / xx family / grpc code name / success/cancel/error",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "status codes and constants"
+      },
+      {
+        "id": "HS9",
+        "label": "tenant",
+        "origin": "unknown",
+        "detail": "PerTenantCallback(ctx).TenantID (user-supplied callback)",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "unknown origin (user callback or metrics abstraction)",
+        "study_reason": "tenant ID chosen by the embedding application's callback"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/grpc_instrumentation.go",
+    "line": 41,
+    "sink_api": "HistogramVec/CounterVec.WithLabelValues(labelValues...)",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS10",
+        "label": "method",
+        "origin": "bounded internal value",
+        "detail": "info.FullMethod from Unary/StreamServerInstrumentInterceptor",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "registered gRPC method"
+      },
+      {
+        "id": "HS11",
+        "label": "status_code",
+        "origin": "bounded internal value",
+        "detail": "getInstrumentationLabel(err): HTTP status code / xx family / grpc code name / success/cancel/error",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "status codes and constants"
+      },
+      {
+        "id": "HS12",
+        "label": "tenant",
+        "origin": "unknown",
+        "detail": "PerTenantCallback(ctx).TenantID (user-supplied callback)",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "unknown origin (user callback or metrics abstraction)",
+        "study_reason": "tenant ID chosen by the embedding application's callback"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/grpc_instrumentation.go",
+    "line": 75,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS13",
+        "label": "method",
+        "origin": "config/startup value",
+        "detail": "client interceptor method argument (outgoing gRPC call chosen by the caller)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "outgoing calls to methods named in code"
+      },
+      {
+        "id": "HS14",
+        "label": "status_code",
+        "origin": "bounded internal value",
+        "detail": "getInstrumentationLabel(err): HTTP status code / xx family / grpc code name / success/cancel/error",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "status codes and constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/grpc_instrumentation.go",
+    "line": 142,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS15",
+        "label": "method",
+        "origin": "config/startup value",
+        "detail": "client interceptor method argument (outgoing gRPC call chosen by the caller)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "outgoing calls to methods named in code"
+      },
+      {
+        "id": "HS16",
+        "label": "status_code",
+        "origin": "bounded internal value",
+        "detail": "getInstrumentationLabel(err): HTTP status code / xx family / grpc code name / success/cancel/error",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "status codes and constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/grpc_stats.go",
+    "line": 71,
+    "sink_api": "HistogramVec/GaugeVec.WithLabelValues",
+    "verdict": "unbounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS17",
+        "label": "protocol/method",
+        "origin": "raw request data",
+        "detail": "\"gRPC\" literal; stats.RPCTagInfo.FullMethodName in grpcStatsHandler.TagRPC",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "gRPC FullMethodName (RPC method names are out of scope)",
+        "study_reason": "any client-sent :path of the form /a/b becomes a series; the handler is installed by server.New when grpc_server_stats_tracking_enabled (default true)"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/grpc_stats.go",
+    "line": 72,
+    "sink_api": "HistogramVec/GaugeVec.WithLabelValues",
+    "verdict": "unbounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS18",
+        "label": "protocol/method",
+        "origin": "raw request data",
+        "detail": "\"gRPC\" literal; stats.RPCTagInfo.FullMethodName in grpcStatsHandler.TagRPC",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "gRPC FullMethodName (RPC method names are out of scope)",
+        "study_reason": "any client-sent :path of the form /a/b becomes a series; the handler is installed by server.New when grpc_server_stats_tracking_enabled (default true)"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/grpc_stats.go",
+    "line": 73,
+    "sink_api": "HistogramVec/GaugeVec.WithLabelValues",
+    "verdict": "unbounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS19",
+        "label": "protocol/method",
+        "origin": "raw request data",
+        "detail": "\"gRPC\" literal; stats.RPCTagInfo.FullMethodName in grpcStatsHandler.TagRPC",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "gRPC FullMethodName (RPC method names are out of scope)",
+        "study_reason": "any client-sent :path of the form /a/b becomes a series; the handler is installed by server.New when grpc_server_stats_tracking_enabled (default true)"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/http_cluster.go",
+    "line": 189,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "unbounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS20",
+        "label": "protocol/route/expected_cluster",
+        "origin": "route template",
+        "detail": "\"http\" literal; ExtractRouteName (gorilla mux route name or munged path template) else \"\u003cunknown-route\u003e\"; expectedClusters[0] config",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "dskit route name from the gorilla mux RouteInjector (route template), \"\u003cunknown-route\u003e\" otherwise",
+        "study_reason": "route template or constant"
+      },
+      {
+        "id": "HS21",
+        "label": "request_cluster_validation_label",
+        "origin": "raw request data",
+        "detail": "reqCluster = clusterutil.GetClusterFromRequest(r): HTTP request header ClusterValidationLabelHeader",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "net/http request header, but read in package clusterutil (GetClusterFromRequest) and returned to middleware: a cross-package concrete call on the source side, outside v1's one-package flow",
+        "study_reason": "any client-sent cluster-validation header value that does not match becomes a series"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/http_cluster.go",
+    "line": 202,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS22",
+        "label": "protocol/route/expected_cluster",
+        "origin": "route template",
+        "detail": "\"http\" literal; ExtractRouteName (gorilla mux route name or munged path template) else \"\u003cunknown-route\u003e\"; expectedClusters[0] config",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "dskit route name from the gorilla mux RouteInjector (route template), \"\u003cunknown-route\u003e\" otherwise",
+        "study_reason": "route template or constant"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/http_cluster.go",
+    "line": 214,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS23",
+        "label": "protocol/route/expected_cluster",
+        "origin": "route template",
+        "detail": "\"http\" literal; ExtractRouteName (gorilla mux route name or munged path template) else \"\u003cunknown-route\u003e\"; expectedClusters[0] config",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "dskit route name from the gorilla mux RouteInjector (route template), \"\u003cunknown-route\u003e\" otherwise",
+        "study_reason": "route template or constant"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/http_connection_ttl_middleware.go",
+    "line": 140,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS24",
+        "label": "reason",
+        "origin": "constant/literal",
+        "detail": "totalClosedConnectionsReason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/http_connection_ttl_middleware.go",
+    "line": 170,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS25",
+        "label": "reason",
+        "origin": "constant/literal",
+        "detail": "totalClosedConnectionsReason* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "constants"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/instrument.go",
+    "line": 83,
+    "sink_api": "GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS26",
+        "label": "method",
+        "origin": "bounded internal value",
+        "detail": "*http.Request Method",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "HTTP method"
+      },
+      {
+        "id": "HS27",
+        "label": "route",
+        "origin": "route template",
+        "detail": "getRouteName(r): ExtractRouteName from RouteInjector (gorilla mux route name, MakeLabelValue(path template), \"notfound\") else \"other\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "dskit route name from the gorilla mux RouteInjector (route template), \"notfound\"/\"other\" otherwise",
+        "study_reason": "route template or constant"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/instrument.go",
+    "line": 102,
+    "sink_api": "GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS28",
+        "label": "method",
+        "origin": "bounded internal value",
+        "detail": "*http.Request Method",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "HTTP method"
+      },
+      {
+        "id": "HS29",
+        "label": "route",
+        "origin": "route template",
+        "detail": "getRouteName(r): ExtractRouteName from RouteInjector (gorilla mux route name, MakeLabelValue(path template), \"notfound\") else \"other\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "dskit route name from the gorilla mux RouteInjector (route template), \"notfound\"/\"other\" otherwise",
+        "study_reason": "route template or constant"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/instrument.go",
+    "line": 103,
+    "sink_api": "GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS30",
+        "label": "method",
+        "origin": "bounded internal value",
+        "detail": "*http.Request Method",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "HTTP method"
+      },
+      {
+        "id": "HS31",
+        "label": "route",
+        "origin": "route template",
+        "detail": "getRouteName(r): ExtractRouteName from RouteInjector (gorilla mux route name, MakeLabelValue(path template), \"notfound\") else \"other\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "dskit route name from the gorilla mux RouteInjector (route template), \"notfound\"/\"other\" otherwise",
+        "study_reason": "route template or constant"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/instrument.go",
+    "line": 113,
+    "sink_api": "HistogramVec/CounterVec.WithLabelValues(labelValues...)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS32",
+        "label": "method/route/status_code/ws",
+        "origin": "bounded internal value",
+        "detail": "r.Method; getRouteName(r); strconv.Itoa(respMetrics.Code); strconv.FormatBool(IsWSHandshakeRequest)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "method, route template, status, bool"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/instrument.go",
+    "line": 117,
+    "sink_api": "HistogramVec/CounterVec.WithLabelValues(labelValues...)",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS33",
+        "label": "method/route/status_code/ws",
+        "origin": "bounded internal value",
+        "detail": "r.Method; getRouteName(r); strconv.Itoa(respMetrics.Code); strconv.FormatBool(IsWSHandshakeRequest)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "method, route template, status, bool"
+      },
+      {
+        "id": "HS34",
+        "label": "tenant",
+        "origin": "unknown",
+        "detail": "PerTenantCallback(ctx).TenantID (user-supplied callback)",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "unknown origin (user callback or metrics abstraction)",
+        "study_reason": "tenant ID chosen by the embedding application's callback"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/instrument.go",
+    "line": 120,
+    "sink_api": "HistogramVec/CounterVec.WithLabelValues(labelValues...)",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS35",
+        "label": "method/route/status_code/ws",
+        "origin": "bounded internal value",
+        "detail": "r.Method; getRouteName(r); strconv.Itoa(respMetrics.Code); strconv.FormatBool(IsWSHandshakeRequest)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "method, route template, status, bool"
+      },
+      {
+        "id": "HS36",
+        "label": "tenant",
+        "origin": "unknown",
+        "detail": "PerTenantCallback(ctx).TenantID (user-supplied callback)",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "unknown origin (user callback or metrics abstraction)",
+        "study_reason": "tenant ID chosen by the embedding application's callback"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "middleware/instrument.go",
+    "line": 126,
+    "sink_api": "GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS37",
+        "label": "method",
+        "origin": "bounded internal value",
+        "detail": "*http.Request Method",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "HTTP method"
+      },
+      {
+        "id": "HS38",
+        "label": "route",
+        "origin": "route template",
+        "detail": "getRouteName(r): ExtractRouteName from RouteInjector (gorilla mux route name, MakeLabelValue(path template), \"notfound\") else \"other\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "dskit route name from the gorilla mux RouteInjector (route template), \"notfound\"/\"other\" otherwise",
+        "study_reason": "route template or constant"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "server/metrics.go",
+    "line": 106,
+    "sink_api": "Opts.ConstLabels",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS39",
+        "label": "cutoff_ms",
+        "origin": "config/startup value",
+        "detail": "cfg.Throughput.LatencyCutoff",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "config value"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "server/server.go",
+    "line": 335,
+    "sink_api": "GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS40",
+        "label": "protocol",
+        "origin": "constant/literal",
+        "detail": "\"http\"/\"grpc\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "server/server.go",
+    "line": 340,
+    "sink_api": "GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS41",
+        "label": "protocol",
+        "origin": "constant/literal",
+        "detail": "\"http\"/\"grpc\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "server/server.go",
+    "line": 353,
+    "sink_api": "GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS42",
+        "label": "protocol",
+        "origin": "constant/literal",
+        "detail": "\"http\"/\"grpc\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "server/server.go",
+    "line": 355,
+    "sink_api": "GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS43",
+        "label": "protocol",
+        "origin": "constant/literal",
+        "detail": "\"http\"/\"grpc\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "grafana/dskit",
+    "file": "server/server.go",
+    "line": 513,
+    "sink_api": "GaugeVec.WithLabelValues()",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS44",
+        "label": "(no label values)",
+        "origin": "constant/literal",
+        "detail": "no label values",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "no labels"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/client/consistency.go",
+    "line": 173,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H126",
+        "label": "operation/result",
+        "origin": "bounded internal value",
+        "detail": "literals \"get\"/\"list\"; result from consistencyClientWaitDurationResult(err) switch (\"timeout\"/\"error\"/\"success\")",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "constants"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/client/consistency.go",
+    "line": 218,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H127",
+        "label": "operation/result",
+        "origin": "bounded internal value",
+        "detail": "literals \"get\"/\"list\"; result from consistencyClientWaitDurationResult(err) switch (\"timeout\"/\"error\"/\"success\")",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "constants"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 199,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H128",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 231,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H129",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 437,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H130",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 438,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H131",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 452,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H132",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 453,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H133",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 454,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H134",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 455,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H135",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 456,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H136",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 457,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H137",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 458,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H138",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 459,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H139",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 460,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H140",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 461,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H141",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 488,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H142",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 492,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H143",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 493,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H144",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 506,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H145",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 510,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H146",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 516,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H147",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/controller/controller.go",
+    "line": 527,
+    "sink_api": "CounterVec/GaugeVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H148",
+        "label": "controller/result",
+        "origin": "config/startup value",
+        "detail": "Controller.Name (name passed by the program when building the controller, documented as unique); result labels labelError/labelRequeueAfter/labelRequeue/labelSuccess constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per controller created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/metrics/workqueue.go",
+    "line": 117,
+    "sink_api": "GaugeVec/CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H149",
+        "label": "controller/name/priority",
+        "origin": "config/startup value",
+        "detail": "workqueue.MetricsProvider name argument (queue name = controller name); \"\" for priority",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per named workqueue created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/metrics/workqueue.go",
+    "line": 121,
+    "sink_api": "GaugeVec/CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H150",
+        "label": "controller/name/priority",
+        "origin": "config/startup value",
+        "detail": "workqueue.MetricsProvider name argument (queue name = controller name); \"\" for priority",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per named workqueue created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/metrics/workqueue.go",
+    "line": 125,
+    "sink_api": "GaugeVec/CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H151",
+        "label": "controller/name/priority",
+        "origin": "config/startup value",
+        "detail": "workqueue.MetricsProvider name argument (queue name = controller name); \"\" for priority",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per named workqueue created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/metrics/workqueue.go",
+    "line": 129,
+    "sink_api": "GaugeVec/CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H152",
+        "label": "controller/name/priority",
+        "origin": "config/startup value",
+        "detail": "workqueue.MetricsProvider name argument (queue name = controller name); \"\" for priority",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per named workqueue created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/metrics/workqueue.go",
+    "line": 133,
+    "sink_api": "GaugeVec/CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H153",
+        "label": "controller/name/priority",
+        "origin": "config/startup value",
+        "detail": "workqueue.MetricsProvider name argument (queue name = controller name); \"\" for priority",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per named workqueue created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/metrics/workqueue.go",
+    "line": 137,
+    "sink_api": "GaugeVec/CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H154",
+        "label": "controller/name/priority",
+        "origin": "config/startup value",
+        "detail": "workqueue.MetricsProvider name argument (queue name = controller name); \"\" for priority",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per named workqueue created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/internal/metrics/workqueue.go",
+    "line": 141,
+    "sink_api": "GaugeVec/CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H155",
+        "label": "controller/name/priority",
+        "origin": "config/startup value",
+        "detail": "workqueue.MetricsProvider name argument (queue name = controller name); \"\" for priority",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "one value per named workqueue created in code"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/webhook/internal/metrics/metrics.go",
+    "line": 75,
+    "sink_api": "HistogramVec/CounterVec.MustCurryWith(prometheus.Labels)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS45",
+        "label": "webhook",
+        "origin": "config/startup value",
+        "detail": "InstrumentedHook(path) path argument = registered webhook path (webhook.Server.Register(path) / admission opts.MetricsPath)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "registration path chosen in code, not the request URL; promhttp adds code/method itself"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/webhook/internal/metrics/metrics.go",
+    "line": 76,
+    "sink_api": "HistogramVec/CounterVec.MustCurryWith(prometheus.Labels)",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS46",
+        "label": "webhook",
+        "origin": "config/startup value",
+        "detail": "InstrumentedHook(path) path argument = registered webhook path (webhook.Server.Register(path) / admission opts.MetricsPath)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "registration path chosen in code, not the request URL; promhttp adds code/method itself"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/webhook/internal/metrics/metrics.go",
+    "line": 80,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS47",
+        "label": "code",
+        "origin": "constant/literal",
+        "detail": "\"200\"/\"500\" pre-initialization",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "kubernetes-sigs/controller-runtime",
+    "file": "pkg/webhook/internal/metrics/metrics.go",
+    "line": 81,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "HS48",
+        "label": "code",
+        "origin": "constant/literal",
+        "detail": "\"200\"/\"500\" pre-initialization",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "micro/go-micro",
+    "file": "wrapper/monitoring/prometheus/metrics.go",
+    "line": 48,
+    "sink_api": "Opts.ConstLabels",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H156",
+        "label": "\u003copts.ConstLabels\u003e",
+        "origin": "config/startup value",
+        "detail": "Options.ConstLabels",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "static labels from wrapper options"
+      }
+    ]
+  },
+  {
+    "repo": "micro/go-micro",
+    "file": "wrapper/monitoring/prometheus/metrics.go",
+    "line": 59,
+    "sink_api": "Opts.ConstLabels",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H157",
+        "label": "\u003copts.ConstLabels\u003e",
+        "origin": "config/startup value",
+        "detail": "Options.ConstLabels",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "static labels from wrapper options"
+      }
+    ]
+  },
+  {
+    "repo": "micro/go-micro",
+    "file": "wrapper/monitoring/prometheus/wrapper.go",
+    "line": 87,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "unbounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H158",
+        "label": "endpoint",
+        "origin": "bounded internal value",
+        "detail": "server.Request.Endpoint() = codec.Message.Endpoint (server wrapper); msg.Topic() (subscriber); caller req.Endpoint()/p.Topic() (client)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "only registered Service.Method strings reach the wrapper on the default router; a custom opts.Router wraps before lookup (not default)"
+      },
+      {
+        "id": "H159",
+        "label": "service",
+        "origin": "raw request data",
+        "detail": "server.Request.Service() = rpcRequest.service = codec.Message.Target from client-sent Micro-Service header (server wrapper); client/publish wrappers pass caller-chosen req.Service()/\"publisher\"",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "Micro-Service header of go-micro's own RPC transport, read through the server.Request interface (not a v1 source framework)",
+        "study_reason": "incoming RPC: Target is read from the request header (server/rpc_codec.go getHeaders) and not checked against registered services, so any client-sent value becomes a series"
+      },
+      {
+        "id": "H160",
+        "label": "status",
+        "origin": "constant/literal",
+        "detail": "status(err) returns \"fail\"/\"success\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "two constants"
+      }
+    ]
+  },
+  {
+    "repo": "micro/go-micro",
+    "file": "wrapper/monitoring/prometheus/wrapper.go",
+    "line": 88,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "unbounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H161",
+        "label": "endpoint",
+        "origin": "bounded internal value",
+        "detail": "server.Request.Endpoint() = codec.Message.Endpoint (server wrapper); msg.Topic() (subscriber); caller req.Endpoint()/p.Topic() (client)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "only registered Service.Method strings reach the wrapper on the default router; a custom opts.Router wraps before lookup (not default)"
+      },
+      {
+        "id": "H162",
+        "label": "service",
+        "origin": "raw request data",
+        "detail": "server.Request.Service() = rpcRequest.service = codec.Message.Target from client-sent Micro-Service header (server wrapper); client/publish wrappers pass caller-chosen req.Service()/\"publisher\"",
+        "verdict": "unbounded",
+        "in_scope": false,
+        "reason": "Micro-Service header of go-micro's own RPC transport, read through the server.Request interface (not a v1 source framework)",
+        "study_reason": "incoming RPC: Target is read from the request header (server/rpc_codec.go getHeaders) and not checked against registered services, so any client-sent value becomes a series"
+      },
+      {
+        "id": "H163",
+        "label": "status",
+        "origin": "constant/literal",
+        "detail": "status(err) returns \"fail\"/\"success\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "two constants"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "cmd/milvus/run.go",
+    "line": 65,
+    "sink_api": "GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H164",
+        "label": "version/built/git_commit",
+        "origin": "config/startup value",
+        "detail": "getEffectiveVersion(), BuildTime, GitCommit (build-time ldflags)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "build info"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/cdc/replication/replicatestream/metrics.go",
+    "line": 58,
+    "sink_api": "GaugeVec/CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H165",
+        "label": "source_channel/target_channel",
+        "origin": "config/startup value",
+        "detail": "ReplicatePChannelMeta source/target physical channel names from the replication configuration",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "physical channel names of configured replication tasks"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/cdc/replication/replicatestream/metrics.go",
+    "line": 105,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H166",
+        "label": "msg_type",
+        "origin": "bounded internal value",
+        "detail": "msg.MessageType().String() (enum)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "message type enum"
+      },
+      {
+        "id": "H167",
+        "label": "source_channel/target_channel",
+        "origin": "config/startup value",
+        "detail": "ReplicatePChannelMeta source/target physical channel names from the replication configuration",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "physical channel names of configured replication tasks"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/cdc/replication/replicatestream/metrics.go",
+    "line": 110,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H168",
+        "label": "msg_type",
+        "origin": "bounded internal value",
+        "detail": "msg.MessageType().String() (enum)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "message type enum"
+      },
+      {
+        "id": "H169",
+        "label": "source_channel/target_channel",
+        "origin": "config/startup value",
+        "detail": "ReplicatePChannelMeta source/target physical channel names from the replication configuration",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "physical channel names of configured replication tasks"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/cdc/replication/replicatestream/metrics.go",
+    "line": 124,
+    "sink_api": "GaugeVec/CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H170",
+        "label": "source_channel/target_channel",
+        "origin": "config/startup value",
+        "detail": "ReplicatePChannelMeta source/target physical channel names from the replication configuration",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "physical channel names of configured replication tasks"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/cdc/replication/replicatestream/metrics.go",
+    "line": 133,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H171",
+        "label": "target_cluster/status",
+        "origin": "config/startup value",
+        "detail": "ReplicatePChannelMeta.TargetCluster.ClusterId; metrics.CDCStatus* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "configured target cluster IDs and two status constants"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/cdc/replication/replicatestream/metrics.go",
+    "line": 141,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H172",
+        "label": "target_cluster/status",
+        "origin": "config/startup value",
+        "detail": "ReplicatePChannelMeta.TargetCluster.ClusterId; metrics.CDCStatus* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "configured target cluster IDs and two status constants"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/cdc/replication/replicatestream/metrics.go",
+    "line": 145,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H173",
+        "label": "target_cluster/status",
+        "origin": "config/startup value",
+        "detail": "ReplicatePChannelMeta.TargetCluster.ClusterId; metrics.CDCStatus* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "configured target cluster IDs and two status constants"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/cdc/replication/replicatestream/metrics.go",
+    "line": 153,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H174",
+        "label": "target_cluster/status",
+        "origin": "config/startup value",
+        "detail": "ReplicatePChannelMeta.TargetCluster.ClusterId; metrics.CDCStatus* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "configured target cluster IDs and two status constants"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/cdc/replication/replicatestream/metrics.go",
+    "line": 157,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H175",
+        "label": "target_cluster/status",
+        "origin": "config/startup value",
+        "detail": "ReplicatePChannelMeta.TargetCluster.ClusterId; metrics.CDCStatus* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "configured target cluster IDs and two status constants"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/cdc/replication/replicatestream/metrics.go",
+    "line": 162,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H176",
+        "label": "target_cluster/status",
+        "origin": "config/startup value",
+        "detail": "ReplicatePChannelMeta.TargetCluster.ClusterId; metrics.CDCStatus* constants",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "configured target cluster IDs and two status constants"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/coordinator/mix_coord.go",
+    "line": 149,
+    "sink_api": "GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H177",
+        "label": "node_id/role",
+        "origin": "config/startup value",
+        "detail": "paramtable.GetStringNodeID(); typeutil.MixCoordRole constant",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "config/startup value",
+        "study_reason": "this process's node ID"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/checker.go",
+    "line": 237,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H178",
+        "label": "stage/version_or_type",
+        "origin": "bounded internal value",
+        "detail": "metrics.ImportStage* / metrics.TotalLabel constants; job.GetVersion().String() / task GetType().String() enums",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "constants and protobuf enums"
+      },
+      {
+        "id": "H179",
+        "label": "state/version/task_type",
+        "origin": "bounded internal value",
+        "detail": "protobuf enum .String() values (ImportJobState, ImportVersion, task type, ImportTaskStateV2)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/checker.go",
+    "line": 254,
+    "sink_api": "GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H180",
+        "label": "state/version/task_type",
+        "origin": "bounded internal value",
+        "detail": "protobuf enum .String() values (ImportJobState, ImportVersion, task type, ImportTaskStateV2)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/checker.go",
+    "line": 255,
+    "sink_api": "GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H181",
+        "label": "state/version/task_type",
+        "origin": "bounded internal value",
+        "detail": "protobuf enum .String() values (ImportJobState, ImportVersion, task type, ImportTaskStateV2)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/checker.go",
+    "line": 256,
+    "sink_api": "GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H182",
+        "label": "state/version/task_type",
+        "origin": "bounded internal value",
+        "detail": "protobuf enum .String() values (ImportJobState, ImportVersion, task type, ImportTaskStateV2)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/checker.go",
+    "line": 257,
+    "sink_api": "GaugeVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H183",
+        "label": "state/version/task_type",
+        "origin": "bounded internal value",
+        "detail": "protobuf enum .String() values (ImportJobState, ImportVersion, task type, ImportTaskStateV2)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/checker.go",
+    "line": 327,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H184",
+        "label": "stage/version_or_type",
+        "origin": "bounded internal value",
+        "detail": "metrics.ImportStage* / metrics.TotalLabel constants; job.GetVersion().String() / task GetType().String() enums",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "constants and protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/checker.go",
+    "line": 355,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H185",
+        "label": "stage/version_or_type",
+        "origin": "bounded internal value",
+        "detail": "metrics.ImportStage* / metrics.TotalLabel constants; job.GetVersion().String() / task GetType().String() enums",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "constants and protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/checker.go",
+    "line": 690,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H186",
+        "label": "stage/version_or_type",
+        "origin": "bounded internal value",
+        "detail": "metrics.ImportStage* / metrics.TotalLabel constants; job.GetVersion().String() / task GetType().String() enums",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "constants and protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/checker.go",
+    "line": 703,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H187",
+        "label": "stage/version_or_type",
+        "origin": "bounded internal value",
+        "detail": "metrics.ImportStage* / metrics.TotalLabel constants; job.GetVersion().String() / task GetType().String() enums",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "constants and protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/checker.go",
+    "line": 794,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H188",
+        "label": "stage/version_or_type",
+        "origin": "bounded internal value",
+        "detail": "metrics.ImportStage* / metrics.TotalLabel constants; job.GetVersion().String() / task GetType().String() enums",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "constants and protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/checker.go",
+    "line": 854,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H189",
+        "label": "stage/version_or_type",
+        "origin": "bounded internal value",
+        "detail": "metrics.ImportStage* / metrics.TotalLabel constants; job.GetVersion().String() / task GetType().String() enums",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "constants and protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/task_import.go",
+    "line": 237,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H190",
+        "label": "stage/version_or_type",
+        "origin": "bounded internal value",
+        "detail": "metrics.ImportStage* / metrics.TotalLabel constants; job.GetVersion().String() / task GetType().String() enums",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "constants and protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/task_import.go",
+    "line": 297,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H191",
+        "label": "db_name/collection_id",
+        "origin": "ID",
+        "detail": "database name and server-assigned collection ID of the import target (strconv.FormatInt(collectionID))",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "database name and server-assigned collection ID (domain ID)",
+        "study_reason": "one series per live collection; live collections are capped by quotaAndLimits MaxCollectionNum (default 65536)"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/task_import.go",
+    "line": 366,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H192",
+        "label": "stage/version_or_type",
+        "origin": "bounded internal value",
+        "detail": "metrics.ImportStage* / metrics.TotalLabel constants; job.GetVersion().String() / task GetType().String() enums",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "constants and protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/task_import_v3.go",
+    "line": 289,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H193",
+        "label": "db_name/collection_id",
+        "origin": "ID",
+        "detail": "database name and server-assigned collection ID of the import target (strconv.FormatInt(collectionID))",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "database name and server-assigned collection ID (domain ID)",
+        "study_reason": "one series per live collection; live collections are capped by quotaAndLimits MaxCollectionNum (default 65536)"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/task_preimport.go",
+    "line": 184,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H194",
+        "label": "stage/version_or_type",
+        "origin": "bounded internal value",
+        "detail": "metrics.ImportStage* / metrics.TotalLabel constants; job.GetVersion().String() / task GetType().String() enums",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "constants and protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/task_preimport.go",
+    "line": 233,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H195",
+        "label": "stage/version_or_type",
+        "origin": "bounded internal value",
+        "detail": "metrics.ImportStage* / metrics.TotalLabel constants; job.GetVersion().String() / task GetType().String() enums",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "constants and protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "milvus-io/milvus",
+    "file": "internal/datacoord/bulkimport/task_preimport_v3.go",
+    "line": 212,
+    "sink_api": "HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H196",
+        "label": "stage/version_or_type",
+        "origin": "bounded internal value",
+        "detail": "metrics.ImportStage* / metrics.TotalLabel constants; job.GetVersion().String() / task GetType().String() enums",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "constants and protobuf enums"
+      }
+    ]
+  },
+  {
+    "repo": "storj/storj",
+    "file": "shared/hotel/adapter.go",
+    "line": 65,
+    "sink_api": "metric.WithAttributeSet(attribute.NewSet(toAttrs(tags)...))",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H197",
+        "label": "\u003cSeriesTag values\u003e",
+        "origin": "unknown",
+        "detail": "exported Scope.IntVal/FloatVal(name, tags ...SeriesTag) parameters",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "unknown origin (user callback or metrics abstraction)",
+        "study_reason": "exported monkit-compat adapter; no non-test caller in the repo, so tag values are caller-defined"
+      }
+    ]
+  },
+  {
+    "repo": "storj/storj",
+    "file": "shared/hotel/adapter.go",
+    "line": 92,
+    "sink_api": "metric.WithAttributeSet(attribute.NewSet(toAttrs(tags)...))",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H198",
+        "label": "\u003cSeriesTag values\u003e",
+        "origin": "unknown",
+        "detail": "exported Scope.IntVal/FloatVal(name, tags ...SeriesTag) parameters",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "unknown origin (user callback or metrics abstraction)",
+        "study_reason": "exported monkit-compat adapter; no non-test caller in the repo, so tag values are caller-defined"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "async/throttle.go",
+    "line": 291,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H199",
+        "label": "action",
+        "origin": "constant/literal",
+        "detail": "CheckBruteforce action argument: literals \"HelloResume\",\"HelloInternal\",\"TurnCredentials\",\"BackendRoomAuth\" at every caller",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal action names"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "async/throttle.go",
+    "line": 316,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H200",
+        "label": "action",
+        "origin": "constant/literal",
+        "detail": "CheckBruteforce action argument: literals \"HelloResume\",\"HelloInternal\",\"TurnCredentials\",\"BackendRoomAuth\" at every caller",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal action names"
+      },
+      {
+        "id": "H201",
+        "label": "delay",
+        "origin": "bounded internal value",
+        "detail": "strconv.FormatInt(getDelay(count).Milliseconds()) = min(100ms*2^count, maxThrottleDelay)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "at most ~17 distinct delay values"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "client/client.go",
+    "line": 322,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H202",
+        "label": "direction",
+        "origin": "constant/literal",
+        "detail": "\"incoming\"/\"outgoing\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "client/client.go",
+    "line": 385,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H203",
+        "label": "direction",
+        "origin": "constant/literal",
+        "detail": "\"incoming\"/\"outgoing\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "client/client.go",
+    "line": 386,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H204",
+        "label": "direction",
+        "origin": "constant/literal",
+        "detail": "\"incoming\"/\"outgoing\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "client/client.go",
+    "line": 454,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H205",
+        "label": "direction",
+        "origin": "constant/literal",
+        "detail": "\"incoming\"/\"outgoing\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "client/client.go",
+    "line": 455,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H206",
+        "label": "direction",
+        "origin": "constant/literal",
+        "detail": "\"incoming\"/\"outgoing\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "client/client.go",
+    "line": 517,
+    "sink_api": "CounterVec/HistogramVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H207",
+        "label": "direction",
+        "origin": "constant/literal",
+        "detail": "\"incoming\"/\"outgoing\"",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "cmd/proxy/proxy_server.go",
+    "line": 1199,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H208",
+        "label": "type",
+        "origin": "raw request data",
+        "detail": "proxy.ClientMessage Command.Type from the websocket JSON message",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "field of a websocket JSON message (body)",
+        "study_reason": "any string is counted, but only clients holding a session (hello token signed with a configured key, i.e. configured signaling servers) can send commands"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "cmd/proxy/proxy_server.go",
+    "line": 1243,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H209",
+        "label": "stream_type",
+        "origin": "bounded internal value",
+        "detail": "cmd.StreamType / publisher.StreamType() / subscriber.StreamType() after successful creation",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "only supported stream types (video/screen...) reach the label"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "cmd/proxy/proxy_server.go",
+    "line": 1244,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H210",
+        "label": "stream_type",
+        "origin": "bounded internal value",
+        "detail": "cmd.StreamType / publisher.StreamType() / subscriber.StreamType() after successful creation",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "only supported stream types (video/screen...) reach the label"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "cmd/proxy/proxy_server.go",
+    "line": 1348,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H211",
+        "label": "stream_type",
+        "origin": "bounded internal value",
+        "detail": "cmd.StreamType / publisher.StreamType() / subscriber.StreamType() after successful creation",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "only supported stream types (video/screen...) reach the label"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "cmd/proxy/proxy_server.go",
+    "line": 1349,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H212",
+        "label": "stream_type",
+        "origin": "bounded internal value",
+        "detail": "cmd.StreamType / publisher.StreamType() / subscriber.StreamType() after successful creation",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "only supported stream types (video/screen...) reach the label"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "cmd/proxy/proxy_server.go",
+    "line": 1369,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H213",
+        "label": "stream_type",
+        "origin": "bounded internal value",
+        "detail": "cmd.StreamType / publisher.StreamType() / subscriber.StreamType() after successful creation",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "only supported stream types (video/screen...) reach the label"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "cmd/proxy/proxy_server.go",
+    "line": 1404,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H214",
+        "label": "stream_type",
+        "origin": "bounded internal value",
+        "detail": "cmd.StreamType / publisher.StreamType() / subscriber.StreamType() after successful creation",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "only supported stream types (video/screen...) reach the label"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "cmd/proxy/proxy_server.go",
+    "line": 1546,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "unclear",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H215",
+        "label": "type",
+        "origin": "raw request data",
+        "detail": "proxy.ClientMessage Payload.Type from the websocket JSON message",
+        "verdict": "unclear",
+        "in_scope": false,
+        "reason": "field of a websocket JSON message (body)",
+        "study_reason": "any string is counted for an existing client id; senders are authenticated signaling servers"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "cmd/proxy/proxy_server.go",
+    "line": 1694,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H216",
+        "label": "reason",
+        "origin": "constant/literal",
+        "detail": "parseToken reason literals (\"not-valid-yet\",\"expired\",\"auth-failed\"...)",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal reasons"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "cmd/proxy/proxy_session.go",
+    "line": 263,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H217",
+        "label": "stream_type",
+        "origin": "bounded internal value",
+        "detail": "cmd.StreamType / publisher.StreamType() / subscriber.StreamType() after successful creation",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "only supported stream types (video/screen...) reach the label"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "cmd/proxy/proxy_session.go",
+    "line": 280,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H218",
+        "label": "stream_type",
+        "origin": "bounded internal value",
+        "detail": "cmd.StreamType / publisher.StreamType() / subscriber.StreamType() after successful creation",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "only supported stream types (video/screen...) reach the label"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "cmd/proxy/proxy_session.go",
+    "line": 351,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H219",
+        "label": "stream_type",
+        "origin": "bounded internal value",
+        "detail": "cmd.StreamType / publisher.StreamType() / subscriber.StreamType() after successful creation",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "only supported stream types (video/screen...) reach the label"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "cmd/proxy/proxy_session.go",
+    "line": 384,
+    "sink_api": "GaugeVec/CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H220",
+        "label": "stream_type",
+        "origin": "bounded internal value",
+        "detail": "cmd.StreamType / publisher.StreamType() / subscriber.StreamType() after successful creation",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "bounded internal value (status code, method, enum)",
+        "study_reason": "only supported stream types (video/screen...) reach the label"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "grpc/client.go",
+    "line": 206,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H221",
+        "label": "method",
+        "origin": "constant/literal",
+        "detail": "literal gRPC method names",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "grpc/client.go",
+    "line": 216,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H222",
+        "label": "method",
+        "origin": "constant/literal",
+        "detail": "literal gRPC method names",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "grpc/client.go",
+    "line": 236,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H223",
+        "label": "method",
+        "origin": "constant/literal",
+        "detail": "literal gRPC method names",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "grpc/client.go",
+    "line": 258,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H224",
+        "label": "method",
+        "origin": "constant/literal",
+        "detail": "literal gRPC method names",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "grpc/client.go",
+    "line": 276,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H225",
+        "label": "method",
+        "origin": "constant/literal",
+        "detail": "literal gRPC method names",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "grpc/client.go",
+    "line": 313,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H226",
+        "label": "method",
+        "origin": "constant/literal",
+        "detail": "literal gRPC method names",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "grpc/client.go",
+    "line": 330,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H227",
+        "label": "method",
+        "origin": "constant/literal",
+        "detail": "literal gRPC method names",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "grpc/client.go",
+    "line": 346,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H228",
+        "label": "method",
+        "origin": "constant/literal",
+        "detail": "literal gRPC method names",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  },
+  {
+    "repo": "strukturag/nextcloud-spreed-signaling",
+    "file": "grpc/client.go",
+    "line": 382,
+    "sink_api": "CounterVec.WithLabelValues",
+    "verdict": "bounded",
+    "set": "heldout",
+    "in_scope": false,
+    "rows": [
+      {
+        "id": "H229",
+        "label": "method",
+        "origin": "constant/literal",
+        "detail": "literal gRPC method names",
+        "verdict": "bounded",
+        "in_scope": false,
+        "reason": "constant value",
+        "study_reason": "literal"
+      }
+    ]
+  }
+]

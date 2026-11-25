@@ -1,12 +1,12 @@
 # cardinalint corpus scorecard
 
-Generated 2026-11-25T16:44:23Z from cardinalint `a7b6f3d` by `go run ./corpus/score`.
+Generated 2026-11-25T17:10:46Z from cardinalint `2e5eb55` by `go run ./corpus/score`.
 
 The sets are scored separately. **Study**: the study's repos plus the anchors; the analyzer is developed against it. **Held-out**: repos labelled before the analyzer existed (`research/heldout/`); it is only scored, never used for tuning.
 
 | | Study set | Held-out set |
 |---|---|---|
-| In-scope unbounded findings caught | **16 / 20** | **2 / 2** |
+| In-scope unbounded findings caught | **20 / 20** | **2 / 2** |
 | False alarms on bounded sinks (target 0) | **0** | **0** |
 | Flags on unclear sinks (review) | 6 | 0 |
 | Flags on out-of-scope unbounded sinks | 0 | 0 |
@@ -17,10 +17,10 @@ The sets are scored separately. **Study**: the study's repos plus the anchors; t
 
 ### In-scope unbounded findings (20)
 
-- MISSED `gogf/gf` contrib/metric/otelmetric/otelmetric_util.go:38 `server.address (ghttp server)` (S107): incoming ghttp Request.Host; crosses the gmetric interface, caught at the ghttp call via -sinks
-- MISSED `gogf/gf` contrib/metric/otelmetric/otelmetric_util.go:38 `http.route (ghttp server)` (S109): ghttp Router.Uri with raw URL.Path fallback; crosses the gmetric interface, caught at the ghttp call via -sinks
-- MISSED `gogf/gf` contrib/metric/otelmetric/otelmetric_util.go:71 `server.address (ghttp server)` (S108): incoming ghttp Request.Host; crosses the gmetric interface, caught at the ghttp call via -sinks
-- MISSED `gogf/gf` contrib/metric/otelmetric/otelmetric_util.go:71 `http.route (ghttp server)` (S110): ghttp Router.Uri with raw URL.Path fallback; crosses the gmetric interface, caught at the ghttp call via -sinks
+- caught `gogf/gf` contrib/metric/otelmetric/otelmetric_util.go:38 `server.address (ghttp server)` (S107): incoming ghttp Request.Host; crosses the gmetric interface, caught at the ghttp call via -sinks
+- caught `gogf/gf` contrib/metric/otelmetric/otelmetric_util.go:38 `http.route (ghttp server)` (S109): ghttp Router.Uri with raw URL.Path fallback; crosses the gmetric interface, caught at the ghttp call via -sinks
+- caught `gogf/gf` contrib/metric/otelmetric/otelmetric_util.go:71 `server.address (ghttp server)` (S108): incoming ghttp Request.Host; crosses the gmetric interface, caught at the ghttp call via -sinks
+- caught `gogf/gf` contrib/metric/otelmetric/otelmetric_util.go:71 `http.route (ghttp server)` (S110): ghttp Router.Uri with raw URL.Path fallback; crosses the gmetric interface, caught at the ghttp call via -sinks
 - caught `labstack/echo-contrib` echoprometheus/prometheus.go:287 `host` (S19): incoming c.Request().Host (same function)
 - caught `labstack/echo-contrib` echoprometheus/prometheus.go:287 `url` (S23): echo c.Path() with raw URL.Path fallback for unmatched routes (same function)
 - caught `labstack/echo-contrib` echoprometheus/prometheus.go:292 `host` (S20): incoming c.Request().Host (same function)
@@ -83,39 +83,39 @@ None.
 
 | Repo | Status | Caught/in-scope | Diagnostics | Seconds |
 |---|---|---|---|---|
-| ansrivas/fiberprometheus | ok | 0/0 | 0 | 2 |
-| anywherelan/awl | ok | 0/0 | 0 | 2 |
-| beego/beego | ok | 0/0 | 0 | 1 |
-| cerbos/cerbos | ok | 0/0 | 0 | 2 |
-| criyle/go-judge | ok | 0/0 | 0 | 3 |
-| element-hq/dendrite | ok | 0/0 | 0 | 5 |
-| fission/fission | ok | 0/0 | 0 | 4 |
-| go-kratos/kratos | ok | 0/0 | 0 | 1 |
-| gofiber/contrib | ok | 0/0 | 0 | 4 |
-| gogf/gf | ok | 0/4 | 0 | 4 |
-| grafana/tempo | ok | 0/0 | 0 | 9 |
-| grafana/tns | ok | 0/0 | 0 | 2 |
-| grpc-ecosystem/go-grpc-middleware | ok | 0/0 | 0 | 2 |
-| kalbasit/ncps | errors | 0/0 | 0 | 4 |
-| kubernetes/kubernetes | ok | 0/0 | 0 | 6 |
-| labstack/echo-contrib | ok | 8/8 | 4 | 1 |
-| matrixorigin/matrixone | errors | 0/0 | 0 | 8 |
-| mulgadc/spinifex | ok | 0/0 | 0 | 5 |
-| open-telemetry/opentelemetry-go-contrib | ok | 0/0 | 0 | 3 |
+| ansrivas/fiberprometheus | ok | 0/0 | 0 | 3 |
+| anywherelan/awl | ok | 0/0 | 0 | 7 |
+| beego/beego | ok | 0/0 | 0 | 2 |
+| cerbos/cerbos | ok | 0/0 | 0 | 7 |
+| criyle/go-judge | ok | 0/0 | 0 | 8 |
+| element-hq/dendrite | ok | 0/0 | 0 | 14 |
+| fission/fission | ok | 0/0 | 0 | 14 |
+| go-kratos/kratos | ok | 0/0 | 0 | 2 |
+| gofiber/contrib | ok | 0/0 | 0 | 13 |
+| gogf/gf | ok | 4/4 | 7 | 6 |
+| grafana/tempo | ok | 0/0 | 0 | 22 |
+| grafana/tns | ok | 0/0 | 0 | 3 |
+| grpc-ecosystem/go-grpc-middleware | ok | 0/0 | 0 | 3 |
+| kalbasit/ncps | errors | 0/0 | 0 | 9 |
+| kubernetes/kubernetes | ok | 0/0 | 0 | 14 |
+| labstack/echo-contrib | ok | 8/8 | 4 | 6 |
+| matrixorigin/matrixone | errors | 0/0 | 0 | 14 |
+| mulgadc/spinifex | ok | 0/0 | 0 | 6 |
+| open-telemetry/opentelemetry-go-contrib | ok | 0/0 | 0 | 5 |
 | owenthereal/upterm | ok | 0/0 | 0 | 2 |
-| redis/go-redis | ok | 0/0 | 0 | 3 |
-| restic/rest-server | ok | 0/0 | 6 | 1 |
-| SaiDotFun/nibiru | ok | 0/0 | 0 | 2 |
-| scionproto/scion | ok | 0/0 | 0 | 2 |
-| sei-protocol/sei-chain | errors | 0/0 | 0 | 7 |
-| SpecterOps/BloodHound | ok | 0/0 | 0 | 3 |
-| thanos-io/thanos | ok | 0/0 | 0 | 6 |
-| TheLunarCompany/lunar | ok | 0/0 | 0 | 3 |
-| ytsaurus/ytsaurus | ok | 0/0 | 0 | 3 |
-| zeromicro/go-zero | ok | 0/0 | 0 | 2 |
-| zsais/go-gin-prometheus | ok | 3/3 | 2 | 2 |
-| maximhq/bifrost (anchor) | ok | 3/3 | 3 | 4 |
-| gofr-dev/gofr (anchor) | ok | 2/2 | 2 | 4 |
+| redis/go-redis | ok | 0/0 | 0 | 4 |
+| restic/rest-server | ok | 0/0 | 6 | 2 |
+| SaiDotFun/nibiru | ok | 0/0 | 0 | 3 |
+| scionproto/scion | ok | 0/0 | 0 | 3 |
+| sei-protocol/sei-chain | errors | 0/0 | 0 | 20 |
+| SpecterOps/BloodHound | ok | 0/0 | 0 | 5 |
+| thanos-io/thanos | ok | 0/0 | 0 | 18 |
+| TheLunarCompany/lunar | ok | 0/0 | 0 | 10 |
+| ytsaurus/ytsaurus | ok | 0/0 | 0 | 6 |
+| zeromicro/go-zero | ok | 0/0 | 0 | 3 |
+| zsais/go-gin-prometheus | ok | 3/3 | 2 | 3 |
+| maximhq/bifrost (anchor) | ok | 3/3 | 3 | 11 |
+| gofr-dev/gofr (anchor) | ok | 2/2 | 2 | 11 |
 
 ### Load and type errors
 
@@ -181,19 +181,19 @@ None.
 
 | Repo | Status | Caught/in-scope | Diagnostics | Seconds |
 |---|---|---|---|---|
-| anyproto/any-sync | ok | 0/0 | 0 | 1 |
-| apache/dubbo-go | ok | 0/0 | 0 | 2 |
-| civitai/civitai | ok | 0/0 | 0 | 2 |
-| encoredev/encore | ok | 0/0 | 0 | 2 |
-| flanksource/canary-checker | ok | 0/0 | 0 | 26 |
+| anyproto/any-sync | ok | 0/0 | 0 | 2 |
+| apache/dubbo-go | ok | 0/0 | 0 | 6 |
+| civitai/civitai | ok | 0/0 | 0 | 4 |
+| encoredev/encore | ok | 0/0 | 0 | 3 |
+| flanksource/canary-checker | ok | 0/0 | 0 | 95 |
 | golang/exp | ok | 0/0 | 0 | 1 |
-| goravel/framework | ok | 0/0 | 0 | 2 |
-| grafana/dskit | ok | 2/2 | 2 | 2 |
-| kubernetes-sigs/controller-runtime | ok | 0/0 | 0 | 3 |
+| goravel/framework | ok | 0/0 | 0 | 3 |
+| grafana/dskit | ok | 2/2 | 2 | 4 |
+| kubernetes-sigs/controller-runtime | ok | 0/0 | 0 | 11 |
 | micro/go-micro | ok | 0/0 | 0 | 2 |
-| milvus-io/milvus | errors | 0/0 | 0 | 19 |
-| storj/storj | ok | 0/0 | 0 | 1 |
-| strukturag/nextcloud-spreed-signaling | ok | 0/0 | 0 | 4 |
+| milvus-io/milvus | errors | 0/0 | 0 | 79 |
+| storj/storj | ok | 0/0 | 0 | 4 |
+| strukturag/nextcloud-spreed-signaling | ok | 0/0 | 0 | 9 |
 
 ### Load and type errors
 

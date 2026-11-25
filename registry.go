@@ -121,6 +121,7 @@ var models = []*model{
 	&fiberV3Model,
 	&gfModel,
 	&grpcMetadataModel,
+	&otelModel,
 }
 
 // registry is the merged lookup form of models.

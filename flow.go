@@ -305,6 +305,10 @@ func (a *state) storeRoots(fr *frame, addr ssa.Value, s set, seen map[ssa.Value]
 		if f := fieldVar(p.X.Type(), p.Field); f != nil {
 			a.edge(atom{kind: atomField, obj: f}, s)
 		}
+		// The whole struct holds what its fields hold, so a struct
+		// literal used as a value (attribute.KeyValue{Value: ...})
+		// carries them. Reads of a field still see only that field.
+		a.storeRoots(fr, p.X, s, seen)
 	case *ssa.Field:
 		if f := fieldVar(p.X.Type(), p.Field); f != nil {
 			a.edge(atom{kind: atomField, obj: f}, s)

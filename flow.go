@@ -164,6 +164,8 @@ func (a *state) filterTuple(tup *types.Tuple, out []set) []set {
 	return out
 }
 
+var errorType = types.Universe.Lookup("error").Type()
+
 // use returns the atoms of value v where an instruction of block b uses it
 // (for a phi edge, b is the predecessor the value comes from). Every
 // operand is read through use, so a guard dominating b (a comparison with
@@ -193,8 +195,12 @@ func (a *state) sym(fr *frame, v ssa.Value) set {
 // carries reports whether values of type t can hold client-controlled
 // data: strings, byte slices, containers, pointers (unsafe ones too, the
 // type of SSA range iterators), interfaces and structs can; bools,
-// numbers, funcs and channels cannot.
+// numbers, funcs and channels cannot. Errors do not either: their text
+// (err.Error()) is not a label source.
 func carries(t types.Type) bool {
+	if types.Identical(t, errorType) {
+		return false
+	}
 	switch u := t.Underlying().(type) {
 	case *types.Basic:
 		return u.Info()&types.IsString != 0 || u.Kind() == types.UnsafePointer

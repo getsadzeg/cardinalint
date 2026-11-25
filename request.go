@@ -26,32 +26,45 @@ func (o *reqOrigin) add(p reqOrigin) {
 	o.params = appendNew(o.params, p.params...)
 }
 
-// requestOrigin returns the origin of request object v, or a zero origin
-// when v is not a request object.
-func (a *state) requestOrigin(v ssa.Value) reqOrigin {
-	if o, ok := a.reqMemo[v]; ok {
+// A reqWalker finds where request objects come from, walking SSA values
+// backwards through the package. Parameters of stop are left unresolved:
+// their origin is decided at each call site.
+type reqWalker struct {
+	a    *state
+	stop *ssa.Function
+	seen map[ssa.Value]bool
+}
+
+type reqKey struct {
+	v    ssa.Value
+	stop *ssa.Function
+}
+
+// requestOrigin returns the origin of request object v (a zero origin when
+// v is not a request object), leaving the parameters of stop unresolved.
+func (a *state) requestOrigin(v ssa.Value, stop *ssa.Function) reqOrigin {
+	k := reqKey{v, stop}
+	if o, ok := a.reqMemo[k]; ok {
 		return o
 	}
-	o := a.reqWalk(v, map[ssa.Value]bool{})
+	w := &reqWalker{a: a, stop: stop, seen: map[ssa.Value]bool{}}
+	o := w.walk(v)
 	o.cycle = false
-	a.reqMemo[v] = o
+	a.reqMemo[k] = o
 	return o
 }
 
 // requestSource returns the atoms for a source read from request object
-// base in function fn: client-controlled when base is incoming, and
-// conditional on fn's own request parameters when only fn's (unknown)
-// callers decide.
+// base in function fn: client-controlled when base may be incoming, and
+// conditional when that depends on a request parameter of fn.
 func (a *state) requestSource(fn *ssa.Function, base ssa.Value, src *source) set {
-	o := a.requestOrigin(base)
-	var params []*ssa.Parameter
+	o := a.requestOrigin(base, fn)
 	in := o.in
+	var own []*ssa.Parameter
 	for _, p := range o.params {
 		if p.Parent() == fn {
-			params = append(params, p)
-		} else {
-			// A request parameter of an enclosing function, captured
-			// by a closure: its callers are not this closure's.
+			own = append(own, p)
+		} else if a.isRequestType(p.Type()) {
 			in = true
 		}
 	}
@@ -59,16 +72,29 @@ func (a *state) requestSource(fn *ssa.Function, base ssa.Value, src *source) set
 		return a.atoms.one(atom{kind: atomSource, src: src})
 	}
 	var out set
-	for _, p := range params {
-		out = union(out, a.atoms.one(atom{
-			kind:      atomCondSource,
-			fn:        fn,
-			idx:       paramIndex(p),
-			src:       src,
-			defaultIn: a.isRequestType(p.Type()),
-		}))
+	for _, p := range own {
+		out = union(out, a.atoms.one(atom{kind: atomCondSource, fn: fn, idx: paramIndex(p), src: src}))
 	}
 	return out
+}
+
+// paramIncoming reports whether parameter i of fn may be an incoming
+// request object, given its callers in the package. A request parameter
+// whose callers may be outside the package is incoming.
+func (a *state) paramIncoming(fn *ssa.Function, i int) bool {
+	if i < 0 || i >= len(fn.Params) {
+		return false
+	}
+	o := a.requestOrigin(fn.Params[i], nil)
+	if o.in {
+		return true
+	}
+	for _, p := range o.params {
+		if a.isRequestType(p.Type()) {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *state) isRequestType(t types.Type) bool {
@@ -83,11 +109,12 @@ func (a *state) requestObjectType(t types.Type) bool {
 	return ok && a.reg.objects[m]
 }
 
-func (a *state) reqWalk(v ssa.Value, seen map[ssa.Value]bool) reqOrigin {
-	if seen[v] {
+func (w *reqWalker) walk(v ssa.Value) reqOrigin {
+	a := w.a
+	if w.seen[v] {
 		return reqOrigin{cycle: true}
 	}
-	seen[v] = true
+	w.seen[v] = true
 	if m, ok := typeMember(v.Type()); ok && a.reg.incomingTypes[m] {
 		return reqOrigin{in: true}
 	}
@@ -98,42 +125,45 @@ func (a *state) reqWalk(v ssa.Value, seen map[ssa.Value]bool) reqOrigin {
 		if a.outgoingCallback(fn) {
 			return reqOrigin{out: true}
 		}
+		if fn == w.stop {
+			return reqOrigin{params: []*ssa.Parameter{v}}
+		}
 		for _, arg := range a.ix.paramArgs(v) {
-			o.add(a.reqWalk(arg, seen))
+			o.add(w.walk(arg))
 		}
 		if a.ix.unknownCallers(fn) {
 			o.params = appendNew(o.params, v)
 		}
 	case *ssa.FreeVar:
 		for _, b := range a.ix.bindings(v) {
-			o.add(a.reqWalk(b, seen))
+			o.add(w.walk(b))
 		}
 	case *ssa.Phi:
 		for _, e := range v.Edges {
-			o.add(a.reqWalk(e, seen))
+			o.add(w.walk(e))
 		}
 	case *ssa.ChangeType:
-		o = a.reqWalk(v.X, seen)
+		o = w.walk(v.X)
 	case *ssa.MakeInterface:
-		o = a.reqWalk(v.X, seen)
+		o = w.walk(v.X)
 	case *ssa.TypeAssert:
-		o = a.reqWalk(v.X, seen)
+		o = w.walk(v.X)
 	case *ssa.ChangeInterface:
-		o = a.reqWalk(v.X, seen)
+		o = w.walk(v.X)
 	case *ssa.Extract:
-		o = a.reqCallResult(v.Tuple, v.Index, seen)
+		o = w.callResult(v.Tuple, v.Index)
 	case *ssa.Call:
-		o = a.reqCallResult(v, 0, seen)
+		o = w.callResult(v, 0)
 	case *ssa.UnOp:
-		o = a.reqLoad(v.X, seen)
+		o = w.load(v.X)
 	case *ssa.Field:
-		o = a.reqField(v.X, v.Field, seen)
+		o = w.field(v.X, v.Field)
 	case *ssa.Alloc:
 		// A request built by the program (&http.Request{...},
 		// new(http.Request)) is outgoing, unless an existing request
 		// is copied into it.
 		for _, s := range a.ix.allocStores[v] {
-			o.add(a.reqWalk(s, seen))
+			o.add(w.walk(s))
 		}
 		if o.empty() && a.isRequestType(v.Type()) {
 			o.out = true
@@ -146,64 +176,67 @@ func (a *state) reqWalk(v ssa.Value, seen map[ssa.Value]bool) reqOrigin {
 	return o
 }
 
-func (a *state) reqLoad(ptr ssa.Value, seen map[ssa.Value]bool) reqOrigin {
+func (w *reqWalker) load(ptr ssa.Value) reqOrigin {
+	a := w.a
 	var o reqOrigin
 	switch p := ptr.(type) {
 	case *ssa.FieldAddr:
-		return a.reqField(p.X, p.Field, seen)
+		return w.field(p.X, p.Field)
 	case *ssa.Global:
 		for _, s := range a.ix.globalStores[p] {
-			o.add(a.reqWalk(s, seen))
+			o.add(w.walk(s))
 		}
 	case *ssa.Alloc:
 		for _, s := range a.ix.allocStores[p] {
-			o.add(a.reqWalk(s, seen))
+			o.add(w.walk(s))
 		}
 	case *ssa.FreeVar:
 		for _, b := range a.ix.bindings(p) {
-			o.add(a.reqLoad(b, seen))
+			o.add(w.load(b))
 		}
 	case *ssa.Phi:
 		for _, e := range p.Edges {
-			o.add(a.reqLoad(e, seen))
+			o.add(w.load(e))
 		}
 	}
 	return o
 }
 
-// reqField returns the origin of field i of struct x (or of the struct x
+// field returns the origin of field i of struct x (or of the struct x
 // points to).
-func (a *state) reqField(x ssa.Value, i int, seen map[ssa.Value]bool) reqOrigin {
+func (w *reqWalker) field(x ssa.Value, i int) reqOrigin {
+	a := w.a
 	f := fieldVar(x.Type(), i)
 	if f == nil {
 		return reqOrigin{}
 	}
 	if m, ok := fieldMember(x.Type(), f); ok {
 		if rule, ok := a.reg.requests[m]; ok {
-			return a.reqRule(rule, []ssa.Value{x}, seen)
+			return w.rule(rule, []ssa.Value{x})
 		}
 	}
 	var o reqOrigin
 	for _, s := range a.ix.fieldStores[f] {
-		o.add(a.reqWalk(s, seen))
+		o.add(w.walk(s))
 	}
 	return o
 }
 
-func (a *state) reqRule(rule requestRule, ops []ssa.Value, seen map[ssa.Value]bool) reqOrigin {
+func (w *reqWalker) rule(rule requestRule, ops []ssa.Value) reqOrigin {
 	switch {
 	case rule.outgoing:
 		return reqOrigin{out: true}
 	case rule.base == noBase:
 		return reqOrigin{in: true}
 	case rule.base < len(ops):
-		return a.reqWalk(ops[rule.base], seen)
+		return w.walk(ops[rule.base])
 	}
 	return reqOrigin{}
 }
 
-// reqCallResult returns the origin of result i of a call.
-func (a *state) reqCallResult(v ssa.Value, i int, seen map[ssa.Value]bool) reqOrigin {
+// callResult returns the origin of result i of a call.
+func (w *reqWalker) callResult(v ssa.Value, i int) reqOrigin {
+	a := w.a
 	call, ok := v.(*ssa.Call)
 	if !ok {
 		return reqOrigin{}
@@ -213,7 +246,7 @@ func (a *state) reqCallResult(v ssa.Value, i int, seen map[ssa.Value]bool) reqOr
 	if cc.IsInvoke() {
 		if m, ok := funcMember(cc.Method); ok {
 			if rule, ok := a.reg.requests[m]; ok {
-				return a.reqRule(rule, ops, seen)
+				return w.rule(rule, ops)
 			}
 		}
 		return reqOrigin{}
@@ -223,7 +256,7 @@ func (a *state) reqCallResult(v ssa.Value, i int, seen map[ssa.Value]bool) reqOr
 		if a.ix.inPkg[callee] {
 			for _, r := range a.ix.returns[callee] {
 				if i < len(r.Results) {
-					o.add(a.reqWalk(r.Results[i], seen))
+					o.add(w.walk(r.Results[i]))
 				}
 			}
 			continue
@@ -234,7 +267,7 @@ func (a *state) reqCallResult(v ssa.Value, i int, seen map[ssa.Value]bool) reqOr
 			continue
 		}
 		if rule, ok := a.reg.requests[m]; ok {
-			o.add(a.reqRule(rule, ops, seen))
+			o.add(w.rule(rule, ops))
 			continue
 		}
 		if a.reg.modeled(m) {
@@ -246,7 +279,7 @@ func (a *state) reqCallResult(v ssa.Value, i int, seen map[ssa.Value]bool) reqOr
 			o.out = o.out || r.ReqOut
 			for _, p := range r.ReqParams {
 				if p < len(ops) {
-					o.add(a.reqWalk(ops[p], seen))
+					o.add(w.walk(ops[p]))
 				}
 			}
 		}

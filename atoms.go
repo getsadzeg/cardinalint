@@ -60,9 +60,6 @@ type atom struct {
 	obj  *types.Var // field or package-level variable
 	val  ssa.Value  // captured local (an *ssa.Alloc)
 	src  *source
-	// defaultIn: for atomCondSource, the parameter is incoming when its
-	// callers are unknown (a *http.Request).
-	defaultIn bool
 }
 
 func (a atom) isNode() bool { return a.kind >= atomParam }

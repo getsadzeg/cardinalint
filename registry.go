@@ -2,6 +2,7 @@ package cardinalint
 
 import (
 	"go/types"
+	"maps"
 
 	"golang.org/x/tools/go/ssa"
 )
@@ -125,6 +126,7 @@ type registry struct {
 	transformPkgs     map[string]bool
 	sinks             map[member]sinkRule
 	objects           map[member]bool // see objectTypes
+	pkgs              map[string]bool // packages the tables describe
 }
 
 func newRegistry(ms []*model) *registry {
@@ -170,27 +172,14 @@ func newRegistry(ms []*model) *registry {
 		}
 	}
 	r.objects = r.objectTypes()
+	r.pkgs = r.modeledPkgs()
 	return r
 }
 
-
-// modeled reports whether a function or method is described by a table,
-// in which case it is never followed through analysis facts.
-func (r *registry) modeled(m member) bool {
-	if _, ok := r.sources[m]; ok {
-		return true
-	}
-	if _, ok := r.requests[m]; ok {
-		return true
-	}
-	if _, ok := r.transforms[m]; ok {
-		return true
-	}
-	if _, ok := r.sinks[m]; ok {
-		return true
-	}
-	return r.bounded[m] || r.transformPkgs[m.pkg]
-}
+// modeled reports whether a function or method belongs to a package the
+// tables describe. Such a package is modeled as a whole: its APIs that no
+// table lists are unknown, never followed through analysis facts.
+func (r *registry) modeled(m member) bool { return r.pkgs[m.pkg] }
 
 // objectTypes returns the named types whose values can be request
 // objects: request and incoming types, header-like containers, and the
@@ -215,6 +204,39 @@ func (r *registry) objectTypes() map[member]bool {
 		if m.typ != "" {
 			out[typeName(m.pkg, m.typ)] = true
 		}
+	}
+	return out
+}
+
+func (r *registry) modeledPkgs() map[string]bool {
+	out := maps.Clone(r.transformPkgs)
+	add := func(m member) { out[m.pkg] = true }
+	for m := range r.incomingTypes {
+		add(m)
+	}
+	for m := range r.requestTypes {
+		add(m)
+	}
+	for m := range r.containerSources {
+		add(m)
+	}
+	for _, m := range r.outgoingCallbacks {
+		add(m)
+	}
+	for m := range r.sources {
+		add(m)
+	}
+	for m := range r.requests {
+		add(m)
+	}
+	for m := range r.bounded {
+		add(m)
+	}
+	for m := range r.transforms {
+		add(m)
+	}
+	for m := range r.sinks {
+		add(m)
 	}
 	return out
 }

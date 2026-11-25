@@ -52,7 +52,7 @@ type state struct {
 	sinks     map[ssa.CallInstruction]*sinkSite
 	sinkOrder []*sinkSite
 
-	reqMemo    map[ssa.Value]reqOrigin
+	reqMemo    map[reqKey]reqOrigin
 	facts      map[*types.Func]*funcFact
 	methodSigs map[member]*types.Signature
 	pkgs       map[string]*types.Package
@@ -73,7 +73,7 @@ func runFlow(pass *analysis.Pass) (any, error) {
 		summaries:  map[*ssa.Function][]set{},
 		graph:      map[atomID]set{},
 		sinks:      map[ssa.CallInstruction]*sinkSite{},
-		reqMemo:    map[ssa.Value]reqOrigin{},
+		reqMemo:    map[reqKey]reqOrigin{},
 		facts:      map[*types.Func]*funcFact{},
 		methodSigs: map[member]*types.Signature{},
 	}
@@ -163,15 +163,14 @@ func (a *state) solve() map[atomID]set {
 }
 
 // direct returns the source atoms of s itself, without resolving nodes. A
-// conditional source counts when its request parameter is incoming by
-// default.
+// conditional source counts when its request parameter may be incoming.
 func (a *state) direct(s set) set {
 	var out set
 	for _, id := range s {
 		switch at := a.atoms.get(id); {
 		case at.kind == atomSource:
 			out = union(out, set{id})
-		case at.kind == atomCondSource && at.defaultIn:
+		case at.kind == atomCondSource && a.paramIncoming(at.fn, at.idx):
 			out = union(out, a.atoms.one(atom{kind: atomSource, src: at.src}))
 		}
 	}
@@ -274,13 +273,13 @@ func (a *state) requestResultFact(fn *ssa.Function, i int, r *resultFact) {
 	}
 	var o reqOrigin
 	for _, ret := range a.ix.returns[fn] {
-		o.add(a.requestOrigin(ret.Results[i]))
+		o.add(a.requestOrigin(ret.Results[i], fn))
 	}
 	r.ReqIn, r.ReqOut = o.in, o.out
 	for _, p := range o.params {
 		if p.Parent() == fn {
 			r.ReqParams = append(r.ReqParams, paramIndex(p))
-		} else {
+		} else if a.isRequestType(p.Type()) {
 			r.ReqIn = true
 		}
 	}

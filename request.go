@@ -158,6 +158,16 @@ func (w *reqWalker) walk(v ssa.Value) reqOrigin {
 		o = w.load(v.X)
 	case *ssa.Field:
 		o = w.field(v.X, v.Field)
+	case *ssa.FieldAddr:
+		// A pointer to a field of a request object (&ctx.Request.Header,
+		// the receiver of a pointer method) points to that field's value.
+		o = w.field(v.X, v.Field)
+	case *ssa.IndexAddr:
+		// An element of a request container (gin.Params) belongs to
+		// the same request.
+		if a.requestObjectType(v.X.Type()) {
+			o = w.walk(v.X)
+		}
 	case *ssa.Alloc:
 		// A request built by the program (&http.Request{...},
 		// new(http.Request)) is outgoing, unless an existing request
@@ -182,6 +192,8 @@ func (w *reqWalker) load(ptr ssa.Value) reqOrigin {
 	switch p := ptr.(type) {
 	case *ssa.FieldAddr:
 		return w.field(p.X, p.Field)
+	case *ssa.IndexAddr:
+		return w.walk(p)
 	case *ssa.Global:
 		for _, s := range a.ix.globalStores[p] {
 			o.add(w.walk(s))

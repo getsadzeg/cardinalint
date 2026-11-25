@@ -111,6 +111,16 @@ var models = []*model{
 	&netHTTPModel,
 	&prometheusModel,
 	&stdlibModel,
+	&gorillaModel,
+	&chiModel,
+	&ginModel,
+	&echoV4Model,
+	&echoV5Model,
+	&fasthttpModel,
+	&fiberV2Model,
+	&fiberV3Model,
+	&gfModel,
+	&grpcMetadataModel,
 }
 
 // registry is the merged lookup form of models.

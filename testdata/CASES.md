@@ -1,6 +1,6 @@
 # Test cases
 
-Case packages live in `testdata/src`; stubs for external APIs live under their import paths there (`github.com/...`, `go.opentelemetry.io/...`, `gofr.dev/...`).
+Case packages live in `testdata/src`; stubs for external APIs live under their import paths there (`github.com/...`, `go.opentelemetry.io/...`, `google.golang.org/...`, `gofr.dev/...`). `testdata/witness` holds runtime checks of framework behavior the cases rely on, each in its own module.
 
 Contract for every case:
 
@@ -8,7 +8,18 @@ Contract for every case:
 - One diagnostic per sink call, however many labels or callers make it unbounded. A sink inside a helper is reported once, inside the helper.
 - `//cardinalint:ignore` without a reason does not suppress, and is reported at the directive with a message starting `cardinalint:ignore needs a reason`.
 
-Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls. Totals: 149 functions, 115 flagged sink calls, 97 quiet sink calls.
+Sources are values of incoming (server-side) requests that the client controls:
+
+- the raw path, URL and Host (per framework below);
+- path parameter values (`pathparams`);
+- every request header, including User-Agent and Referer, and gRPC incoming metadata (`headers`, `grpcmetadata`);
+- the client address and IP accessors (`clientip`).
+
+Bounded: route templates, the HTTP method, path parameter names, response headers, and bools or lengths derived from a source. Not sources: anything of an outgoing (client) request or its response, fasthttp `ctx.UserValue`, gin `c.Get` (context store). Out of scope for v1 (no cases): query parameters, request bodies, domain IDs, `err.Error()`, RPC method names.
+
+A func stored in a struct field and called later is tracked: its possible values are all funcs assigned to that field in the package (composite literals, assignments, package-level vars, functional options). Funcs assigned only outside the package are unknown and not reported.
+
+Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls. Totals: 230 functions, 167 flagged sink calls, 134 quiet sink calls.
 
 ## nethttp: net/http sources (raw: URL.Path, URL.String(), Host, URL.RawPath, RequestURI; bounded: Pattern, Method)
 
@@ -64,6 +75,8 @@ Each line is one function: **flag** = it holds sink calls that must be reported,
 
 ## fiber: fiber v2 (raw: Path(), OriginalURL(), Hostname(); template: Route().Path)
 
+`Route().Path` on a request that matched no route is the mount path of the last middleware that ran (`"/"` for `app.Use`), and the raw path only when no route ran at all (the ErrorHandler of an app without middleware); `testdata/witness/fiberroute` shows this at runtime (`cd testdata/witness/fiberroute && go test -v`). Cases for the no-match rule are not written yet.
+
 - `fiber/fiber.go` `path`: flag 1
 - `fiber/fiber.go` `originalURL`: flag 1
 - `fiber/fiber.go` `hostname`: flag 1
@@ -76,6 +89,91 @@ Each line is one function: **flag** = it holds sink calls that must be reported,
 - `gf/gf.go` `host`: flag 1
 - `gf/gf.go` `routerURI`: quiet 1
 - `gf/gf.go` `serveHandlerURI`: quiet 1
+
+## pathparams: path parameter values (net/http PathValue, gorilla mux.Vars, chi URLParam, gin Param/Params, echo Param/ParamValues, fiber Params/AllParams, gf GetRouter/GetRouterMap); names and fasthttp UserValue are not sources
+
+- `pathparams/nethttp.go` `pathValue`: flag 1
+- `pathparams/nethttp.go` `pathValueMiddleware`: flag 1, quiet 1
+- `pathparams/nethttp.go` `pathValuePresent`: quiet 1
+- `pathparams/gorilla.go` `gorillaVars`: flag 1
+- `pathparams/gorilla.go` `gorillaVarsRange`: flag 1
+- `pathparams/gorilla.go` `gorillaVarNames`: quiet 1
+- `pathparams/chi.go` `chiURLParam`: flag 1
+- `pathparams/chi.go` `chiURLParamPresent`: quiet 1
+- `pathparams/gin.go` `ginParam`: flag 1
+- `pathparams/gin.go` `ginParamsByName`: flag 1
+- `pathparams/gin.go` `ginParamsRange`: flag 1, quiet 1
+- `pathparams/gin.go` `ginParamKeys`: quiet 1
+- `pathparams/echo.go` `echoParam`: flag 1
+- `pathparams/echo.go` `echoParamValues`: flag 1
+- `pathparams/echo.go` `echoParamNames`: quiet 1
+- `pathparams/fasthttp.go` `fasthttpUserValue`: quiet 1
+- `pathparams/fiber.go` `fiberParams`: flag 1
+- `pathparams/fiber.go` `fiberAllParams`: flag 1
+- `pathparams/fiber.go` `fiberParamNames`: quiet 1
+- `pathparams/gf.go` `gfGetRouter`: flag 1
+- `pathparams/gf.go` `gfGetRouterMap`: flag 1
+- `pathparams/gf.go` `gfRouterMapSize`: quiet 1
+
+## headers: request headers (net/http Header/UserAgent/Referer, gin GetHeader, echo via Request(), fiber Get/GetReqHeaders, fasthttp Request.Header.Peek/UserAgent/Referer, gf GetHeader); response headers and gin c.Get are not
+
+- `headers/nethttp.go` `headerGet`: flag 1
+- `headers/nethttp.go` `headerValues`: flag 1
+- `headers/nethttp.go` `headerIndex`: flag 1
+- `headers/nethttp.go` `userAgent`: flag 1
+- `headers/nethttp.go` `referer`: flag 1
+- `headers/nethttp.go` `headerMiddleware`: flag 1, quiet 1
+- `headers/nethttp.go` `responseHeader`: quiet 1
+- `headers/nethttp.go` `headerPresent`: quiet 1
+- `headers/gin.go` `ginGetHeader`: flag 1
+- `headers/gin.go` `ginRequestHeader`: flag 1
+- `headers/gin.go` `ginUserAgent`: flag 1
+- `headers/gin.go` `ginResponseHeader`: quiet 1
+- `headers/gin.go` `ginContextStore`: quiet 1
+- `headers/echo.go` `echoHeader`: flag 1
+- `headers/echo.go` `echoReferer`: flag 1
+- `headers/echo.go` `echoHeaderPresent`: quiet 1
+- `headers/fasthttp.go` `fasthttpPeek`: flag 1
+- `headers/fasthttp.go` `fasthttpUserAgent`: flag 1
+- `headers/fasthttp.go` `fasthttpReferer`: flag 1
+- `headers/fasthttp.go` `fasthttpResponseHeader`: quiet 1
+- `headers/fiber.go` `fiberGet`: flag 1
+- `headers/fiber.go` `fiberGetDefault`: flag 1
+- `headers/fiber.go` `fiberGetReqHeaders`: flag 1
+- `headers/fiber.go` `fiberRespHeader`: quiet 1
+- `headers/gf.go` `gfGetHeader`: flag 1
+- `headers/gf.go` `gfEmbeddedHeader`: flag 1
+- `headers/gf.go` `gfHeaderPresent`: quiet 1
+
+## grpcmetadata: gRPC incoming metadata (FromIncomingContext, ValueFromIncomingContext); outgoing metadata is not a source
+
+- `grpcmetadata/grpcmetadata.go` `incomingGet`: flag 1
+- `grpcmetadata/grpcmetadata.go` `incomingIndex`: flag 1
+- `grpcmetadata/grpcmetadata.go` `incomingValue`: flag 1
+- `grpcmetadata/grpcmetadata.go` `outgoing`: quiet 1
+- `grpcmetadata/grpcmetadata.go` `incomingPresent`: quiet 1
+
+## clientip: client address (net/http RemoteAddr, gin ClientIP/RemoteIP, echo RealIP, fiber IP/IPs, fasthttp RemoteIP/RemoteAddr, gf GetClientIp/GetRemoteIp)
+
+- `clientip/nethttp.go` `remoteAddr`: flag 1
+- `clientip/nethttp.go` `remoteHost`: flag 1
+- `clientip/nethttp.go` `remoteAddrMiddleware`: flag 1
+- `clientip/nethttp.go` `remotePrivate`: quiet 1
+- `clientip/gin.go` `ginClientIP`: flag 1
+- `clientip/gin.go` `ginRemoteIP`: flag 1
+- `clientip/gin.go` `ginIPFamily`: quiet 1
+- `clientip/echo.go` `echoRealIP`: flag 1
+- `clientip/echo.go` `echoHasRealIP`: quiet 1
+- `clientip/fasthttp.go` `fasthttpRemoteIP`: flag 1
+- `clientip/fasthttp.go` `fasthttpRemoteAddr`: flag 1
+- `clientip/fasthttp.go` `fasthttpLoopback`: quiet 1
+- `clientip/fiber.go` `fiberIP`: flag 1
+- `clientip/fiber.go` `fiberIPs`: flag 1
+- `clientip/fiber.go` `fiberIPCount`: quiet 1
+- `clientip/gf.go` `gfClientIp`: flag 1
+- `clientip/gf.go` `gfRemoteIp`: flag 1
+- `clientip/gf.go` `gfRemoteAddr`: flag 1
+- `clientip/gf.go` `gfHasClientIp`: quiet 1
 
 ## prometheusapis: every client_golang sink method on Counter/Gauge/Histogram/SummaryVec, Labels literal and variable
 
@@ -147,7 +245,7 @@ Each line is one function: **flag** = it holds sink calls that must be reported,
 - `tracking_fields/fields.go` `tracker.flush`: flag 1, quiet 1
 - `tracking_fields/fields.go` `server.ServeHTTP`: quiet 1
 
-## tracking_closures: closures, defer, func values, func-typed field default, method value
+## tracking_closures: closures, defer, func values, method value, funcs stored in struct fields
 
 - `tracking_closures/closures.go` `captured`: flag 1
 - `tracking_closures/closures.go` `deferred`: flag 1
@@ -156,6 +254,11 @@ Each line is one function: **flag** = it holds sink calls that must be reported,
 - `tracking_closures/closures.go` `funcValueBounded`: quiet 1
 - `tracking_closures/closures.go` `Middleware.Wrap`: flag 1, quiet 1
 - `tracking_closures/closures.go` `methodValue`: flag 1
+- `tracking_closures/closures.go` `collector.ServeHTTP`: flag 1
+- `tracking_closures/closures.go` `boundedCollector.ServeHTTP`: quiet 1
+- `tracking_closures/closures.go` `globalLabeler`: flag 1
+- `tracking_closures/closures.go` `NewWithOptions`: flag 1
+- `tracking_closures/closures.go` `Hooks.ServeHTTP`: quiet 1
 
 ## branches: branch merges and template-with-raw-fallback
 
@@ -183,13 +286,15 @@ Each line is one function: **flag** = it holds sink calls that must be reported,
 - `guards/guards.go` `normalizer`: quiet 1
 - `guards/guards.go` `leakyNormalizer`: flag 1
 
-## outgoing: client requests (NewRequest, RoundTrip, resp.Request) are not sources
+## outgoing: client requests (NewRequest, RoundTrip, resp.Request) and their headers and RemoteAddr are not sources
 
 - `outgoing/outgoing.go` `newRequest`: quiet 2
 - `outgoing/outgoing.go` `plainNewRequest`: quiet 1
 - `outgoing/outgoing.go` `instrumentedTransport.RoundTrip`: quiet 1
 - `outgoing/outgoing.go` `instrument`: quiet 1
 - `outgoing/outgoing.go` `get`: quiet 1
+- `outgoing/outgoing.go` `outgoingHeaders`: quiet 3
+- `outgoing/outgoing.go` `headerTransport.RoundTrip`: quiet 1
 
 ## unknown_origin: values of unknown origin are not reported
 
@@ -214,7 +319,7 @@ Each line is one function: **flag** = it holds sink calls that must be reported,
 
 ## suppression: //cardinalint:ignore <reason>
 
-`noReasonAbove` and `noReasonSameLine` also expect one `cardinalint:ignore needs a reason` diagnostic each (117 expected diagnostics in all).
+`noReasonAbove` and `noReasonSameLine` also expect one `cardinalint:ignore needs a reason` diagnostic each (169 expected diagnostics in all).
 
 - `suppression/suppression.go` `lineAbove`: quiet 1
 - `suppression/suppression.go` `sameLine`: quiet 1
@@ -259,3 +364,7 @@ Each line is one function: **flag** = it holds sink calls that must be reported,
 ## fpguards/bloodhound: guarded FP: route template or constant
 
 - `fpguards/bloodhound/bloodhound.go` `MetricsMiddleware`: quiet 2 ([evidence](https://github.com/SpecterOps/BloodHound/blob/9045c573f770909ad32e17b3aff114484d09e327/cmd/api/src/api/middleware/middleware.go#L363))
+
+## fpguards/fiberprometheus: guarded FP: c.Route().Path with raw c.Path() fallback, kept only if method+path is a key of a map built from App.GetRoutes()
+
+- `fpguards/fiberprometheus/fiberprometheus.go` `FiberPrometheus.Middleware`: quiet 4 ([evidence](https://github.com/ansrivas/fiberprometheus/blob/df99695458927fe51d9a0611be6783880b066f70/middleware.go#L261))

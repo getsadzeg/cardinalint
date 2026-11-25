@@ -21,6 +21,13 @@ var cases = []string{
 	"fiber",
 	"gf",
 
+	// Request data beyond path and host: path parameters, headers
+	// (and gRPC incoming metadata), client IP.
+	"pathparams",
+	"headers",
+	"grpcmetadata",
+	"clientip",
+
 	// Sinks.
 	"prometheusapis",
 	"otel",
@@ -53,6 +60,7 @@ var cases = []string{
 	"fpguards/sei",
 	"fpguards/scion",
 	"fpguards/bloodhound",
+	"fpguards/fiberprometheus",
 }
 
 func TestCases(t *testing.T) {

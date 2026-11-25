@@ -1,5 +1,6 @@
-// Package outgoing covers client-side requests. Their URL and Host are
-// chosen by this program, not by a remote client, so they are not sources.
+// Package outgoing covers client-side requests. Their URL, Host, headers
+// and RemoteAddr are chosen by this program, not by a remote client, so they
+// are not sources.
 package outgoing
 
 import (
@@ -62,3 +63,28 @@ func get(client *http.Client, url string) {
 	defer resp.Body.Close()
 	calls.WithLabelValues(resp.Request.Host, resp.Request.URL.Path).Inc()
 }
+
+// Headers, User-Agent and RemoteAddr of an outgoing request are set by this
+// program; response headers come from the called server, not from a client
+// of this one.
+func outgoingHeaders(client *http.Client) {
+	req, _ := http.NewRequest(http.MethodGet, "https://api.example.com/v1/items", nil)
+	req.Header.Set("X-Caller", "billing")
+	calls.WithLabelValues(req.Header.Get("X-Caller"), req.UserAgent()).Inc()
+	calls.WithLabelValues(req.RemoteAddr, req.Referer()).Inc()
+	resp, err := client.Do(req)
+	if err != nil {
+		return
+	}
+	defer resp.Body.Close()
+	calls.WithLabelValues(resp.Header.Get("Server"), resp.Request.Header.Get("X-Caller")).Inc()
+}
+
+type headerTransport struct{ next http.RoundTripper }
+
+func (t *headerTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	calls.WithLabelValues(req.Header.Get("X-Caller"), req.RemoteAddr).Inc()
+	return t.next.RoundTrip(req)
+}
+
+var _ http.RoundTripper = (*headerTransport)(nil)

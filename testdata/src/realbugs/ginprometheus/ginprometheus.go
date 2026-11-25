@@ -1,7 +1,9 @@
 // Package ginprometheus is a minimized rewrite of zsais/go-gin-prometheus:
 // the default URL mapping func stored in a struct field returns the raw
 // c.Request.URL.Path, and the host label copies c.Request.Host. Both reach
-// With(prometheus.Labels{...}).
+// With(prometheus.Labels{...}). The func is stored in an exported field at
+// construction and called per request; its origins are the funcs assigned to
+// the field in this package (upstream assigns only the raw default).
 //
 // origin (url):  https://github.com/zsais/go-gin-prometheus/blob/17e00be7341dc217e6e326661c0b193389ce1fff/middleware.go#L202
 // sink (url):    https://github.com/zsais/go-gin-prometheus/blob/17e00be7341dc217e6e326661c0b193389ce1fff/middleware.go#L491

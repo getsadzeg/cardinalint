@@ -126,7 +126,7 @@ type registry struct {
 	transformPkgs     map[string]bool
 	sinks             map[member]sinkRule
 	objects           map[member]bool // see objectTypes
-	pkgs              map[string]bool // packages the tables describe
+	pkgs              map[string]bool // packages modeled as a whole
 }
 
 func newRegistry(ms []*model) *registry {
@@ -176,10 +176,19 @@ func newRegistry(ms []*model) *registry {
 	return r
 }
 
-// modeled reports whether a function or method belongs to a package the
-// tables describe. Such a package is modeled as a whole: its APIs that no
-// table lists are unknown, never followed through analysis facts.
-func (r *registry) modeled(m member) bool { return r.pkgs[m.pkg] }
+// modeled reports whether the tables describe a function or method, in
+// which case it is never followed through analysis facts. A package that
+// declares request APIs (request types, sources, request objects, bounded
+// members) or string transforms is modeled as a whole: its APIs that no
+// table lists are unknown.
+func (r *registry) modeled(m member) bool {
+	if r.pkgs[m.pkg] {
+		return true
+	}
+	_, sink := r.sinks[m]
+	_, transform := r.transforms[m]
+	return sink || transform
+}
 
 // objectTypes returns the named types whose values can be request
 // objects: request and incoming types, header-like containers, and the
@@ -230,12 +239,6 @@ func (r *registry) modeledPkgs() map[string]bool {
 		add(m)
 	}
 	for m := range r.bounded {
-		add(m)
-	}
-	for m := range r.transforms {
-		add(m)
-	}
-	for m := range r.sinks {
 		add(m)
 	}
 	return out

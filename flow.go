@@ -296,14 +296,10 @@ func (a *state) storeRoots(fr *frame, addr ssa.Value, s set, seen map[ssa.Value]
 	seen[addr] = true
 	switch p := addr.(type) {
 	case *ssa.Alloc, *ssa.MakeSlice, *ssa.MakeMap:
-		if p.Parent() == fr.fn {
-			old := fr.content[p]
-			if u := union(old, s); len(u) > len(old) {
-				fr.content[p] = u
-				fr.changed = true
-			}
-		} else {
-			a.edge(atom{kind: atomCell, val: p}, s)
+		old := fr.content[p]
+		if u := union(old, s); len(u) > len(old) {
+			fr.content[p] = u
+			fr.changed = true
 		}
 	case *ssa.FieldAddr:
 		if f := fieldVar(p.X.Type(), p.Field); f != nil {
@@ -336,20 +332,20 @@ func (a *state) storeRoots(fr *frame, addr ssa.Value, s set, seen map[ssa.Value]
 	case *ssa.FreeVar:
 		// A store into a variable captured from the enclosing function.
 		for _, b := range a.ix.bindings(p) {
-			a.storeForeign(b, s, seen)
+			a.storeForeign(b, s)
 		}
 	}
 }
 
 // storeForeign records a store into a location of another function, seen
 // through a closure binding.
-func (a *state) storeForeign(addr ssa.Value, s set, seen map[ssa.Value]bool) {
+func (a *state) storeForeign(addr ssa.Value, s set) {
 	switch p := addr.(type) {
 	case *ssa.Alloc:
 		a.edge(atom{kind: atomCell, val: p}, s)
 	case *ssa.FreeVar:
 		for _, b := range a.ix.bindings(p) {
-			a.storeForeign(b, s, seen)
+			a.storeForeign(b, s)
 		}
 	case *ssa.FieldAddr:
 		if f := fieldVar(p.X.Type(), p.Field); f != nil {

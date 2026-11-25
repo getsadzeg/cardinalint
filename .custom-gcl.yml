@@ -1,0 +1,11 @@
+# Builds golangci-lint with cardinalint from this checkout: golangci-lint custom
+# In another repo, replace path with
+#   module: github.com/getsadzeg/cardinalint
+#   version: <tag>
+version: v2.15.0
+name: custom-gcl
+destination: ./bin
+plugins:
+  - module: github.com/getsadzeg/cardinalint
+    import: github.com/getsadzeg/cardinalint/plugin
+    path: .

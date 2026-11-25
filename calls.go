@@ -99,6 +99,11 @@ func (a *state) internal(fr *frame, blk *ssa.BasicBlock, callee *ssa.Function, a
 			results[i] = union(results[i], a.subst(fr, blk, callee, s, args))
 		}
 	}
+	for i, s := range a.stores[callee] {
+		if i < len(args) && len(s) > 0 {
+			a.store(fr, args[i], a.subst(fr, blk, callee, s, args))
+		}
+	}
 }
 
 // subst rewrites a callee's summary atoms into the caller's frame: its
@@ -177,22 +182,13 @@ func (a *state) external(fr *frame, instr ssa.CallInstruction, obj *types.Func, 
 	}
 	via := displayName(obj)
 	for i, r := range fact.Results {
-		if i >= len(results) {
-			break
+		if i < len(results) {
+			results[i] = union(results[i], a.factValue(fr, blk, cc, ops, r, via))
 		}
-		for _, p := range r.Params {
-			if p < len(ops) {
-				results[i] = union(results[i], a.use(fr, ops[p], blk))
-			}
-		}
-		for _, fs := range r.Sources {
-			src := a.atoms.source(source{desc: fs.Desc, expr: fs.Expr, via: via, pos: cc.Pos()})
-			switch {
-			case fs.Param < 0:
-				results[i] = union(results[i], a.atoms.one(atom{kind: atomSource, src: src}))
-			case fs.Param < len(ops):
-				results[i] = union(results[i], a.requestSource(fr.fn, ops[fs.Param], src))
-			}
+	}
+	for _, st := range fact.Stores {
+		if st.Param < len(ops) {
+			a.store(fr, ops[st.Param], a.factValue(fr, blk, cc, ops, st.Value, via))
 		}
 	}
 	if len(fact.SinkParams) > 0 {
@@ -204,6 +200,27 @@ func (a *state) external(fr *frame, instr ssa.CallInstruction, obj *types.Func, 
 		}
 		a.addSink(instr, labels, via)
 	}
+}
+
+// factValue returns the atoms a value described by a fact of a callee
+// holds at a call with operands ops.
+func (a *state) factValue(fr *frame, blk *ssa.BasicBlock, cc *ssa.CallCommon, ops []ssa.Value, r resultFact, via string) set {
+	var out set
+	for _, p := range r.Params {
+		if p < len(ops) {
+			out = union(out, a.use(fr, ops[p], blk))
+		}
+	}
+	for _, fs := range r.Sources {
+		src := a.atoms.source(source{desc: fs.Desc, expr: fs.Expr, via: via, pos: cc.Pos()})
+		switch {
+		case fs.Param < 0:
+			out = union(out, a.atoms.one(atom{kind: atomSource, src: src}))
+		case fs.Param < len(ops):
+			out = union(out, a.requestSource(fr.fn, ops[fs.Param], src))
+		}
+	}
+	return out
 }
 
 func (a *state) addSink(instr ssa.CallInstruction, labels set, helper string) {

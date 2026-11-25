@@ -15,6 +15,9 @@ type frame struct {
 	vals    map[ssa.Value]set
 	tuples  map[ssa.Value][]set
 	content map[ssa.Value]set // local Alloc, MakeSlice and MakeMap → stored atoms
+	// stores holds, for each parameter, what the function stores through
+	// it (into the map, slice or struct it points to).
+	stores  []set
 	changed bool
 }
 
@@ -332,6 +335,16 @@ func (a *state) storeRoots(fr *frame, addr ssa.Value, s set, seen map[ssa.Value]
 	case *ssa.Phi:
 		for _, e := range p.Edges {
 			a.storeRoots(fr, e, s, seen)
+		}
+	case *ssa.Parameter:
+		// A store into what a parameter points to (an out-parameter, or
+		// a method writing into its receiver): each call stores the
+		// atoms, rewritten for its arguments, into its own argument.
+		if i := paramIndex(p); p.Parent() == fr.fn && i >= 0 {
+			if old := fr.stores[i]; len(union(old, s)) > len(old) {
+				fr.stores[i] = union(old, s)
+				fr.changed = true
+			}
 		}
 	case *ssa.FreeVar:
 		// A store into a variable captured from the enclosing function.

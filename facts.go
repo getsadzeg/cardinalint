@@ -12,6 +12,16 @@ type funcFact struct {
 	Results []resultFact
 	// SinkParams are the parameters whose values reach a metric label.
 	SinkParams []int
+	// Stores describes what the function stores through its parameters
+	// (into the map, slice or struct a parameter points to).
+	Stores []storeFact
+}
+
+// storeFact is what a function may store through parameter Param. Its
+// request fields are unused.
+type storeFact struct {
+	Param int
+	Value resultFact
 }
 
 type resultFact struct {
@@ -61,11 +71,19 @@ func (f *funcFact) String() string {
 	for _, p := range f.SinkParams {
 		parts = append(parts, fmt.Sprintf("param %d: label", p))
 	}
+	for _, st := range f.Stores {
+		for _, s := range st.Value.Sources {
+			parts = append(parts, fmt.Sprintf("stores into param %d: %s (%s)", st.Param, s.Desc, s.Expr))
+		}
+		for _, p := range st.Value.Params {
+			parts = append(parts, fmt.Sprintf("stores into param %d: param %d", st.Param, p))
+		}
+	}
 	return "cardinalint(" + strings.Join(parts, "; ") + ")"
 }
 
 func (f *funcFact) empty() bool {
-	if len(f.SinkParams) > 0 {
+	if len(f.SinkParams) > 0 || len(f.Stores) > 0 {
 		return false
 	}
 	for _, r := range f.Results {

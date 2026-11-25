@@ -49,6 +49,9 @@ type state struct {
 	text  *exprText
 
 	summaries map[*ssa.Function][]set
+	// stores maps each function to what it stores through each of its
+	// parameters (see frame.stores).
+	stores map[*ssa.Function][]set
 	// graph maps each node atom to the atoms that flow into it.
 	graph     map[atomID]set
 	sinks     map[ssa.CallInstruction]*sinkSite
@@ -72,6 +75,7 @@ func runFlow(pass *analysis.Pass, sinks *sinkConfig) (any, error) {
 		atoms:      newAtoms(),
 		text:       &exprText{files: pass.Files},
 		summaries:  map[*ssa.Function][]set{},
+		stores:     map[*ssa.Function][]set{},
 		graph:      map[atomID]set{},
 		sinks:      map[ssa.CallInstruction]*sinkSite{},
 		reqMemo:    map[reqKey]reqOrigin{},
@@ -97,6 +101,7 @@ func (a *state) analyzeSCC(scc []*ssa.Function) {
 			vals:    map[ssa.Value]set{},
 			tuples:  map[ssa.Value][]set{},
 			content: map[ssa.Value]set{},
+			stores:  make([]set, len(fn.Params)),
 		}
 	}
 	for {
@@ -111,6 +116,16 @@ func (a *state) analyzeSCC(scc []*ssa.Function) {
 				}
 			}
 			a.summaries[fr.fn] = sum
+			for i, s := range fr.stores {
+				var o set
+				if old := a.stores[fr.fn]; i < len(old) {
+					o = old[i]
+				}
+				if len(s) > len(o) {
+					grew = true
+				}
+			}
+			a.stores[fr.fn] = slices.Clone(fr.stores)
 		}
 		if !grew || !a.recursive(scc) {
 			return
@@ -234,6 +249,11 @@ func (a *state) exportFacts(concrete map[atomID]set) {
 			r := a.resultFact(fn, s, concrete)
 			a.requestResultFact(fn, i, &r)
 			fact.Results = append(fact.Results, r)
+		}
+		for i, s := range a.stores[fn] {
+			if r := a.resultFact(fn, s, concrete); len(r.Sources) > 0 || len(r.Params) > 0 {
+				fact.Stores = append(fact.Stores, storeFact{Param: i, Value: r})
+			}
 		}
 		if !fact.empty() {
 			a.pass.ExportObjectFact(obj, fact)

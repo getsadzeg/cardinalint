@@ -15,6 +15,10 @@ type source struct {
 	expr string    // the source expression, e.g. "r.URL.Path"
 	via  string    // the function of another package it came through, if any
 	pos  token.Pos // where it enters this package
+	// guard, when set, bounds the source on the paths of fn (the
+	// function that reads it) that rule its condition out.
+	guard *statusGuard
+	fn    *ssa.Function
 }
 
 func (s *source) String() string {

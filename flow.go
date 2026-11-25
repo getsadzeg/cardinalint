@@ -92,7 +92,7 @@ func (a *state) transfer(fr *frame, v ssa.Value) set {
 	case *ssa.Phi:
 		var s set
 		for i, e := range v.Edges {
-			s = union(s, a.use(fr, e, v.Block().Preds[i]))
+			s = union(s, a.useEdge(fr, e, v.Block().Preds[i], v.Block()))
 		}
 		return s
 	case *ssa.UnOp:
@@ -169,12 +169,31 @@ func (a *state) filterTuple(tup *types.Tuple, out []set) []set {
 
 var errorType = types.Universe.Lookup("error").Type()
 
-// use returns the atoms of value v where an instruction of block b uses it
-// (for a phi edge, b is the predecessor the value comes from). Every
-// operand is read through use, so a guard dominating b (a comparison with
-// constants, an allowlist lookup) can narrow the value at that use.
+// use returns the atoms of value v where an instruction of block b uses it.
+// Every operand is read through use (or useEdge), so the guards of the
+// function (guards.go) can bound the value at that use.
 func (a *state) use(fr *frame, v ssa.Value, b *ssa.BasicBlock) set {
-	return a.sym(fr, v)
+	s := a.sym(fr, v)
+	if len(s) == 0 || b == nil {
+		return s
+	}
+	if a.guardsOf(fr.fn).boundedAt(v, b) {
+		return nil
+	}
+	return a.guardedSources(fr.fn, s, func(f *statusFlow) bool { return f.deadAt(b) })
+}
+
+// useEdge returns the atoms of value v where the phi of block to uses it
+// for the edge from → to.
+func (a *state) useEdge(fr *frame, v ssa.Value, from, to *ssa.BasicBlock) set {
+	s := a.sym(fr, v)
+	if len(s) == 0 {
+		return s
+	}
+	if a.guardsOf(fr.fn).boundedOn(v, from, to) {
+		return nil
+	}
+	return a.guardedSources(fr.fn, s, func(f *statusFlow) bool { return f.deadOn(from, to) })
 }
 
 // sym returns the atoms of value v in frame fr.
@@ -251,7 +270,7 @@ func (a *state) fieldSym(fr *frame, x ssa.Value, i int, pos token.Pos) set {
 			if rule.when != nil && !rule.when(a.ix, fr.fn) {
 				return nil
 			}
-			src := a.sourceAt(rule.desc, pos)
+			src := a.ruleSource(rule, fr.fn, pos)
 			if rule.base == noBase {
 				return a.atoms.one(atom{kind: atomSource, src: src})
 			}
@@ -282,6 +301,16 @@ func (a *state) containerSource(fr *frame, x ssa.Value, pos token.Pos) set {
 
 func (a *state) sourceAt(desc string, pos token.Pos) *source {
 	return a.atoms.source(source{desc: desc, expr: a.text.at(pos), pos: pos})
+}
+
+// ruleSource returns the source a rule yields where function fn reads it
+// at pos.
+func (a *state) ruleSource(rule sourceRule, fn *ssa.Function, pos token.Pos) *source {
+	src := source{desc: rule.desc, expr: a.text.at(pos), pos: pos}
+	if rule.unless != nil {
+		src.guard, src.fn = rule.unless, fn
+	}
+	return a.atoms.source(src)
 }
 
 // store records that atoms s are written through addr.

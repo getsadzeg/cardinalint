@@ -59,6 +59,9 @@ func fiberModel(pkg, ctx string) model {
 				desc: "route path in the ErrorHandler (raw path for unmatched requests)",
 				base: 0,
 				when: storedInField(pkg, "Config", "ErrorHandler"),
+				// For an unmatched request the error is a *fiber.Error
+				// with Code 404, or ErrMethodNotAllowed (405).
+				unless: &statusGuard{errType: typeName(pkg, "Error"), field: "Code", codes: []int64{404, 405}},
 			},
 		},
 		bounded: []member{
@@ -72,6 +75,10 @@ func fiberModel(pkg, ctx string) model {
 			field(pkg, "Route", "Name"),
 			field(pkg, "Route", "Method"),
 			field(pkg, "Route", "Params"),
+		},
+		routeTables: []member{
+			method(pkg, "App", "GetRoutes"),
+			method(pkg, "App", "Stack"),
 		},
 	}
 }

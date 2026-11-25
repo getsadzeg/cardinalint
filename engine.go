@@ -57,6 +57,8 @@ type state struct {
 	sinks     map[ssa.CallInstruction]*sinkSite
 	sinkOrder []*sinkSite
 
+	guards     map[*ssa.Function]*funcGuards
+	allowlists map[*types.Var]bool
 	reqMemo    map[reqKey]reqOrigin
 	facts      map[*types.Func]*funcFact
 	methodSigs map[member]*types.Signature
@@ -78,6 +80,8 @@ func runFlow(pass *analysis.Pass, sinks *sinkConfig) (any, error) {
 		stores:     map[*ssa.Function][]set{},
 		graph:      map[atomID]set{},
 		sinks:      map[ssa.CallInstruction]*sinkSite{},
+		guards:     map[*ssa.Function]*funcGuards{},
+		allowlists: map[*types.Var]bool{},
 		reqMemo:    map[reqKey]reqOrigin{},
 		facts:      map[*types.Func]*funcFact{},
 		methodSigs: map[member]*types.Signature{},

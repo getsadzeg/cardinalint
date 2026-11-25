@@ -142,7 +142,7 @@ func (a *state) external(fr *frame, instr ssa.CallInstruction, obj *types.Func, 
 		if rule.when != nil && !rule.when(a.ix, fr.fn) {
 			return
 		}
-		src := a.sourceAt(rule.desc, cc.Pos())
+		src := a.ruleSource(rule, fr.fn, cc.Pos())
 		var s set
 		switch {
 		case rule.base == noBase:

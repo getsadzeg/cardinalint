@@ -48,6 +48,9 @@ type sourceRule struct {
 	// elsewhere the member is bounded. The index tells which funcs are
 	// stored where.
 	when func(ix *index, fn *ssa.Function) bool
+	// unless, if set, bounds the value on the paths of the reading
+	// function where the guard's error condition is ruled out.
+	unless *statusGuard
 }
 
 // A requestRule makes the result of a call, or a loaded field, a request
@@ -104,6 +107,10 @@ type model struct {
 	// declare (strings, bytes, ...), unless listed otherwise above.
 	transformPkgs []string
 	sinks         []sinkRule
+	// routeTables return the application's registered routes (fiber's
+	// app.GetRoutes()): finitely many values, so a map keyed by them
+	// is an allowlist.
+	routeTables []member
 }
 
 // models lists every modeled library.
@@ -136,6 +143,7 @@ type registry struct {
 	transforms        map[member]transformRule
 	transformPkgs     map[string]bool
 	sinks             map[member]sinkRule
+	routeTables       map[member]bool
 	objects           map[member]bool // see objectTypes
 	pkgs              map[string]bool // packages modeled as a whole
 }
@@ -151,6 +159,7 @@ func newRegistry(ms []*model) *registry {
 		transforms:       map[member]transformRule{},
 		transformPkgs:    map[string]bool{},
 		sinks:            map[member]sinkRule{},
+		routeTables:      map[member]bool{},
 	}
 	for _, m := range ms {
 		for _, t := range m.incomingTypes {
@@ -180,6 +189,9 @@ func newRegistry(ms []*model) *registry {
 		}
 		for _, s := range m.sinks {
 			r.sinks[s.m] = s
+		}
+		for _, t := range m.routeTables {
+			r.routeTables[t] = true
 		}
 	}
 	r.objects = r.objectTypes()

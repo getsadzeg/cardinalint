@@ -1,0 +1,219 @@
+kubernetes/kubernetes	129332	2026-11-25T09:20:43Z	false	false	Production-Grade Container Scheduling and Management
+caddyserver/caddy	79525	2026-11-24T07:49:20Z	false	false	Fast and extensible multi-platform HTTP/1-2-3 web server with automatic HTTPS
+grafana/grafana	78174	2026-11-25T13:22:14Z	false	false	The open and composable observability and data visualization platform. Visualize metrics, logs, and traces from multiple sources like Prometheus, Loki, Elasticsearch, InfluxDB, Postgres and many more. 
+prometheus/prometheus	67877	2026-11-25T10:24:57Z	false	false	The Prometheus monitoring system and time series database.
+traefik/traefik	65695	2026-11-25T11:04:25Z	false	false	The Cloud Native Application Proxy
+milvus-io/milvus	46738	2026-11-25T12:58:11Z	false	false	Milvus is a high-performance, cloud-native vector database built for scalable vector ANN search
+PostHog/posthog	41109	2026-11-25T13:22:34Z	false	false	:hedgehog: PostHog is the leading platform for building self-driving products. Our developer tools – AI observability, analytics, session replay, flags, experiments, error tracking, logs, and more – capture all the context agents need to diagnose problems, uncover opportunities, and ship fixes. Steer it all from Slack, web, desktop, or the MCP.
+pingcap/tidb	40772	2026-11-25T12:41:48Z	false	false	TiDB is built for agentic workloads that grow unpredictably, with ACID guarantees and native support for transactions, analytics, and vector search. No data silos. No noisy neighbors. No infrastructure ceiling.
+The-Vibe-Company/quivr	39664	2026-11-23T08:20:49Z	false	false	An open-source engine that turns continuous content streams into search and monitoring. Durable ingestion, hybrid search, alerts, and plugins for formats, models and business rules.
+cilium/cilium	25907	2026-11-25T13:17:57Z	false	false	eBPF-based Networking, Security, and Observability
+redis/go-redis	22287	2026-11-24T15:59:59Z	false	false	Redis Go client
+iii-hq/iii	18951	2026-11-25T12:33:38Z	false	false	Effortlessly compose, extend, observe, discover, and react to every service in real-time for the first time ever.
+bluesky-social/social-app	18415	2026-11-25T13:07:16Z	false	false	The Bluesky Social application for Web, iOS, and Android
+VictoriaMetrics/VictoriaMetrics	18195	2026-11-25T13:15:17Z	false	false	VictoriaMetrics: fast, cost-effective monitoring solution and time series database
+weaviate/weaviate	16960	2026-11-25T13:21:27Z	false	false	Weaviate is an open-source vector database that stores both objects and vectors, allowing for the combination of vector search with structured filtering with the fault tolerance and scalability of a cloud-native database​.
+hyperledger/fabric	16784	2026-11-23T16:12:28Z	false	false	Hyperledger Fabric is an enterprise-grade permissioned distributed ledger framework for developing solutions and applications. Its modular and versatile design satisfies a broad range of industry use cases. It offers a unique approach to consensus that enables performance at scale while preserving privacy.
+dagger/dagger	16648	2026-11-25T13:16:47Z	false	false	Automation engine to build, test and ship any codebase. Runs locally, in CI, or directly in the cloud
+crowdsecurity/crowdsec	15795	2026-11-25T09:14:48Z	false	false	Open-source IDS/IPS, WAF and bot detection for Linux, Windows, Docker and Kubernetes, with a crowdsourced blocklist of malicious IPs.
+google/ax	14891	2026-11-25T05:45:59Z	false	false	Agent Executor (AX) is Google's open agentic orchestration runtime
+bytebase/bytebase	14741	2026-11-25T12:44:35Z	false	false	Database governance built for humans and agents — controlling changes and access across every major database.
+thanos-io/thanos	14291	2026-11-25T12:30:41Z	false	false	Highly available Prometheus setup with long term storage capabilities. A CNCF Incubating project.
+gitpod-io/gitpod	13801	2026-11-23T05:05:10Z	false	false	The developer platform for on-demand cloud development environments to create software faster and more securely.
+gotenberg/gotenberg	13666	2026-11-25T08:38:16Z	false	false	A developer-friendly API for converting many document formats into PDF files, and more!
+TencentCloud/CubeSandbox	13449	2026-11-25T12:54:15Z	false	false	Instant, Concurrent, Secure & Lightweight Sandbox for AI Agents.
+Shopify/toxiproxy	12547	2026-11-24T07:02:41Z	false	false	:alarm_clock: :fire: A TCP proxy to simulate network and system conditions for chaos and resiliency testing
+open-policy-agent/opa	12520	2026-11-25T10:34:43Z	false	false	Open Policy Agent (OPA) is an open source, general-purpose policy engine.
+linkerd/linkerd2	11544	2026-11-25T03:33:02Z	false	false	Ultralight, security-first service mesh for Kubernetes. Main repo for Linkerd 2.x.
+FerretDB/FerretDB	11115	2026-11-20T10:29:21Z	false	false	A truly Open Source MongoDB alternative
+quay/clair	11100	2026-11-24T23:04:25Z	false	false	Vulnerability Static Analysis for Containers
+maximhq/bifrost	10018	2026-11-25T13:22:00Z	false	false	Open-source, high-performance AI gateway that works as your LLM gateway, MCP gateway and agent gateway. One OpenAI-compatible API for 10,000+ models, with failover, load balancing, semantic caching, virtual keys, budgets and MCP Code Mode. Works with any SDK or agent and adds under 200µs of overhead at 5k RPS.
+teamhanko/hanko	9075	2026-11-24T21:35:56Z	false	false	Modern authentication, on your terms. Open source alternative to Auth0, Clerk, WorkOS, Stytch.
+fission/fission	8951	2026-11-24T01:55:45Z	false	false	Fast and Simple Serverless Functions for Kubernetes
+metallb/metallb	8415	2026-11-20T12:27:28Z	false	false	A network load-balancer implementation for Kubernetes using standard routing protocols
+open-telemetry/opentelemetry-collector	7807	2026-11-25T12:54:41Z	false	false	OpenTelemetry Collector
+projectcalico/calico	7433	2026-11-25T12:25:31Z	false	false	Cloud native networking and network security
+fabiolb/fabio	7346	2026-11-25T06:04:59Z	false	false	Consul Load-Balancing made simple
+civitai/civitai	7329	2026-11-25T13:20:29Z	false	false	A repository of models, textual inversions, and more
+open-telemetry/opentelemetry-go	6617	2026-11-25T08:57:09Z	false	false	OpenTelemetry Go API and SDK
+prometheus/client_golang	6052	2026-11-25T10:53:05Z	false	false	Prometheus instrumentation library for Go applications
+Permify/permify	5974	2026-11-17T15:08:29Z	false	false	An open-source authorization as a service inspired by Google Zanzibar, designed to build and manage fine-grained and scalable authorization systems for any application. — Permify is now part of FusionAuth 🎉
+easegress-io/easegress	5870	2026-11-05T01:48:40Z	false	false	A Cloud Native traffic orchestration system. (CNCF Project)
+letsencrypt/boulder	5796	2026-11-25T01:57:56Z	false	false	An ACME-based certificate authority, written in Go. 
+cubefs/cubefs	5703	2026-11-25T06:18:33Z	false	false	cloud-native distributed storage
+grafana/tempo	5589	2026-11-25T11:36:17Z	false	false	Grafana Tempo is a high volume, minimal dependency distributed tracing backend.
+asynkron/protoactor-go	5521	2026-04-08T21:41:59Z	false	false	Proto Actor - Ultra fast distributed actors for Go, C# and Java/Kotlin
+dunglas/mercure	5363	2026-11-23T03:12:50Z	false	false	🪽 An open, easy, fast, reliable and battery-efficient solution for real-time communications
+grafana/mimir	5289	2026-11-25T13:19:42Z	false	false	Grafana Mimir provides horizontally scalable, highly available, multi-tenant, long-term storage for Prometheus.
+pomerium/pomerium	5118	2026-11-25T13:21:47Z	false	false	Pomerium is an identity and context-aware access proxy.
+open-telemetry/opentelemetry-collector-contrib	5064	2026-11-25T12:53:56Z	false	false	Contrib repository for the OpenTelemetry Collector
+flipt-io/flipt	4953	2026-11-24T01:00:19Z	false	false	Enterprise-ready, Git native feature management solution
+superfly/litefs	4923	2026-10-30T00:39:44Z	false	false	FUSE-based file system for replicating SQLite databases across a cluster of machines
+SeldonIO/seldon-core	4781	2026-03-23T11:39:54Z	false	false	An MLOps framework to package, deploy, monitor and manage thousands of production machine learning models
+antonputra/tutorials	4724	2026-11-24T19:31:14Z	false	false	DevOps Tutorials
+cerbos/cerbos	4669	2026-11-23T10:21:15Z	false	false	Cerbos is an open-core authorization management platform for authorizing every identity and governing every action across applications, gateways, workloads, and AI agents.
+googleapis/google-cloud-go	4556	2026-11-25T12:21:35Z	false	false	Google Cloud Client Libraries for Go.
+docker/buildx	4550	2026-11-25T01:22:14Z	false	false	Docker CLI plugin for extended build capabilities with BuildKit
+uptrace/uptrace	4324	2026-11-14T11:32:40Z	false	false	Open source APM: OpenTelemetry traces, metrics, and logs
+octelium/octelium	4202	2026-11-25T04:53:17Z	false	false	A next-gen FOSS self-hosted unified zero trust secure access platform that can operate as a remote access VPN, a ZTNA platform, API/AI/MCP gateway, a PaaS, an ngrok-alternative and a homelab infrastructure.
+OffchainLabs/prysm	3792	2026-11-24T22:29:11Z	false	false	Go implementation of Ethereum proof of stake
+DataDog/datadog-agent	3775	2026-11-25T13:22:00Z	false	false	Main repository for Datadog Agent
+grafana/alloy	3710	2026-11-25T13:10:25Z	false	false	OpenTelemetry Collector distribution with programmable pipelines
+prometheus-community/postgres_exporter	3656	2026-11-18T16:52:49Z	false	false	A PostgreSQL metric exporter for Prometheus
+erigontech/erigon	3622	2026-11-25T13:15:16Z	false	false	Ethereum implementation on the efficiency frontier 
+SpecterOps/BloodHound	3605	2026-11-25T01:36:57Z	false	false	Six Degrees of Domain Admin
+yandex/perforator	3435	2026-11-25T13:05:05Z	false	false	Perforator is a cluster-wide continuous profiling tool designed for large data centers
+thomiceli/opengist	3418	2026-11-21T01:27:22Z	false	false	Self-hosted pastebin powered by Git, open-source alternative to Github Gist.
+prometheus/pushgateway	3375	2026-11-20T14:02:21Z	false	false	Push acceptor for ephemeral and batch jobs.
+dragonflyoss/dragonfly	3368	2026-11-24T07:04:02Z	false	false	Delivers efficient, stable, and secure data distribution and acceleration powered by P2P technology, with an optional content‑addressable filesystem that accelerates OCI container launch.
+storj/storj	3285	2026-11-25T11:06:49Z	false	false	Ongoing Storj v3 development. Decentralized cloud object storage that is affordable, easy to use, private, and secure.
+microsoft/retina	3191	2026-11-25T12:19:56Z	false	false	eBPF distributed networking observability tool for Kubernetes
+twmb/franz-go	3159	2026-11-24T22:53:13Z	false	false	franz-go is a feature complete, pure Go library for Kafka from 0.8.0 through 4.4+. Producing, consuming, transacting, administrating, etc.
+kubernetes-sigs/controller-runtime	3001	2026-11-25T12:56:31Z	false	false	Repo for the controller-runtime subproject of kubebuilder (sig-apimachinery)
+k8snetworkplumbingwg/multus-cni	2975	2026-11-25T12:14:13Z	false	false	A CNI meta-plugin for multi-homed pods in Kubernetes
+sei-protocol/sei-chain	2841	2026-11-25T13:15:50Z	false	false	
+multigres/multigres	2717	2026-11-25T09:10:02Z	false	false	Vitess for Postgres
+aptible/supercronic	2704	2026-10-21T15:35:07Z	false	false	Cron for containers
+absmach/magistrala	2663	2026-11-23T05:49:59Z	false	false	IoT Platform Framework
+VictoriaMetrics/VictoriaLogs	2553	2026-11-25T12:35:10Z	false	false	Fast and easy to use database for logs, which can efficiently handle terabytes of logs
+akvorado/akvorado	2438	2026-11-25T06:01:29Z	false	false	Flow collector, enricher and visualizer
+gotd/td	2392	2026-11-23T19:29:03Z	false	false	Telegram client, in Go. (MTProto API)
+FiloSottile/whoami.filippo.io	2369	2026-04-16T15:13:22Z	false	false	A ssh server that knows who you are. $ ssh whoami.filippo.io
+ava-labs/avalanchego	2359	2026-11-25T12:48:46Z	false	false	Go implementation of an Avalanche node.
+1backend/1backend	2354	2026-05-27T20:41:54Z	false	false	Build AI (or any) apps with scalable microservices & microfrontends.
+ytsaurus/ytsaurus	2326	2026-11-25T13:21:46Z	false	false	YTsaurus is a scalable and fault-tolerant open-source big data platform.
+megaease/easeprobe	2297	2026-11-14T02:05:48Z	false	false	A simple, standalone, and lightweight tool that can do health/status checking, written in Go.
+containers/kubernetes-mcp-server	2284	2026-11-25T01:05:08Z	false	false	Model Context Protocol (MCP) server for Kubernetes and OpenShift
+wabarc/wayback	2259	2026-11-23T21:57:16Z	false	false	An archiving tool with an IM-style interface that prioritizes privacy and accessibility, integrated with various archival services including Internet Archive, archive.today, Ghostarchive, IPFS, Telegraph, and file systems.
+shellhub-io/shellhub	2250	2026-11-25T08:01:20Z	false	false	:computer: Get seamless remote access to any Linux device. Centralized SSH for the edge and cloud computing
+ogen-go/ogen	2176	2026-11-24T04:03:39Z	false	false	OpenAPI v3 code generator for go
+authgear/authgear-server	2161	2026-11-25T10:16:01Z	false	false	Open source Auth0/Keycloak alternative. Passkeys, SSO, MFA, passwordless, biometric login. Self-hosted or cloud. Enterprise-ready for SaaS & mobile apps
+thomaspoignant/go-feature-flag	2149	2026-11-25T08:46:12Z	false	false	GO Feature Flag is a simple, complete and lightweight self-hosted cloud native feature flag solution 100% Open Source — built on OpenFeature 🎛️
+GoogleCloudPlatform/scion	2139	2026-11-25T10:03:02Z	false	false	
+trickstercache/trickster	2095	2026-11-17T20:08:19Z	false	false	Open Source HTTP Reverse Proxy Cache and TSDB Query Accelerator
+matrixorigin/matrixone	2069	2026-11-25T13:21:19Z	false	false	AI-native HTAP database with Git-for-Data and built-in vector search, serving as the data and memory backbone for intelligent agents and applications.
+e2b-dev/runtime	1876	2026-11-24T09:24:11Z	false	false	The runtime behind every E2B stack: Cloud, Enterprise, and your own machine.
+root-gg/plik	1851	2026-11-16T06:22:46Z	false	false	Plik is a temporary file upload system (Wetransfer like) in Go.
+yincongcyincong/MuseBot	1817	2026-11-25T02:47:56Z	false	false	Agent for Telegram, Discord, Slack, Lark（飞书），dingding（钉钉）, 企业微信, QQ, 微信（wechat）
+go-spring/go-spring	1799	2026-11-22T00:05:22Z	false	false	🔥 [released] 基于 IoC 的 IDLs-First 的 Go 后端一站式开发框架 ( All-in-One Development Framework on IoC and IDLs-First for Go ) 🚀 
+anyproto/any-sync	1769	2026-11-24T14:36:26Z	false	false	An open-source protocol enabling high-performance, local-first, peer-to-peer, end-to-end encrypted collaborative apps.
+c9s/bbgo	1682	2026-11-25T07:52:10Z	false	false	The modern cryptocurrency trading bot framework written in Go.
+kai-scheduler/KAI-Scheduler	1657	2026-11-25T13:16:11Z	false	false	KAI Scheduler is an open source Kubernetes Native scheduler for AI workloads at large scale
+salesforce/sloop	1586	2026-02-17T16:38:56Z	false	false	Kubernetes History Visualization
+hashicorp/terraform-mcp-server	1562	2026-11-25T12:13:46Z	false	false	The Terraform MCP Server provides seamless integration with Terraform ecosystem, enabling advanced automation and interaction capabilities for Infrastructure as Code (IaC) development.
+restic/rest-server	1558	2026-11-23T20:39:48Z	false	false	Rest Server is a high performance HTTP server that implements restic's REST backend API.
+polarsignals/frostdb	1552	2026-11-25T02:02:10Z	false	false	❄️ Coolest database around 🧊 Embeddable column database written in Go.
+cooperspencer/gickup	1516	2026-11-03T09:41:16Z	false	false	
+go-spatial/tegola	1507	2026-11-14T03:41:43Z	false	false	Tegola is a Mapbox Vector Tile server written in Go
+centrifugal/centrifuge	1504	2026-11-25T06:54:13Z	false	false	Real-time messaging library for Go. The simplest way to add feature-rich and scalable WebSocket support to your application. The core of Centrifugo server.
+ContentSquare/chproxy	1488	2026-04-15T07:11:53Z	false	false	Open-Source ClickHouse http proxy and load balancer
+abh/geodns	1466	2026-02-23T22:34:37Z	false	false	DNS server with per-client targeted responses
+flashbots/mev-boost	1453	2026-11-14T23:16:53Z	false	false	MEV-Boost allows Ethereum validators to source high-MEV blocks from a competitive builder marketplace
+botlabs-gg/yagpdb	1451	2026-11-24T17:09:43Z	false	false	Yet another general purpose discord bot
+grafana/grafana-operator	1396	2026-11-25T13:06:06Z	false	false	An operator for Grafana that installs and manages Grafana instances, Dashboards and Datasources through Kubernetes/OpenShift CRs
+owenthereal/upterm	1353	2026-11-23T18:53:32Z	false	false	Instant Terminal Sharing
+kubermatic/kubermatic	1340	2026-11-24T19:26:30Z	false	false	Kubermatic Kubernetes Platform - the Central Kubernetes Management Platform For Any Infrastructure 
+stackrox/stackrox	1314	2026-11-25T13:17:17Z	false	false	The StackRox Kubernetes Security Platform performs a risk analysis of the container environment, delivers visibility and runtime alerts, and provides recommendations to proactively improve security by hardening the environment.
+zerodha/dungbeetle	1292	2026-11-03T10:06:05Z	false	false	A distributed job server built specifically for queuing and executing heavy SQL read jobs asynchronously. Separate out reporting layer from apps. MySQL, Postgres, ClickHouse.
+taleshape-com/shaper	1283	2026-11-24T08:26:42Z	false	false	Visualize and share your data. All in SQL. Powered by DuckDB.
+TheThingsNetwork/lorawan-stack	1179	2026-11-24T18:05:55Z	false	false	The Things Stack, an Open Source LoRaWAN Network Server
+denoland/clawpatrol	1097	2026-11-20T20:37:12Z	false	false	Security firewall for agents
+ovn-kubernetes/ovn-kubernetes	1079	2026-11-25T00:36:22Z	false	false	A robust Kubernetes networking platform
+celestiaorg/celestia-node	1007	2026-11-24T14:50:33Z	false	false	Celestia Data Availability Nodes
+mat/besticon	1006	2026-11-16T06:45:52Z	false	false	Favicon service written in Go
+element-hq/dendrite	994	2026-09-17T22:14:44Z	false	false	Dendrite is a second-generation Matrix homeserver written in Go! 
+itzg/mc-router	980	2026-11-23T15:56:19Z	false	false	Routes Minecraft client connections to backend servers based upon the requested server address
+mr-karan/logchef	944	2026-11-25T12:39:22Z	false	false	Self-hosted log analytics for ClickHouse, VictoriaLogs and Grafana Loki: LogchefQL search, dashboards, alerts, audit log and an MCP server in a single binary
+cometbft/cometbft	938	2026-11-25T07:28:00Z	false	false	CometBFT: A distributed, Byzantine fault-tolerant, deterministic state machine replication engine. A fork and successor to Tendermint Core.
+alibaba/loongsuite-go	908	2026-10-19T02:04:08Z	false	false	OpenTelemetry Compile-Time Instrumentation for Golang
+golang/exp	867	2026-11-24T00:01:01Z	false	false	[mirror] Experimental and deprecated packages
+bitleak/lmstfy	852	2026-04-29T03:00:00Z	false	false	A task queue with REST API
+netsampler/goflow2	833	2026-11-23T01:42:53Z	false	false	High performance sFlow/IPFIX/NetFlow Collector
+go-graphite/go-carbon	831	2026-11-25T13:21:02Z	false	false	Golang implementation of Graphite/Carbon server with classic architecture: Agent -> Cache -> Persister
+Restream/reindexer	814	2026-11-25T02:57:49Z	false	false	Embeddable, in-memory, document-oriented database with a high-level Query builder interface.
+anywherelan/awl	810	2026-11-25T02:30:42Z	false	false	Securely connect your devices into a private network. Mesh VPN, socks5 proxy server/client
+buildbuddy-io/buildbuddy	808	2026-11-25T13:15:11Z	false	false	BuildBuddy is an open source Bazel build event viewer, result store, remote cache, and remote build execution platform.
+jetstack/version-checker	779	2026-11-18T16:03:23Z	false	false	Kubernetes utility for exposing image versions in use, compared to latest available upstream, as metrics.
+parca-dev/parca-agent	750	2026-11-25T13:02:53Z	false	false	eBPF based always-on CPU/GPU profiler auto-discovering targets in Kubernetes and systemd, zero code changes or restarts needed!
+gethopp/hopp	746	2026-11-09T17:28:37Z	false	false	The best OSS remote pair programming app.
+PostHog/posthog-foss	732	2026-11-25T13:21:35Z	false	false	PostHog FOSS is a read-only mirror of PostHog, with all proprietary code removed. NOTE: This repo is synced automatically from the main PostHog repo. Please raise any issues and PRs there.
+plutov/packagemain	723	2026-08-29T08:47:45Z	false	false	Collection of materials for my Youtube Channel about Go
+VictoriaMetrics/metrics	712	2026-11-04T16:30:26Z	false	false	Lightweight alternative to github.com/prometheus/client_golang
+valkey-io/valkey-go	699	2026-11-23T07:57:29Z	false	false	A fast Golang Valkey client that supports Client Side Caching, Auto Pipelining, and RMDA.
+openai/tunnel-client	657	2026-11-19T07:25:06Z	false	false	Customer-run client for Secure MCP Tunnel: connect private or localhost MCP servers to ChatGPT, Codex, the Responses API, and AgentKit without exposing them to the public internet.
+czerwonk/ping_exporter	641	2026-11-24T16:34:46Z	false	false	Prometheus exporter for ICMP echo requests using https://github.com/digineo/go-ping
+criyle/go-judge	641	2026-11-13T05:49:44Z	false	false	Sandbox service built on Linux container technologies with simple REST and gRPC API
+allaboutapps/go-starter	623	2026-11-10T07:20:15Z	false	false	An opinionated production-ready SQL-/Swagger-first RESTful JSON API written in Go, highly integrated with VSCode DevContainers by allaboutapps.
+zapier/kubechecks	622	2026-11-23T18:56:30Z	false	false	Check your Kubernetes changes before they hit the cluster
+kubeguard/guard	619	2026-10-28T21:27:13Z	false	false	🔑 Kubernetes Authentication & Authorization WebHook Server
+digitalocean/do-agent	619	2026-11-04T09:51:35Z	false	false	Collects system metrics from DigitalOcean Droplets
+aws-containers/retail-store-sample-app	618	2026-11-14T07:47:01Z	false	false	💼 Sample application for demonstrating container platforms and related technology
+hofstadter-io/hof	617	2026-05-05T04:22:15Z	false	false	A developer experience centered on CUE. Unifies schemas, data models, deterministic and agentic code generation, workflow and task engine, dagger powered environments, coding assistant, and vscode extension; woven together on the CUE lattice. Squint harder if you can't see the cube :]
+burningalchemist/sql_exporter	609	2026-11-16T15:10:56Z	false	false	Database-agnostic SQL Exporter for Prometheus
+onexstack/onex	601	2026-09-09T14:25:06Z	false	false	高质量、易维护、高扩展的企业级 Go 项目+ 云原生项目开发脚手架
+tektoncd/triggers	594	2026-11-25T10:55:42Z	false	false	Event triggering with Tekton!
+scionproto/scion	588	2026-11-23T16:17:12Z	false	false	SCION Internet Architecture
+grafana/dskit	588	2026-11-25T03:36:03Z	false	false	Distributed systems kit
+okx/exchain	582	2026-01-31T03:07:24Z	false	false	⛓️ EVM & Wasm $ IBC-compatible, OKTC is a L1 blockchain network built on top of Cosmos SDK that aims for optimal interoperability and performance ✨
+moov-io/ach	573	2026-11-25T06:29:12Z	false	false	ACH implements a reader, writer, and validator for Automated Clearing House (ACH) files. The HTTP server is available in a Docker image and the Go package is available.
+celestiaorg/celestia-core	551	2026-11-25T13:07:03Z	false	false	A fork of CometBFT
+strukturag/nextcloud-spreed-signaling	539	2026-11-24T07:37:08Z	false	false	Standalone signaling server for Nextcloud Talk.
+VictoriaMetrics/VictoriaTraces	526	2026-11-20T13:38:50Z	false	false	Fast and easy to use database for traces, which can efficiently handle terabytes of trace spans.
+lwolf/kube-cleanup-operator	524	2026-07-02T12:50:22Z	false	false	Kubernetes Operator to automatically delete completed Jobs and their Pods
+WeBankFinTech/Prophecis	512	2026-09-24T08:17:09Z	false	false	Prophecis is a one-stop cloud native machine learning platform.
+movio/bramble	512	2026-11-23T21:12:04Z	false	false	A federated GraphQL API gateway
+TheLunarCompany/lunar	508	2026-11-25T13:22:27Z	false	false	lunar.dev: Agent native MCP Gateway for governance and security
+postfinance/kubenurse	502	2026-11-24T05:20:28Z	false	false	Kubernetes network monitoring
+leptonai/gpud	498	2026-11-25T08:46:25Z	false	false	GPUd automates monitoring, diagnostics, and issue identification for GPUs
+zsais/go-gin-prometheus	485	2026-11-08T04:34:43Z	false	false	Gin Web Framework Prometheus metrics exporter
+llm-d/llm-d-router	481	2026-11-25T12:01:47Z	false	false	llm-d Router: The intelligent entry point for inference requests
+traPtitech/traQ	479	2026-11-25T04:12:33Z	false	false	traQ - traP Internal Messenger Application Backend
+pingcap/tiflow	465	2026-11-25T08:59:25Z	false	false	This repo maintains DM (a data migration platform) and TiCDC (change data capture for TiDB)
+Kava-Labs/kava	464	2026-01-23T17:06:46Z	false	false	DeFi for Crypto.
+openshift/console	460	2026-11-25T02:36:05Z	false	false	OpenShift Cluster Console UI
+labstack/echox	439	2026-11-23T23:25:59Z	false	false	Echo cookbook and website
+Sidiora-Labs/paxeer-monorepo	436	2026-11-25T13:19:27Z	false	false	Paxeer X is a Distributed HyperState Machine for payments, code execution and intent routing. Designed for Machines and the Users operating them. 
+mulgadc/spinifex	436	2026-11-25T12:32:23Z	false	false	Open-source, AWS-compatible cloud for bare-metal, edge and on-premise. Run existing AWS CLI, SDK and Terraform workflows against EC2, EBS, S3, VPC, IAM, EKS and RDS on your own servers.
+arvados/arvados	422	2026-11-15T10:07:37Z	false	false	An open source platform for managing and analyzing biomedical big data
+zalando-incubator/kube-ingress-aws-controller	393	2026-11-17T15:40:36Z	false	false	Configures AWS Load Balancers according to Kubernetes Ingress resources
+QubitProducts/exporter_exporter	384	2026-02-18T15:39:38Z	false	false	A reverse proxy designed for Prometheus exporters
+kernel/hypeman	383	2026-11-25T03:13:43Z	false	false	A multi-hypervisor VM runtime for OCI images, supporting Cloud Hypervisor, Firecracker, QEMU, and Apple Virtualization.framework.
+dennis-tra/nebula	379	2026-10-06T19:49:20Z	false	false	🌌  An agnostic network crawler exposing comprehensive peer information and network topology information.
+oxia-db/oxia	378	2026-11-15T07:51:37Z	false	false	Oxia - Metadata store and coordination system
+markusressel/fan2go	374	2026-11-24T04:55:56Z	false	false	A simple daemon providing dynamic fan speed control based on temperature sensors.
+tikv/client-go	364	2026-11-25T07:47:25Z	false	false	Go client for TiKV
+evstack/ev-node	362	2026-11-25T08:40:52Z	false	false	A modular framework for building performant networks, pushing the boundary of today in order to build the apps of tomorrow. 
+kalbasit/ncps	356	2026-11-23T17:30:47Z	false	false	Nix binary cache proxy service -- with local caching and signing.
+dsx-ai-factory/infra-controller	351	2026-11-25T13:20:42Z	false	false	NVIDIA Infra Controller - Hardware Lifecycle Management and multitenant networking
+fosrl/gerbil	348	2026-11-24T21:04:04Z	false	false	A simple WireGuard interface management server for Pangolin
+boringcomputers/nehemiah	348	2026-09-19T21:35:46Z	false	false	On-demand Linux computers you can hand to an AI — real Firecracker microVMs with a browser, terminal, coding agents, and an AI that drives them.
+Hucaru/Valhalla	346	2026-03-31T15:12:11Z	false	false	A Golang MapleStory (v28) server
+flanksource/canary-checker	346	2026-11-25T12:13:27Z	false	false	Kubernetes Native Health Check Platform
+theopenlane/core	340	2026-11-25T01:46:21Z	false	false	Open source compliance automation for SOC 2, GDPR, ISO27001, NIST 800-53, and more
+OpenAyame/ayame	337	2026-11-25T07:49:32Z	false	false	WebRTC Signaling Server Ayame
+devaccuracy/ledgerforge	325	2026-10-16T14:24:54Z	false	false	The ledger for AI-native money movement. An open-source double-entry ledger for wallets, payouts, marketplaces and billing, with exact integer money, a verifiable audit chain, server-enforced spending limits and approvals for AI agents, and an MCP server. Apache 2.0.
+FiloSottile/sunlight	324	2026-11-18T19:47:41Z	false	false	A Certificate Transparency log implementation and monitoring API designed for scalability, ease of operation, and reduced cost.
+DoWithLogic/golang-clean-architecture	302	2026-07-05T15:49:11Z	false	false	implementation clean architecture with SOLID Principles
+iotaledger/wasp-legacy	283	2026-11-24T23:39:55Z	false	false	Node for IOTA Smart Contracts 
+edgelesssys/marblerun	283	2026-11-23T03:00:08Z	false	false	MarbleRun is the control plane for confidential computing. Deploy, scale, and verify your confidential microservices on vanilla Kubernetes. 100% Go, 100% cloud native, 100% confidential.
+speakeasy-api/gram	279	2026-11-25T13:10:46Z	false	false	The AI control plane for every agent in your enterprise, built around an enterprise-grade MCP gateway. Give each team one governed path to its MCP servers, provisioned by role from the IdP you already run, with security policy enforced on every action.
+prometheus/collectd_exporter	269	2026-11-20T10:55:19Z	false	false	A server that accepts collectd stats via HTTP POST and exports them via HTTP for Prometheus consumption
+openshift/cluster-monitoring-operator	267	2026-11-23T18:44:30Z	false	false	Manage the OpenShift monitoring stack
+dadrus/heimdall	266	2026-11-25T05:04:22Z	false	false	A cloud native Identity Aware Proxy and Access Control Decision service
+containerd/nydus-snapshotter	264	2026-11-19T11:01:39Z	false	false	A containerd snapshotter with data deduplication and lazy loading in P2P fashion
+flashbots/mempool-dumpster	263	2026-11-19T16:24:36Z	false	false	Dump all the mempool transactions 🗑️ ♻️ (in Parquet + CSV)
+raystack/meteor	243	2026-07-22T19:06:14Z	false	false	Meteor extracts structured context from across your systems and delivers it to power your   organization's context graph and AI agents.
+grafana/tns	241	2026-11-24T23:03:55Z	false	false	Observability Demo App 
+exaring/otelpgx	231	2026-10-08T09:33:42Z	false	false	OpenTelemetry Tracing instrumentation for PostgreSQL
+grafana/synthetic-monitoring-agent	227	2026-11-25T07:52:49Z	false	false	Synthetic Monitoring agent
+rabbitmq/rabbitmq-stream-go-client	220	2026-11-23T20:32:39Z	false	false	A  client library for RabbitMQ streams
+alphagov/router	219	2026-11-18T10:29:57Z	false	false	HTTP router in front of GOV.UK to proxy to backend servers on a single domain.
+minotar/imgd	216	2026-09-29T16:35:51Z	false	false	Minotar is a global avatar service that pulls your head off of your Minecraft.net skin, and allows it for use on several thousand sites. 
+flashbots/rpc-endpoint	216	2026-05-05T02:59:26Z	false	false	Flashbots RPC endpoint, to be used with wallets (eg. MetaMask)
+dsx-ai-factory/topograph	212	2026-11-24T23:48:37Z	false	false	A toolkit for discovering cluster network topology.
+intel/xpumanager	211	2026-11-19T19:58:27Z	false	false	
+PerpetualSoftware/pad	210	2026-11-25T13:15:52Z	false	false	Project Management for the agent era
+labstack/echo-contrib	210	2026-10-01T22:30:04Z	false	false	Echo community contribution
+SaiDotFun/nibiru	206	2026-11-22T20:51:32Z	false	false	The breakthrough smart contract platform ushering in the next era of money. Nibiru powers an ecosystem of dApps including perps, RWAs, and more.
+zeta-chain/node	203	2026-11-17T17:53:02Z	false	false	ZetaChain’s blockchain node and an observer validator client
+buildbarn/bb-storage	200	2026-11-25T13:00:48Z	false	false	Storage daemon, capable of storing data for the Remote Execution protocol

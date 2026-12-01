@@ -1,11 +1,16 @@
 package main
 
 import (
+	"bufio"
 	"errors"
+	"fmt"
+	"go/version"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -36,32 +41,97 @@ func testHandler(w http.ResponseWriter, r *http.Request) {
 }
 `
 
-func TestCommand(t *testing.T) {
-	bin := filepath.Join(t.TempDir(), "cardinalint")
-	if out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput(); err != nil {
-		t.Fatalf("%v\n%s", err, out)
+const wSrc = `package w
+
+import "example.com/m/v"
+
+func F() { v.F() }
+`
+
+const vSrc = `package v
+
+import (
+	"net/http"
+
+	"github.com/prometheus/client_golang/prometheus"
+)
+
+var requests *prometheus.CounterVec
+
+func F() {}
+
+func handler(w http.ResponseWriter, r *http.Request) {
+	requests.WithLabelValues(r.URL.Path).Inc()
+}
+`
+
+var bin string // the command
+
+func TestMain(m *testing.M) {
+	dir, err := os.MkdirTemp("", "cardinalint")
+	if err != nil {
+		panic(err)
 	}
+	bin = filepath.Join(dir, "cardinalint")
+	out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%v\n%s", err, out)
+		os.Exit(1)
+	}
+	code := m.Run()
+	os.RemoveAll(dir)
+	os.Exit(code)
+}
+
+// module writes a module that uses the stub of client_golang.
+func module(t *testing.T, files map[string]string) string {
+	t.Helper()
 	dir := t.TempDir()
 	stub := filepath.Join(dir, "client_golang")
 	if err := os.CopyFS(stub, os.DirFS("../../testdata/src/github.com/prometheus/client_golang")); err != nil {
 		t.Fatal(err)
 	}
-	for name, text := range map[string]string{
-		"go.mod": "module example.com/m\n\ngo 1.26\n\nrequire github.com/prometheus/client_golang v0.0.0\n\n" +
-			"replace github.com/prometheus/client_golang => ./client_golang\n",
-		"client_golang/go.mod": "module github.com/prometheus/client_golang\n\ngo 1.26\n",
-		"p/p.go":               src,
-		"p/p_test.go":          testSrc,
-		"clean/clean.go":       "package clean\n",
-		"broken/broken.go":     "package broken\n\nvar x int = undefined\n",
-	} {
-		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+	write := func(name, text string) {
+		name = filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(name), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
+		if err := os.WriteFile(name, []byte(text), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
+	write("go.mod", "module example.com/m\n\ngo 1.26\n\nrequire github.com/prometheus/client_golang v0.0.0\n\n"+
+		"replace github.com/prometheus/client_golang => ./client_golang\n")
+	write("client_golang/go.mod", "module github.com/prometheus/client_golang\n\ngo 1.26\n")
+	for name, text := range files {
+		write(name, text)
+	}
+	return dir
+}
+
+// output runs a command in dir and returns its output and exit code.
+func output(t *testing.T, dir string, args ...string) (string, int) {
+	t.Helper()
+	cmd := exec.Command(args[0], args[1:]...)
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOPROXY=off")
+	out, err := cmd.CombinedOutput()
+	if ee, ok := errors.AsType[*exec.ExitError](err); ok {
+		return string(out), ee.ExitCode()
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(out), 0
+}
+
+func TestCommand(t *testing.T) {
+	dir := module(t, map[string]string{
+		"p/p.go":           src,
+		"p/p_test.go":      testSrc,
+		"clean/clean.go":   "package clean\n",
+		"broken/broken.go": "package broken\n\nvar x int = undefined\n",
+	})
 	const path = "p.go:14:"
 	const host = "p.go:15:"
 	for _, tc := range []struct {
@@ -75,32 +145,190 @@ func TestCommand(t *testing.T) {
 		{"./clean", 0, nil, []string{".go:"}},
 		{"./clean ./p", 1, []string{path}, nil},
 		{"./broken", 1, []string{"undefined"}, nil},
-		{"-sinks=bad ./p", 1, []string{"bad"}, nil},
 		{"", 2, []string{"Usage"}, nil},
-		{"-help", 2, []string{"Usage"}, nil},
+		{"-help", 2, []string{"Usage", "-sinks", "argIndex", "//cardinalint:ignore <reason>"}, []string{"go doc"}},
 	} {
-		cmd := exec.Command(bin, strings.Fields(tc.args)...)
-		cmd.Dir = dir
-		cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOPROXY=off")
-		out, err := cmd.CombinedOutput()
-		exit := 0
-		if ee, ok := errors.AsType[*exec.ExitError](err); ok {
-			exit = ee.ExitCode()
-		} else if err != nil {
-			t.Fatal(err)
-		}
+		out, exit := output(t, dir, append([]string{bin}, strings.Fields(tc.args)...)...)
 		if exit != tc.exit {
 			t.Errorf("%q: exit %d, want %d\n%s", tc.args, exit, tc.exit, out)
 		}
 		for _, w := range tc.want {
-			if !strings.Contains(string(out), w) {
+			if !strings.Contains(out, w) {
 				t.Errorf("%q: no %q in\n%s", tc.args, w, out)
 			}
 		}
 		for _, n := range tc.not {
-			if strings.Contains(string(out), n) {
+			if strings.Contains(out, n) {
 				t.Errorf("%q: unexpected %q in\n%s", tc.args, n, out)
 			}
 		}
+	}
+}
+
+// A package analyzed for an importer first must still be reported when it
+// is named itself.
+func TestDependencyFirst(t *testing.T) {
+	out, err := exec.Command("go", "env", "GOVERSION").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v := strings.Fields(string(out))[0]; version.IsValid(v) && version.Compare(v, "go1.26.10") < 0 {
+		t.Skip(v + " is too old")
+	}
+	dir := module(t, map[string]string{"v/v.go": vSrc, "w/w.go": wSrc})
+	if out, exit := output(t, dir, bin, "./w"); exit != 0 || out != "" {
+		t.Errorf("./w: exit %d\n%s", exit, out)
+	}
+	if out, exit := output(t, dir, bin, "./v"); exit != 1 || !strings.Contains(out, "v.go:14:") {
+		t.Errorf("./v: exit %d\n%s", exit, out)
+	}
+}
+
+func TestVetTool(t *testing.T) {
+	dir := module(t, map[string]string{"p/p.go": src})
+	out, exit := output(t, dir, "go", "vet", "-vettool="+bin, "-json", "-sinks=example.com/m/p.wrapper:0", "./p")
+	if exit != 0 || !strings.Contains(out, `"cardinalint"`) || !strings.Contains(out, "p.go:15:") {
+		t.Errorf("exit %d\n%s", exit, out)
+	}
+}
+
+// fakeGo puts a go command first on PATH: go env prints the version, and
+// anything else runs the shell code.
+func fakeGo(t *testing.T, version, code string) {
+	t.Helper()
+	t.Setenv("FAKE_GOVERSION", version)
+	fakeGoScript(t, "if [ \"$1\" = env ]; then echo \"$FAKE_GOVERSION\"; exit; fi\n"+code+"\n")
+}
+
+func fakeGoScript(t *testing.T, script string) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("needs a shell")
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "go"), []byte("#!/bin/sh\n"+script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+}
+
+const vet = `echo "ran $*"; exit 3`
+
+func TestGoVersion(t *testing.T) {
+	fakeGo(t, "", vet)
+	built := strings.Fields(runtime.Version())[0]
+	tooOld, tooNew := "needs go1.26.10 or newer", "reinstall cardinalint with"
+	for _, tc := range []struct{ version, want string }{
+		{"go1.25.12", tooOld},
+		{"go1.26.0", tooOld},
+		{"go1.26rc1", tooOld},
+		{"go1.26.9", tooOld},
+		{"go1.26.9 X:nodwarf5", tooOld},
+		{"go1.26.9-custom", tooOld},
+		{"go1.26.10", ""},
+		{"go1.26.10 X:nodwarf5", ""},
+		{"go1.26.10-custom", ""},
+		{version.Lang(built) + ".99", ""},
+		{"go1.99rc1", tooNew},
+		{"go1.99.0", tooNew},
+		{"go1.99-devel_0123456 Mon Jan 1 00:00:00 2029 +0000", tooNew},
+		{"devel go1.99-0123456 Mon Jan 1 00:00:00 2029 +0000", ""},
+		{"custom", ""},
+	} {
+		t.Run(tc.version, func(t *testing.T) {
+			t.Setenv("FAKE_GOVERSION", tc.version)
+			out, exit := output(t, t.TempDir(), bin, "./p")
+			if tc.want == "" {
+				if want := "ran vet -vettool=" + bin + " ./p\n"; exit != 3 || out != want {
+					t.Errorf("exit %d, want 3 and %s\n%s", exit, want, out)
+				}
+				return
+			}
+			found := strings.Fields(tc.version)[0]
+			if exit != 2 || strings.Count(out, "\n") != 1 || !strings.Contains(out, found) || !strings.Contains(out, tc.want) {
+				t.Errorf("exit %d, want 2 and one line with %q and %q\n%s", exit, found, tc.want, out)
+			}
+			if tc.want == tooNew && !strings.Contains(out, built) {
+				t.Errorf("no %q in\n%s", built, out)
+			}
+		})
+	}
+}
+
+// The go command's own error and exit code are passed on.
+func TestGoEnvFails(t *testing.T) {
+	fakeGoScript(t, "echo no toolchain >&2; exit 4\n")
+	if out, exit := output(t, t.TempDir(), bin, "./p"); exit != 4 || out != "no toolchain\n" {
+		t.Errorf("exit %d\n%s", exit, out)
+	}
+}
+
+func TestSpaceInPath(t *testing.T) {
+	spaced := filepath.Join(t.TempDir(), "sp ace", "cardinalint")
+	if err := os.CopyFS(filepath.Dir(spaced), os.DirFS(filepath.Dir(bin))); err != nil {
+		t.Fatal(err)
+	}
+	out, exit := output(t, module(t, map[string]string{"p/p.go": src}), spaced, "./p")
+	if exit != 2 || strings.Count(out, "\n") != 1 || !strings.Contains(out, "sp ace") || !strings.Contains(out, "space in its path") {
+		t.Errorf("exit %d\n%s", exit, out)
+	}
+}
+
+func TestBadSinks(t *testing.T) {
+	fakeGo(t, "go1.26.10", vet)
+	dir := t.TempDir()
+	for _, args := range [][]string{
+		{"-sinks=bad", "./p"},
+		{"--sinks=bad", "./p"},
+		{"-sinks", "bad", "./p"},
+		{"-json", "--sinks", "bad", "./p"},
+	} {
+		out, exit := output(t, dir, append([]string{bin}, args...)...)
+		if exit != 2 || strings.Count(out, "\n") != 1 || !strings.Contains(out, `"bad"`) {
+			t.Errorf("%q: exit %d\n%s", args, exit, out)
+		}
+	}
+	for _, args := range [][]string{
+		{"-sinks=a/b.F:0", "./p"},
+		{"--sinks", "a/b.F:0", "./p"},
+		{"-sinks=", "./p"},
+		{"./p", "-sinks"},
+		{"--", "-sinks=bad"},
+	} {
+		out, exit := output(t, dir, append([]string{bin}, args...)...)
+		if want := "ran vet -vettool=" + bin + " " + strings.Join(args, " ") + "\n"; exit != 3 || out != want {
+			t.Errorf("%q: exit %d, want 3 and %s\n%s", args, exit, want, out)
+		}
+	}
+}
+
+// Stopping the command stops go vet.
+func TestTerminate(t *testing.T) {
+	fakeGo(t, "go1.26.10", "echo $$; exec sleep 60")
+	cmd := exec.Command(bin, "./p")
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	var pid int
+	if _, err := fmt.Fscan(bufio.NewReader(stdout), &pid); err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Process.Signal(syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Wait(); err == nil {
+		t.Error("exit 0 after SIGTERM")
+	}
+	vet, err := os.FindProcess(pid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if vet.Signal(syscall.Signal(0)) == nil {
+		t.Error("go vet is still running")
+		vet.Kill()
 	}
 }

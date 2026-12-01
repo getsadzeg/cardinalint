@@ -1,6 +1,7 @@
 package cardinalint_test
 
 import (
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -161,7 +162,7 @@ var requests = prometheus.NewCounterVec(prometheus.CounterOpts{Name: "r"}, []str
 
 func handler(w http.ResponseWriter, r *http.Request) {
 `
-	for _, tc := range []struct{ name, above, same, reports string }{
+	tests := []struct{ name, above, same, reports string }{
 		{"none", "", "", "warning"},
 		{"reason", "//cardinalint:ignore fixed by the proxy", "", ""},
 		{"reason on the same line", "", "//cardinalint:ignore fixed by the proxy", ""},
@@ -171,38 +172,62 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		{"other directive", "//cardinalint:ignored fixed by the proxy", "", "warning"},
 		{"not a directive", "// cardinalint:ignore fixed by the proxy", "", "warning"},
 		{"below", "", "\n//cardinalint:ignore fixed by the proxy", "warning"},
-	} {
+		{"block comment", "/*cardinalint:ignore fixed by the proxy*/", "", "warning"},
+		{"after a block comment", "", "/* a */ //cardinalint:ignore fixed by the proxy", ""},
+		{"block comment above", "//cardinalint:ignore fixed by the proxy\n/* two\nlines */", "", ""},
+		{"block comment in front", "//cardinalint:ignore for the next line\n/* a */ requests.WithLabelValues(\"x\").Inc()", "", "warning"},
+		{"blank line", "//cardinalint:ignore fixed by the proxy\n", "", "warning"},
+		{"above of two on a line", "//cardinalint:ignore the first\nrequests.WithLabelValues(\"x\").Inc(); requests.WithLabelValues(r.Host).Inc()", "", "warning warning"},
+		{"end of two on a line", "requests.WithLabelValues(r.Host).Inc();", "; requests.WithLabelValues(\"x\").Inc() //cardinalint:ignore the last", "warning warning"},
+		{"one-line body", "func() { requests.WithLabelValues(r.Host).Inc() }() //cardinalint:ignore the call", "//cardinalint:ignore fixed by the proxy", "warning"},
+		{"label with an empty statement", "//cardinalint:ignore the label\n{ goto a; a: }", "", "warning"},
+		{"line directive between", "//cardinalint:ignore fixed by the proxy\n//line gen.y:50", "", ""},
+		{"line directive hides a gap", "//cardinalint:ignore too far\n\n//line p.go:14", "", "warning"},
+		{"CRLF", "//cardinalint:ignore fixed by the proxy\r", "\r", ""},
+		{"CRLF and no reason", "//cardinalint:ignore\r", "\r", "reason warning"},
+		{"CRLF and a longer comment", "//cardinalint:ignore fixed by the proxy\r\n// always\r", "\r", ""},
+	}
+	const stub = "github.com/prometheus/client_golang/prometheus/prometheus.go"
+	b, err := os.ReadFile(filepath.Join(analysistest.TestData(), "src", stub))
+	if err != nil {
+		t.Fatal(err)
+	}
+	files := map[string]string{stub: string(b)}
+	var pkgs []string
+	for i, tc := range tests {
+		pkg := fmt.Sprintf("p%d", i)
+		pkgs = append(pkgs, pkg)
+		src := head + tc.above + "\n\trequests.WithLabelValues(r.Host).Inc() " + tc.same + "\n}\n"
+		files[pkg+"/p.go"] = src
+		// The same lines of another file.
+		files[pkg+"/q.go"] = "package p\n" + strings.Repeat("//cardinalint:ignore not for p.go\n", strings.Count(src, "\n"))
+	}
+	dir, cleanup, err := analysistest.WriteFiles(files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+	got := map[string][]string{}
+	analyzed := map[string]bool{}
+	for _, res := range analysistest.Run(ignoreErrors{}, dir, cardinalint.Analyzer, pkgs...) {
+		pkg := res.Pass.Pkg.Path()
+		analyzed[pkg] = true
+		for _, d := range res.Diagnostics {
+			report := "warning"
+			if strings.Contains(d.Message, "needs a reason") {
+				report = "reason"
+			}
+			got[pkg] = append(got[pkg], report)
+		}
+	}
+	for i, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			src := head + tc.above + "\n\trequests.WithLabelValues(r.Host).Inc() " + tc.same + "\n}\n"
-			files := map[string]string{
-				"p/p.go": src,
-				// The same lines of another file.
-				"p/q.go": "package p\n" + strings.Repeat("//cardinalint:ignore not for p.go\n", strings.Count(src, "\n")),
+			if !analyzed[pkgs[i]] {
+				t.Fatal("not analyzed")
 			}
-			const stub = "github.com/prometheus/client_golang/prometheus/prometheus.go"
-			b, err := os.ReadFile(filepath.Join(analysistest.TestData(), "src", stub))
-			if err != nil {
-				t.Fatal(err)
-			}
-			files[stub] = string(b)
-			dir, cleanup, err := analysistest.WriteFiles(files)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer cleanup()
-			var got []string
-			for _, res := range analysistest.Run(ignoreErrors{}, dir, cardinalint.Analyzer, "p") {
-				for _, d := range res.Diagnostics {
-					if strings.Contains(d.Message, "needs a reason") {
-						got = append(got, "reason")
-					} else {
-						got = append(got, "warning")
-					}
-				}
-			}
-			slices.Sort(got)
-			if strings.Join(got, " ") != tc.reports {
-				t.Errorf("reports %q, want %q", strings.Join(got, " "), tc.reports)
+			slices.Sort(got[pkgs[i]])
+			if reports := strings.Join(got[pkgs[i]], " "); reports != tc.reports {
+				t.Errorf("reports %q, want %q", reports, tc.reports)
 			}
 		})
 	}

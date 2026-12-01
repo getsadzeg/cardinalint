@@ -3,6 +3,8 @@
 package cardinalint
 
 import (
+	"go/ast"
+	"go/token"
 	"strings"
 
 	"golang.org/x/tools/go/analysis"
@@ -17,8 +19,11 @@ methods, OTel metric attributes, and -sinks wrappers).
 
 Test files are not read.
 
-A finding is suppressed by "//cardinalint:ignore <reason>" on the line of
-the call or the line above it. A directive without a reason does not
+A "//cardinalint:ignore <reason>" comment suppresses the findings in one
+statement or declaration: the one it is in or trails, or else, on a line of
+its own, the one that starts right below it. Bodies (of if, for, switch
+and functions, also function literals) and the members of a grouped
+declaration need their own comments. A directive without a reason does not
 suppress and is reported.`
 
 const sinksUsage = "comma-separated wrapper sinks, each " + sinksFormat +
@@ -67,13 +72,9 @@ func newAnalyzer(sinks *sinkConfig) *analysis.Analyzer {
 // report reports the findings that no //cardinalint:ignore directive
 // suppresses, and each directive that lacks a reason.
 func report(pass *analysis.Pass, findings []finding) {
-	ignored := ignoredLines(pass)
+	stmts, ignored := ignoredStmts(pass)
 	for _, f := range findings {
-		if inTestFile(pass.Fset, f.pos) {
-			continue
-		}
-		p := pass.Fset.Position(f.pos)
-		if ignored[fileLine{p.Filename, p.Line}] || ignored[fileLine{p.Filename, p.Line - 1}] {
+		if inTestFile(pass.Fset, f.pos) || ignored[stmts.at(f.pos).stmt] {
 			continue
 		}
 		pass.Report(analysis.Diagnostic{Pos: f.pos, Message: f.message})
@@ -82,19 +83,17 @@ func report(pass *analysis.Pass, findings []finding) {
 
 const ignoreDirective = "//cardinalint:ignore"
 
-type fileLine struct {
-	file string
-	line int
-}
-
-// ignoredLines returns the lines that hold a //cardinalint:ignore
-// directive with a reason, and reports directives without one.
-func ignoredLines(pass *analysis.Pass) map[fileLine]bool {
-	out := map[fileLine]bool{}
+// ignoredStmts returns the statements that //cardinalint:ignore directives
+// with a reason cover, with the regions of their files, and reports
+// directives without one.
+func ignoredStmts(pass *analysis.Pass) (regions, map[ast.Node]bool) {
+	var all regions
+	ignored := map[ast.Node]bool{}
 	for _, f := range pass.Files {
 		if inTestFile(pass.Fset, f.FileStart) {
 			continue
 		}
+		var rs regions
 		for _, cg := range f.Comments {
 			for _, c := range cg.List {
 				reason, ok := strings.CutPrefix(c.Text, ignoreDirective)
@@ -108,12 +107,117 @@ func ignoredLines(pass *analysis.Pass) map[fileLine]bool {
 					})
 					continue
 				}
-				p := pass.Fset.Position(c.Pos())
-				out[fileLine{p.Filename, p.Line}] = true
+				if rs == nil {
+					rs = fileRegions(f)
+				}
+				if stmt := rs.covered(pass.Fset, cg, c); stmt != nil {
+					ignored[stmt] = true
+				}
 			}
 		}
+		all = append(all, rs...)
 	}
-	return out
+	return all, ignored
 }
 
 func startsWithSpace(s string) bool { return s[0] == ' ' || s[0] == '\t' }
+
+// A region is the extent [from, to) of a statement or declaration, or of
+// the inside of a block, between the statements it holds (stmt is nil).
+type region struct {
+	from, to token.Pos
+	stmt     ast.Node
+}
+
+func (r region) holds(pos token.Pos) bool { return r.from <= pos && pos < r.to }
+
+// regions are in an order where inner regions follow the outer ones.
+type regions []region
+
+// fileRegions returns the regions of f. A clause of a switch or select is a
+// statement up to its colon; what follows are statements of the switch.
+func fileRegions(f *ast.File) regions {
+	rs := regions{{f.Name.End(), f.FileEnd, nil}}
+	stmt := func(n ast.Node) { rs = append(rs, region{n.Pos(), n.End(), n}) }
+	stmts := func(list []ast.Stmt) {
+		for _, s := range list {
+			switch s := s.(type) {
+			case *ast.CaseClause:
+				rs = append(rs, region{s.Pos(), s.Colon + 1, s})
+			case *ast.CommClause:
+				rs = append(rs, region{s.Pos(), s.Colon + 1, s})
+			default:
+				stmt(s)
+			}
+		}
+	}
+	ast.Inspect(f, func(n ast.Node) bool {
+		switch n := n.(type) {
+		case *ast.File:
+			for _, d := range n.Decls {
+				stmt(d)
+			}
+		case *ast.GenDecl:
+			if n.Lparen.IsValid() {
+				rs = append(rs, region{n.Lparen + 1, n.Rparen, nil})
+				for _, s := range n.Specs {
+					stmt(s)
+				}
+			}
+		case *ast.BlockStmt:
+			rs = append(rs, region{n.Lbrace + 1, n.Rbrace, nil})
+			stmts(n.List)
+		case *ast.CaseClause:
+			stmts(n.Body)
+		case *ast.CommClause:
+			stmts(n.Body)
+		case *ast.IfStmt:
+			if elseIf, ok := n.Else.(*ast.IfStmt); ok {
+				stmt(elseIf)
+			}
+		}
+		return true
+	})
+	return rs
+}
+
+// at returns the innermost region that holds pos.
+func (rs regions) at(pos token.Pos) region {
+	var in region
+	for _, r := range rs {
+		if r.holds(pos) {
+			in = r
+		}
+	}
+	return in
+}
+
+// covered returns the statement that the directive c in cg covers, or nil.
+func (rs regions) covered(fset *token.FileSet, cg *ast.CommentGroup, c *ast.Comment) ast.Node {
+	in := rs.at(c.Pos())
+	if in.stmt != nil || in.to == token.NoPos {
+		return in.stmt
+	}
+	// The comment is between statements: find the end of the code in front
+	// of it and the statement after it.
+	before := in.from - 1 // such as an opening brace
+	var next region
+	for _, r := range rs {
+		if r.stmt == nil || !in.holds(r.from) {
+			continue
+		}
+		if r.to <= c.Pos() {
+			before = max(before, r.to-1)
+		} else if r.from > c.Pos() && (next.stmt == nil || r.from < next.from) {
+			next = r
+		}
+	}
+	line := func(pos token.Pos) int { return fset.PositionFor(pos, false).Line }
+	switch {
+	case line(before) == line(c.Pos()):
+		return rs.at(before).stmt
+	case next.stmt != nil && line(next.from) <= line(cg.End())+1:
+		return next.stmt
+	}
+	return nil
+}

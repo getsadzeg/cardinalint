@@ -1,6 +1,7 @@
-// Package suppression covers //cardinalint:ignore <reason>. On the sink line
-// or the line above, it suppresses the report. Without a reason it does not
-// suppress, and the directive itself is reported.
+// Package suppression covers //cardinalint:ignore <reason>. It suppresses
+// the reports in the statement it is in, or else in the one that starts right
+// below it. Without a reason it does not suppress, and the directive itself is
+// reported.
 package suppression
 
 import (

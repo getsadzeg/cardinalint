@@ -25,6 +25,7 @@ type RecordOption interface {
 type MeasurementOption interface {
 	AddOption
 	RecordOption
+	ObserveOption
 }
 
 type attrOpt struct{ set attribute.Set }
@@ -67,4 +68,41 @@ type Float64HistogramOption interface{}
 type Meter interface {
 	Int64Counter(name string, options ...Int64CounterOption) (Int64Counter, error)
 	Float64Histogram(name string, options ...Float64HistogramOption) (Float64Histogram, error)
+}
+
+type Float64UpDownCounter interface {
+	Add(ctx context.Context, incr float64, options ...AddOption)
+}
+
+type Int64Gauge interface {
+	Record(ctx context.Context, value int64, options ...RecordOption)
+}
+
+type Float64Gauge interface {
+	Record(ctx context.Context, value float64, options ...RecordOption)
+}
+
+type ObserveConfig struct{ attrs attribute.Set }
+
+type ObserveOption interface {
+	applyObserve(ObserveConfig) ObserveConfig
+}
+
+func (o attrOpt) applyObserve(c ObserveConfig) ObserveConfig { c.attrs = o.set; return c }
+
+type Int64Observable interface{ int64Observable() }
+
+type Float64Observable interface{ float64Observable() }
+
+type Int64Observer interface {
+	Observe(value int64, options ...ObserveOption)
+}
+
+type Float64Observer interface {
+	Observe(value float64, options ...ObserveOption)
+}
+
+type Observer interface {
+	ObserveFloat64(obsrv Float64Observable, value float64, opts ...ObserveOption)
+	ObserveInt64(obsrv Int64Observable, value int64, opts ...ObserveOption)
 }

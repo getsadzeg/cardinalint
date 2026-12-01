@@ -22,4 +22,6 @@ func Bool(k string, v bool) KeyValue { return KeyValue{Key: Key(k)} }
 
 func (k Key) String(v string) KeyValue { return KeyValue{Key: k, Value: Value{s: v}} }
 
+func StringValue(v string) Value { return Value{s: v} }
+
 func NewSet(kvs ...KeyValue) Set { return Set{kvs: kvs} }

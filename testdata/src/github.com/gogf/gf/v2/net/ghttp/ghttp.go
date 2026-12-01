@@ -67,3 +67,12 @@ func (r *Request) GetRouterMap() map[string]string { return r.routerMap }
 
 // GetRouter retrieves and returns the router value with given key name `key`.
 func (r *Request) GetRouter(key string, def ...any) *gvar.Var { return gvar.New(r.routerMap[key]) }
+
+// GetUrl returns current URL of this request.
+func (r *Request) GetUrl() string { return "" }
+
+// GetReferer returns referer of this request.
+func (r *Request) GetReferer() string { return r.Header.Get("Referer") }
+
+// GetSchema returns the schema of this request ("http" or "https").
+func (r *Request) GetSchema() string { return "http" }

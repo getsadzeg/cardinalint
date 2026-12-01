@@ -28,3 +28,6 @@ func FromOutgoingContext(ctx context.Context) (MD, bool) { return nil, false }
 
 // NewOutgoingContext creates a new context with outgoing md attached.
 func NewOutgoingContext(ctx context.Context, md MD) context.Context { return ctx }
+
+// Copy returns a copy of md.
+func (md MD) Copy() MD { return md }

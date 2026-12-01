@@ -64,3 +64,12 @@ func unrelatedLocal(w http.ResponseWriter, r *http.Request) {
 	_ = p
 	requests.WithLabelValues(r.Method).Inc()
 }
+
+// The second value reaches the sink in the next iteration.
+func nextIteration(w http.ResponseWriter, r *http.Request) {
+	label := r.Host
+	for i := 0; i < 2; i++ {
+		requests.WithLabelValues(label).Inc() // want `value comes from request Host \(r\.Host\), request URL path \(r\.URL\.Path\)$`
+		label = r.URL.Path
+	}
+}

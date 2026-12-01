@@ -20,7 +20,7 @@ Bounded: route templates, the HTTP method, path parameter names, response header
 
 A func stored in a struct field and called later is tracked: its possible values are all funcs assigned to that field in the package (composite literals, assignments, package-level vars, functional options). Funcs assigned only outside the package are unknown and not reported.
 
-Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls (including calls into a cross-package sink helper). Totals: 278 functions, 198 flagged sink calls, 157 quiet sink calls.
+`TestIgnoreDirective` and `sinks_test.go` hold further cases that a case file can't. Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls (including calls into a cross-package sink helper). Totals: 446 functions, 430 flagged sink calls, 240 quiet sink calls.
 
 ## nethttp: net/http sources (raw: URL.Path, URL.String(), Host, URL.RawPath, RequestURI; bounded: Pattern, Method)
 
@@ -38,6 +38,9 @@ Each line is one function: **flag** = it holds sink calls that must be reported,
 - `nethttp/nethttp.go` `patternMiddleware`: quiet 1
 - `nethttp/nethttp.go` `register`: flag 1, quiet 1
 - `nethttp/nethttp.go` `derived`: flag 1
+- `nethttp/more.go` `urlMethods`: flag 4
+- `nethttp/more.go` `aliases`: flag 1
+- `nethttp/more.go` `pointerAliases`: flag 1
 
 ## gorilla: gorilla/mux (template: CurrentRoute(r).GetPathTemplate())
 
@@ -49,6 +52,7 @@ Each line is one function: **flag** = it holds sink calls that must be reported,
 - `chi/chi.go` `templateMiddleware`: quiet 1
 - `chi/chi.go` `rawMiddleware`: flag 1
 - `chi/chi.go` `rawHost`: flag 1
+- `chi/context.go` `routeContext`: flag 4, quiet 3
 
 ## gin: gin (raw: c.Request.URL.Path/Host; template: c.FullPath())
 
@@ -73,6 +77,11 @@ Each line is one function: **flag** = it holds sink calls that must be reported,
 - `fasthttp/fasthttp.go` `uriPath`: flag 1
 - `fasthttp/fasthttp.go` `method`: quiet 1
 - `fasthttp/fasthttp.go` `middleware`: flag 1, quiet 1
+- `fasthttp/more.go` `uri`: flag 6
+- `fasthttp/more.go` `request`: flag 3
+- `fasthttp/more.go` `header`: flag 7, quiet 1
+- `fasthttp/more.go` `client`: quiet 3
+- `fasthttp/more.go` `transport.RoundTrip`: quiet 2
 
 ## fiber: fiber v2 (raw: Path(), OriginalURL(), Hostname(); Route().Path bounded except in the ErrorHandler)
 
@@ -99,6 +108,12 @@ In the ErrorHandler the value is bounded only where a branch replaced it with a 
 - `fiber/errorcodes.go` `errorHandlerNotNotFound`: flag 1
 - `fiber/errorcodes.go` `errorHandlerAbove404`: flag 1
 - `fiber/contrib.go` `contribMiddleware`: quiet 1
+- `fiber/more.go` `more`: flag 5, quiet 2
+- `fiber/registered.go` `errorHandlers.handle`: flag 1
+- `fiber/registered.go` `errorHandlers.other`: quiet 1
+- `fiber/registered.go` `withClosure`: flag 1
+- `fiber/registered.go` `assigned`: flag 1
+- `fiber/v3.go` `v3`: flag 19, quiet 5
 
 ## gf: gf v2 ghttp (raw: embedded r.URL.Path/r.Host; template: r.Router.Uri, GetServeHandler().Handler.Router.Uri)
 
@@ -106,6 +121,7 @@ In the ErrorHandler the value is bounded only where a branch replaced it with a 
 - `gf/gf.go` `host`: flag 1
 - `gf/gf.go` `routerURI`: quiet 1
 - `gf/gf.go` `serveHandlerURI`: quiet 1
+- `gf/more.go` `accessors`: flag 3, quiet 3
 
 ## pathparams: path parameter values (net/http PathValue, gorilla mux.Vars, chi URLParam, gin Param/Params, echo Param/ParamValues, fiber Params/AllParams, gf GetRouter/GetRouterMap); names and fasthttp UserValue are not sources
 
@@ -131,6 +147,7 @@ In the ErrorHandler the value is bounded only where a branch replaced it with a 
 - `pathparams/gf.go` `gfGetRouter`: flag 1
 - `pathparams/gf.go` `gfGetRouterMap`: flag 1
 - `pathparams/gf.go` `gfRouterMapSize`: quiet 1
+- `pathparams/ginget.go` `ginParamsGet`: flag 1
 
 ## headers: request headers (net/http Header/UserAgent/Referer, gin GetHeader, echo via Request(), fiber Get/GetReqHeaders, fasthttp Request.Header.Peek/UserAgent/Referer, gf GetHeader); response headers and gin c.Get are not
 
@@ -169,6 +186,8 @@ In the ErrorHandler the value is bounded only where a branch replaced it with a 
 - `grpcmetadata/grpcmetadata.go` `incomingValue`: flag 1
 - `grpcmetadata/grpcmetadata.go` `outgoing`: quiet 1
 - `grpcmetadata/grpcmetadata.go` `incomingPresent`: quiet 1
+- `grpcmetadata/copy.go` `copied`: flag 1, quiet 1
+- `grpcmetadata/copy.go` `everyValue`: flag 1
 
 ## clientip: client address (net/http RemoteAddr, gin ClientIP/RemoteIP, echo RealIP, fiber IP/IPs, fasthttp RemoteIP/RemoteAddr, gf GetClientIp/GetRemoteIp)
 
@@ -199,6 +218,9 @@ In the ErrorHandler the value is bounded only where a branch replaced it with a 
 - `prometheusapis/prometheusapis.go` `getMetric`: flag 4, quiet 2
 - `prometheusapis/prometheusapis.go` `curry`: flag 4, quiet 6
 - `prometheusapis/prometheusapis.go` `labelsVariable`: flag 2, quiet 1
+- `prometheusapis/const.go` `constMetrics`: flag 10, quiet 1
+- `prometheusapis/const.go` `vectors`: flag 13, quiet 1
+- `prometheusapis/const.go` `secondValue`: flag 1
 
 ## otel: OTel metric.WithAttributes / WithAttributeSet passed to Add/Record
 
@@ -206,6 +228,12 @@ In the ErrorHandler the value is bounded only where a branch replaced it with a 
 - `otel/otel.go` `withAttributeSet`: flag 2, quiet 1
 - `otel/otel.go` `attributeSlice`: flag 1, quiet 1
 - `otel/otel.go` `record`: flag 1
+- `otel/more.go` `more.gauges`: flag 3, quiet 1
+- `otel/more.go` `more.secondOption`: flag 1
+- `otel/more.go` `observe`: flag 2, quiet 1
+- `otel/more.go` `observeInt`: flag 1
+- `otel/more.go` `observeFloat`: flag 1
+- `otel/more.go` `more.literal`: flag 1, quiet 1
 
 ## spans: OTel span attributes are not sinks
 
@@ -225,6 +253,10 @@ In the ErrorHandler the value is bounded only where a branch replaced it with a 
 - `tracking_locals/locals.go` `overwritten`: quiet 1
 - `tracking_locals/locals.go` `boolDerived`: quiet 1
 - `tracking_locals/locals.go` `unrelatedLocal`: quiet 1
+- `tracking_locals/locals.go` `nextIteration`: flag 1
+- `tracking_locals/transforms.go` `escapes`: flag 7
+- `tracking_locals/transforms.go` `addresses`: flag 7
+- `tracking_locals/transforms.go` `builders`: flag 7, quiet 1
 
 ## tracking_calls: in-package calls: args, returns, multi-results, helper sinks
 
@@ -234,6 +266,7 @@ In the ErrorHandler the value is bounded only where a branch replaced it with a 
 - `tracking_calls/calls.go` `recorder.record`: flag 1
 - `tracking_calls/calls.go` `observeMethod`: quiet 1
 - `tracking_calls/calls.go` `recordRequest`: flag 1
+- `tracking_calls/calls.go` `inner`: flag 1
 
 ## tracking_maps: maps: literals, writes, map to ordered slice, range
 
@@ -316,6 +349,16 @@ The helper packages are run as their own roots (their sinks stay quiet) and are 
 - `crosspkg/caller/caller.go` `sinkInterface`: quiet 1
 - `crosspkg/caller/caller.go` `bothSides`: flag 1
 - `crosspkg/caller/caller.go` `observeLocal`: flag 1
+- `crosspkg/caller/requests.go` `newCall`: quiet 2
+- `crosspkg/caller/requests.go` `returnedURL`: flag 1
+- `crosspkg/caller/requests.go` `returnedHeader`: flag 1, quiet 1
+- `crosspkg/caller/requests.go` `returnedRequest`: flag 1, quiet 1
+- `crosspkg/caller/requests.go` `rememberedURL`: flag 1
+- `crosspkg/caller/requests.go` `written`: flag 2, quiet 2
+- `crosspkg/caller/requests.go` `joined`: flag 2, quiet 1
+- `crosspkg/caller/requests.go` `generic`: flag 1, quiet 1
+- `crosspkg/caller/requests.go` `remembered`: flag 1
+- `crosspkg/caller/requests.go` `observedPair`: flag 2, quiet 1
 
 ## guards: guards: switch/== constants, read-only allowlist map literal, constant-only normalizer
 
@@ -334,6 +377,39 @@ The helper packages are run as their own roots (their sinks stay quiet) and are 
 - `guards/more.go` `rangeContinue`: quiet 1
 - `guards/more.go` `allowlistCompositeKey`: quiet 1
 - `guards/more.go` `lengthCheck`: flag 1
+- `guards/allowlists.go` `exportedMap`: flag 1
+- `guards/allowlists.go` `grow`: flag 1
+- `guards/allowlists.go` `recursiveKeys`: flag 1
+- `guards/allowlists.go` `sharedMap`: flag 1
+- `guards/allowlists.go` `aliasedMap`: flag 1
+- `guards/allowlists.go` `replacedMap`: flag 1
+- `guards/allowlists.go` `localMap`: flag 2
+- `guards/allowlists.go` `notListed`: flag 2
+- `guards/allowlists.go` `partListed`: flag 1
+- `guards/allowlists.go` `mixedMap`: flag 1
+- `guards/allowlists.go` `router.ServeHTTP`: quiet 2
+- `guards/allowlists.go` `router.check`: quiet 1
+- `guards/allowlists.go` `interfaceKeys`: quiet 1
+- `guards/allowlists.go` `returnedMap`: flag 1
+- `guards/allowlists.go` `boxedMap`: flag 1
+- `guards/allowlists.go` `prefixedKeys`: flag 1
+- `guards/allowlists.go` `cleanedKeys`: flag 1
+- `guards/allowlists.go` `cleanedConstantKeys`: quiet 1
+- `guards/allowlists.go` `loweredKeys`: flag 1
+- `guards/allowlists.go` `listedKeys`: flag 1
+- `guards/allowlists.go` `listedConstantKeys`: quiet 1
+- `guards/allowlists.go` `filledInKeys`: flag 1
+- `guards/allowlists.go` `assignedLaterKeys`: flag 1
+- `guards/constants.go` `constantFirst`: flag 1, quiet 1
+- `guards/constants.go` `negated`: flag 1, quiet 1
+- `guards/constants.go` `convertedValue`: quiet 2
+- `guards/constants.go` `concatenated`: quiet 3
+- `guards/constants.go` `equalToClient`: flag 1
+- `guards/constants.go` `firstByte`: flag 1
+- `guards/constants.go` `onePath`: flag 1
+- `guards/constants.go` `staleCheck`: flag 1
+- `guards/constants.go` `negatedVariable`: flag 1, quiet 1
+- `guards/constants.go` `recordParameter`: flag 2, quiet 1
 
 ## outgoing: client requests (NewRequest, RoundTrip, resp.Request) and their headers and RemoteAddr are not sources
 
@@ -366,6 +442,119 @@ The helper packages are run as their own roots (their sinks stay quiet) and are 
 - `wrappers_noconfig/wrappers.go` `server.ServeHTTP`: quiet 1
 - `wrappers_noconfig/wrappers.go` `emitHandler`: quiet 1
 
+## crosspkg/requests: 
+
+- `crosspkg/requests/requests.go` `ObservePair`: quiet 1
+
+## request_origin: where a request comes from
+
+- `request_origin/origin.go` `either`: flag 1
+- `request_origin/origin.go` `cloned`: flag 1
+- `request_origin/origin.go` `copied`: flag 1
+- `request_origin/origin.go` `inField`: flag 1, quiet 1
+- `request_origin/origin.go` `inResultField`: flag 1, quiet 1
+- `request_origin/origin.go` `urlVariable`: flag 1
+- `request_origin/origin.go` `headerVariable`: flag 1
+- `request_origin/origin.go` `helperURL`: flag 1, quiet 1
+- `request_origin/origin.go` `observe`: flag 1
+- `request_origin/origin.go` `inInterface`: flag 1
+- `request_origin/origin.go` `inClosure`: flag 1
+- `request_origin/origin.go` `reportCurrent`: flag 1
+- `request_origin/origin.go` `Exported`: flag 2
+- `request_origin/origin.go` `registered`: flag 1
+- `request_origin/origin.go` `setUp`: flag 1
+- `request_origin/origin.go` `outgoingHelper`: quiet 2
+- `request_origin/origin.go` `literal`: quiet 1
+- `request_origin/origin.go` `outgoingClone`: quiet 2
+- `request_origin/origin.go` `observeOutgoing`: quiet 1
+- `request_origin/origin.go` `outgoingEither`: quiet 1
+- `request_origin/origin.go` `outgoingInInterface`: quiet 1
+- `request_origin/origin.go` `outgoingInClosure`: quiet 1
+- `request_origin/origin.go` `outgoingReassigned`: quiet 1
+- `request_origin/origin.go` `outgoingPointers`: quiet 1
+- `request_origin/origin.go` `outgoingGlobal`: quiet 1
+- `request_origin/origin.go` `outgoingLoop`: quiet 1
+- `request_origin/origin.go` `outgoingSecond`: quiet 1
+
+## tracking_funcs: calls through func values
+
+- `tracking_funcs/funcs.go` `chosen`: flag 1
+- `tracking_funcs/funcs.go` `converted`: flag 1
+- `tracking_funcs/funcs.go` `fromInterface`: flag 1
+- `tracking_funcs/funcs.go` `returned`: flag 1
+- `tracking_funcs/funcs.go` `returnedPair`: flag 1, quiet 1
+- `tracking_funcs/funcs.go` `passed`: flag 1
+- `tracking_funcs/funcs.go` `capturedFunc`: flag 1
+- `tracking_funcs/funcs.go` `capturedVariable`: flag 1
+- `tracking_funcs/funcs.go` `fromGlobal`: flag 1
+- `tracking_funcs/funcs.go` `fromResultField`: flag 1
+- `tracking_funcs/funcs.go` `methodValue`: flag 1
+- `tracking_funcs/funcs.go` `methodExpression`: flag 1
+- `tracking_funcs/funcs.go` `observe`: flag 1
+- `tracking_funcs/funcs.go` `safeOnly`: quiet 1
+- `tracking_funcs/funcs.go` `methodOfFunc`: flag 1
+
+## tracking_globals: package-level variables
+
+- `tracking_globals/globals.go` `report`: flag 1
+- `tracking_globals/globals.go` `reportHost`: flag 1
+- `tracking_globals/globals.go` `reportAgent`: flag 1, quiet 1
+- `tracking_globals/globals.go` `reportByKey`: flag 1
+- `tracking_globals/globals.go` `viaInitialized`: flag 1
+- `tracking_globals/globals.go` `reportRegion`: quiet 1
+
+## tracking_recursion: recursive functions
+
+- `tracking_recursion/recursion.go` `selfCall`: flag 1
+- `tracking_recursion/recursion.go` `constantOnly`: quiet 1
+- `tracking_recursion/recursion.go` `mutual`: flag 1
+- `tracking_recursion/recursion.go` `writes`: flag 1
+- `tracking_recursion/recursion.go` `observe`: flag 1
+- `tracking_recursion/recursion.go` `threeCycle`: flag 2, quiet 1
+
+## tracking_values: expressions a value passes through
+
+- `tracking_values/values.go` `namedType`: flag 1
+- `tracking_values/values.go` `namedLabels`: flag 1
+- `tracking_values/values.go` `inAny`: flag 1
+- `tracking_values/values.go` `inAnyCommaOk`: flag 1
+- `tracking_values/values.go` `narrowed`: flag 1
+- `tracking_values/values.go` `widened`: flag 1
+- `tracking_values/values.go` `smallest`: flag 1
+- `tracking_values/values.go` `largest`: flag 1
+- `tracking_values/values.go` `generic`: flag 1
+- `tracking_values/values.go` `cutOff`: flag 1
+- `tracking_values/values.go` `arrayElement`: flag 1
+- `tracking_values/values.go` `arrayOfSlice`: flag 1
+- `tracking_values/values.go` `resultField`: flag 1, quiet 1
+- `tracking_values/values.go` `pointer`: flag 1
+- `tracking_values/values.go` `rangeOverSlice`: flag 1
+- `tracking_values/values.go` `rangeOverHeader`: flag 1
+- `tracking_values/values.go` `headerCommaOk`: flag 1
+- `tracking_values/values.go` `errorText`: quiet 2
+- `tracking_values/values.go` `numbers`: quiet 2
+- `tracking_values/values.go` `setInLoop`: flag 1
+
+## tracking_writes: writes that reach the container of a label
+
+- `tracking_writes/writes.go` `throughSlice`: flag 1
+- `tracking_writes/writes.go` `throughConversion`: flag 1
+- `tracking_writes/writes.go` `throughPointer`: flag 1
+- `tracking_writes/writes.go` `throughEither`: flag 2
+- `tracking_writes/writes.go` `throughInterface`: flag 1, quiet 1
+- `tracking_writes/writes.go` `throughTwo`: flag 1
+- `tracking_writes/writes.go` `helperReads`: flag 1
+- `tracking_writes/writes.go` `outParameter`: flag 1
+- `tracking_writes/writes.go` `throughField`: flag 1
+- `tracking_writes/writes.go` `captured`: flag 1
+- `tracking_writes/writes.go` `capturedTwice`: flag 1
+- `tracking_writes/writes.go` `capturedMap`: flag 1
+- `tracking_writes/writes.go` `capturedField`: flag 1, quiet 1
+- `tracking_writes/writes.go` `capturedConstant`: quiet 1
+- `tracking_writes/writes.go` `builderValue`: flag 1
+- `tracking_writes/writes.go` `builderField`: flag 1
+- `tracking_writes/writes.go` `builderGlobal`: flag 1
+
 ## messages: the text of warnings
 
 - `messages/a.go` `inSourceOrder`: flag 1
@@ -379,7 +568,7 @@ The helper packages are run as their own roots (their sinks stay quiet) and are 
 
 ## suppression: //cardinalint:ignore <reason>
 
-`noReasonAbove` and `noReasonSameLine` also expect one `cardinalint:ignore needs a reason` diagnostic each (200 expected diagnostics in all).
+`noReasonAbove` and `noReasonSameLine` also expect one `cardinalint:ignore needs a reason` diagnostic each (432 expected diagnostics in all).
 
 - `suppression/suppression.go` `lineAbove`: quiet 1
 - `suppression/suppression.go` `sameLine`: quiet 1

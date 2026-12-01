@@ -29,6 +29,11 @@ func TestParseSinks(t *testing.T) {
 		{in: "example.com/m:1", err: "not a qualified function or method name"},
 		{in: "example.com/m.(*T).M:1", err: "not a qualified function or method name"},
 		{in: "wrappers.emit:1,wrappers.emit:2", err: "already declared"},
+		{in: "wrappers.emit:1\nwrappers.record:0", rules: []string{"wrappers.emit:1", "wrappers.record:0"}},
+		{in: "wrappers.emit:+1", err: "not a non-negative integer"},
+		{in: "wrappers.9emit:1", err: "not a qualified function or method name"},
+		{in: ".emit:1", err: "not a qualified function or method name"},
+		{in: "example.com/.emit:1", err: "not a qualified function or method name"},
 	} {
 		entries, err := parseSinks(tc.in)
 		if tc.err != "" {
@@ -53,7 +58,50 @@ func TestParseSinks(t *testing.T) {
 	}
 }
 
+// Setting the flag again replaces its entries.
+func TestSetReplaces(t *testing.T) {
+	var c sinkConfig
+	for _, text := range []string{"a.F:1", "b.G:0"} {
+		if err := c.Set(text); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(c.entries) != 1 || c.entries[0].name != "b.G" || c.String() != "b.G:0" {
+		t.Errorf("entries = %v, text = %q", c.entries, c.String())
+	}
+	if err := c.Set("bad"); err == nil || c.String() != "b.G:0" {
+		t.Errorf("after a bad value: err = %v, text = %q", err, c.String())
+	}
+}
+
 func itoa(i int) string { return string(rune('0' + i)) }
+
+// Every argument from the index on is a label value.
+func TestSinksSeveralArguments(t *testing.T) {
+	dir, cleanup, err := analysistest.WriteFiles(map[string]string{
+		"several/several.go": `package several
+
+import "net/http"
+
+func emit(name, method, path string) {}
+
+func handler(w http.ResponseWriter, r *http.Request) {
+	emit("n", r.Method, r.URL.Path) // want "value comes from request URL path \\(r\\.URL\\.Path\\)$"
+	emit("n", r.Host, r.URL.Path) // want "value comes from request Host \\(r\\.Host\\), request URL path \\(r\\.URL\\.Path\\)$"
+	emit(r.Host, r.Method, r.Pattern)
+}
+`,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+	a, err := New([]string{"several.emit:1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	analysistest.Run(t, dir, a, "several")
+}
 
 // An entry may name a method through a type that embeds the interface
 // declaring it (gf's gmetric.Counter embeds CounterPerformer). A function

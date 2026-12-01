@@ -87,3 +87,56 @@ func (ctx *RequestCtx) RemoteIP() net.IP { return nil }
 func (ctx *RequestCtx) UserValue(key any) any { return nil }
 
 func (ctx *RequestCtx) SetUserValue(key, value any) {}
+
+// PathOriginal returns the original path from requestURI.
+func (u *URI) PathOriginal() []byte { return nil }
+
+// LastPathSegment returns the last part of uri path after '/'.
+func (u *URI) LastPathSegment() []byte { return nil }
+
+// Host returns host part, for example "aaa.com".
+func (u *URI) Host() []byte { return nil }
+
+// RequestURI returns RequestURI, i.e. URI without Scheme and Host.
+func (u *URI) RequestURI() []byte { return nil }
+
+// FullURI returns full uri in the form {Scheme}://{Host}{RequestURI}#{Hash}.
+func (u *URI) FullURI() []byte { return nil }
+
+// String returns full uri.
+func (u *URI) String() string { return "" }
+
+// PeekBytes returns header value for the given key.
+func (h *RequestHeader) PeekBytes(key []byte) []byte { return nil }
+
+// ContentType returns Content-Type header value.
+func (h *RequestHeader) ContentType() []byte { return nil }
+
+// Host returns Host header value.
+func (h *RequestHeader) Host() []byte { return nil }
+
+// RequestURI returns RequestURI from the first HTTP request line.
+func (h *RequestHeader) RequestURI() []byte { return nil }
+
+// Method returns HTTP request method.
+func (h *RequestHeader) Method() []byte { return nil }
+
+// Host returns the host for the given request.
+func (req *Request) Host() []byte { return nil }
+
+// RequestURI returns request's URI.
+func (req *Request) RequestURI() []byte { return nil }
+
+// URI returns request URI.
+func (req *Request) URI() *URI { return nil }
+
+// AcquireRequest returns an empty Request instance from request pool.
+func AcquireRequest() *Request { return &Request{} }
+
+// HostClient balances http requests among hosts listed in Addr.
+type HostClient struct{}
+
+// RoundTripper wraps every request/response.
+type RoundTripper interface {
+	RoundTrip(hc *HostClient, req *Request, resp *Response) (retry bool, err error)
+}

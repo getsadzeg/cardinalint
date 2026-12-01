@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -40,6 +41,11 @@ var cases = []string{
 
 	// Tracking inside one package.
 	"tracking_locals",
+	"tracking_globals",
+	"tracking_values",
+	"tracking_writes",
+	"tracking_recursion",
+	"tracking_funcs",
 	"tracking_calls",
 	"tracking_maps",
 	"tracking_slices",
@@ -53,11 +59,13 @@ var cases = []string{
 	// packages are also analyzed as dependencies of crosspkg/caller.
 	"crosspkg/reqinfo",
 	"crosspkg/metrics",
+	"crosspkg/requests",
 	"crosspkg/caller",
 
 	// Not sources, or bounded.
 	"guards",
 	"outgoing",
+	"request_origin",
 	"unknown_origin",
 	"wrappers_noconfig",
 
@@ -137,6 +145,72 @@ func TestSinksFlag(t *testing.T) {
 		})
 	}
 }
+
+// Directives are also tested here: gofmt would change these in a case file.
+func TestIgnoreDirective(t *testing.T) {
+	const head = `package p
+
+import (
+	"net/http"
+
+	"github.com/prometheus/client_golang/prometheus"
+)
+
+var requests = prometheus.NewCounterVec(prometheus.CounterOpts{Name: "r"}, []string{"label"})
+
+func handler(w http.ResponseWriter, r *http.Request) {
+`
+	for _, tc := range []struct{ name, above, same, reports string }{
+		{"none", "", "", "warning"},
+		{"reason", "//cardinalint:ignore fixed by the proxy", "", ""},
+		{"reason on the same line", "", "//cardinalint:ignore fixed by the proxy", ""},
+		{"tab", "//cardinalint:ignore\tfixed by the proxy", "", ""},
+		{"only blanks", "//cardinalint:ignore \t ", "", "reason warning"},
+		{"nothing", "//cardinalint:ignore", "", "reason warning"},
+		{"other directive", "//cardinalint:ignored fixed by the proxy", "", "warning"},
+		{"not a directive", "// cardinalint:ignore fixed by the proxy", "", "warning"},
+		{"below", "", "\n//cardinalint:ignore fixed by the proxy", "warning"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			src := head + tc.above + "\n\trequests.WithLabelValues(r.Host).Inc() " + tc.same + "\n}\n"
+			files := map[string]string{
+				"p/p.go": src,
+				// The same lines of another file.
+				"p/q.go": "package p\n" + strings.Repeat("//cardinalint:ignore not for p.go\n", strings.Count(src, "\n")),
+			}
+			const stub = "github.com/prometheus/client_golang/prometheus/prometheus.go"
+			b, err := os.ReadFile(filepath.Join(analysistest.TestData(), "src", stub))
+			if err != nil {
+				t.Fatal(err)
+			}
+			files[stub] = string(b)
+			dir, cleanup, err := analysistest.WriteFiles(files)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer cleanup()
+			var got []string
+			for _, res := range analysistest.Run(ignoreErrors{}, dir, cardinalint.Analyzer, "p") {
+				for _, d := range res.Diagnostics {
+					if strings.Contains(d.Message, "needs a reason") {
+						got = append(got, "reason")
+					} else {
+						got = append(got, "warning")
+					}
+				}
+			}
+			slices.Sort(got)
+			if strings.Join(got, " ") != tc.reports {
+				t.Errorf("reports %q, want %q", strings.Join(got, " "), tc.reports)
+			}
+		})
+	}
+}
+
+// ignoreErrors drops analysistest's errors about missing want comments.
+type ignoreErrors struct{}
+
+func (ignoreErrors) Errorf(string, ...any) {}
 
 // setFlag sets an analyzer flag for one test and restores it afterwards.
 func setFlag(t *testing.T, name, value string) {

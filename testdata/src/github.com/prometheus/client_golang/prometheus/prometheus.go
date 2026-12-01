@@ -3,6 +3,8 @@
 // (prometheus/counter.go, gauge.go, histogram.go, summary.go, labels.go, observer.go).
 package prometheus
 
+import "time"
+
 // Labels represents a collection of label name -> value mappings.
 type Labels map[string]string
 
@@ -106,3 +108,57 @@ func (v *SummaryVec) WithLabelValues(lvs ...string) Observer                   {
 func (v *SummaryVec) With(labels Labels) Observer                              { return nil }
 func (v *SummaryVec) CurryWith(labels Labels) (ObserverVec, error)             { return nil, nil }
 func (v *SummaryVec) MustCurryWith(labels Labels) ObserverVec                  { return nil }
+
+// Desc, Metric and ValueType are used by the const-metric constructors.
+type (
+	Desc      struct{}
+	Metric    interface{ Desc() *Desc }
+	ValueType int
+)
+
+const (
+	CounterValue ValueType = iota + 1
+	GaugeValue
+)
+
+func NewDesc(fqName, help string, variableLabels []string, constLabels Labels) *Desc { return &Desc{} }
+
+func NewConstMetric(desc *Desc, valueType ValueType, value float64, labelValues ...string) (Metric, error) {
+	return nil, nil
+}
+
+func MustNewConstMetric(desc *Desc, valueType ValueType, value float64, labelValues ...string) Metric {
+	return nil
+}
+
+func NewConstMetricWithCreatedTimestamp(desc *Desc, valueType ValueType, value float64, ct time.Time, labelValues ...string) (Metric, error) {
+	return nil, nil
+}
+
+func MustNewConstMetricWithCreatedTimestamp(desc *Desc, valueType ValueType, value float64, ct time.Time, labelValues ...string) Metric {
+	return nil
+}
+
+func NewConstHistogram(desc *Desc, count uint64, sum float64, buckets map[float64]uint64, labelValues ...string) (Metric, error) {
+	return nil, nil
+}
+
+func MustNewConstHistogram(desc *Desc, count uint64, sum float64, buckets map[float64]uint64, labelValues ...string) Metric {
+	return nil
+}
+
+func NewConstHistogramWithCreatedTimestamp(desc *Desc, count uint64, sum float64, buckets map[float64]uint64, ct time.Time, labelValues ...string) (Metric, error) {
+	return nil, nil
+}
+
+func MustNewConstHistogramWithCreatedTimestamp(desc *Desc, count uint64, sum float64, buckets map[float64]uint64, ct time.Time, labelValues ...string) Metric {
+	return nil
+}
+
+func NewConstSummary(desc *Desc, count uint64, sum float64, quantiles map[float64]float64, labelValues ...string) (Metric, error) {
+	return nil, nil
+}
+
+func MustNewConstSummary(desc *Desc, count uint64, sum float64, quantiles map[float64]float64, labelValues ...string) Metric {
+	return nil
+}

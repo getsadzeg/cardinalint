@@ -157,3 +157,16 @@ func (c *Ctx) IP() string { return "" }
 
 // IPs returns a string slice of IP addresses specified in the X-Forwarded-For request header.
 func (c *Ctx) IPs() []string { return nil }
+
+// BaseURL returns (protocol + host + base path).
+func (c *Ctx) BaseURL() string { return "" }
+
+// Subdomains returns a string slice of subdomains in the domain name of the request.
+func (c *Ctx) Subdomains(offset ...int) []string { return nil }
+
+// Context returns *fasthttp.RequestCtx that carries a deadline, a
+// cancellation signal, and other values across API boundaries.
+func (c *Ctx) Context() *fasthttp.RequestCtx { return nil }
+
+// Request return the *fasthttp.Request object.
+func (c *Ctx) Request() *fasthttp.Request { return nil }

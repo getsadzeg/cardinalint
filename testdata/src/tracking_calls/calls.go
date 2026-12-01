@@ -72,3 +72,15 @@ func recordRequest(r *http.Request) {
 func viaRequest(w http.ResponseWriter, r *http.Request) {
 	recordRequest(r)
 }
+
+// Several helpers deep.
+func outermost(label string) { outer(label) }
+func outer(label string)     { middle("route:" + label) }
+func middle(label string)    { inner(label) }
+func inner(label string) {
+	requests.WithLabelValues(label).Inc() // want `value comes from request URI \(r\.RequestURI\)$`
+}
+
+func viaFour(w http.ResponseWriter, r *http.Request) {
+	outermost(r.RequestURI)
+}

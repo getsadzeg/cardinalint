@@ -56,6 +56,7 @@ var cases = []string{
 	"unknown_origin",
 	"wrappers_noconfig",
 
+	"messages",
 	"suppression",
 
 	// Real bugs from the study that need no configuration.

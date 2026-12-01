@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/token"
 	"go/types"
+	"strings"
 )
 
 // exprText renders the source expressions that SSA instructions come
@@ -37,7 +38,8 @@ func (t *exprText) at(pos token.Pos) string {
 		}
 	}
 	if e, ok := t.byPos[pos]; ok {
-		return types.ExprString(e)
+		// A raw string literal may hold line breaks.
+		return strings.ReplaceAll(types.ExprString(e), "\n", " ")
 	}
 	return ""
 }

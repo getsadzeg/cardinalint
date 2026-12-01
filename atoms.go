@@ -1,10 +1,8 @@
 package cardinalint
 
 import (
-	"cmp"
 	"go/token"
 	"go/types"
-	"slices"
 
 	"golang.org/x/tools/go/ssa"
 )
@@ -153,11 +151,3 @@ func (t *atoms) source(s source) *source {
 }
 
 func (t *atoms) get(id atomID) atom { return t.list[id] }
-
-// firstSource returns the earliest source of a non-empty list, for the
-// diagnostic message.
-func firstSource(srcs []*source) *source {
-	return slices.MinFunc(srcs, func(a, b *source) int {
-		return cmp.Or(cmp.Compare(a.pos, b.pos), cmp.Compare(a.String(), b.String()))
-	})
-}

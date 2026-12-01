@@ -1,11 +1,12 @@
 package cardinalint
 
 import (
-	"fmt"
+	"cmp"
 	"go/token"
 	"go/types"
 	"reflect"
 	"slices"
+	"strings"
 
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/passes/buildssa"
@@ -220,10 +221,7 @@ func (a *state) findings(concrete map[atomID]set) []finding {
 		if len(srcs) == 0 {
 			continue
 		}
-		msg := "unbounded metric label: value comes from " + firstSource(srcs).String()
-		if n := len(srcs) - 1; n > 0 {
-			msg += fmt.Sprintf(" (and %d more %s)", n, plural(n, "source", "sources"))
-		}
+		msg := "unbounded metric label: value comes from " + a.describe(srcs)
 		if s.helper != "" {
 			msg += ", passed to a label in " + s.helper
 		}
@@ -232,11 +230,30 @@ func (a *state) findings(concrete map[atomID]set) []finding {
 	return out
 }
 
-func plural(n int, one, many string) string {
-	if n == 1 {
-		return one
+// describe names every distinct source, in source order. Sources that read
+// the same expression in several places are named once. Files are ordered
+// by name: their token.Pos order depends on the order they were parsed in.
+func (a *state) describe(srcs []*source) string {
+	type named struct {
+		posn token.Position
+		text string
 	}
-	return many
+	var all []named
+	for _, s := range srcs {
+		all = append(all, named{a.pass.Fset.Position(s.pos), s.String()})
+	}
+	slices.SortFunc(all, func(a, b named) int {
+		return cmp.Or(
+			cmp.Compare(a.posn.Filename, b.posn.Filename),
+			cmp.Compare(a.posn.Offset, b.posn.Offset),
+			cmp.Compare(a.text, b.text),
+		)
+	})
+	var texts []string
+	for _, n := range all {
+		texts = appendNew(texts, n.text)
+	}
+	return strings.Join(texts, ", ")
 }
 
 // exportFacts summarizes the package's exported functions and methods for

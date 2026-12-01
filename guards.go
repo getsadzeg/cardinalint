@@ -30,9 +30,10 @@ import (
 // A statusGuard bounds a source that is unbounded only while the error
 // parameter of the function that reads it is an errType (or a pointer to
 // one) whose int field holds one of codes. Fiber's ErrorHandler sees the
-// raw path in c.Route().Path only for a *fiber.Error with Code 404 or 405,
-// so a branch that rules both out (errors.As or a type assertion failing,
-// fe.Code compared to constants or a range) bounds it.
+// raw path in c.Route().Path only for a *fiber.Error with the Code of a
+// request that reached no route, so a branch that rules all of them out
+// (errors.As or a type assertion failing, fe.Code compared to constants or
+// a range) bounds it.
 type statusGuard struct {
 	errType member
 	field   string

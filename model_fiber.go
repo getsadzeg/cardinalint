@@ -82,9 +82,10 @@ func fiberModel(pkg, ctx string) model {
 				desc: "route path in the ErrorHandler (raw path for unmatched requests)",
 				base: 0,
 				when: storedInField(pkg, "Config", "ErrorHandler"),
-				// For an unmatched request the error is a *fiber.Error
-				// with Code 404, or ErrMethodNotAllowed (405).
-				unless: &statusGuard{errType: typeName(pkg, "Error"), field: "Code", codes: []int64{404, 405}},
+				// No route: the router found none (404, 405), or the
+				// server rejected the request before routing it.
+				unless: &statusGuard{errType: typeName(pkg, "Error"), field: "Code",
+					codes: []int64{400, 404, 405, 408, 413, 431, 501, 502}},
 			},
 		},
 		bounded: []member{

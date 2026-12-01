@@ -20,7 +20,7 @@ Bounded: route templates, the HTTP method, path parameter names, response header
 
 A func stored in a struct field and called later is tracked: its possible values are all funcs assigned to that field in the package (composite literals, assignments, package-level vars, functional options). Funcs assigned only outside the package are unknown and not reported.
 
-`TestIgnoreDirective` and `sinks_test.go` hold further cases that a case file can't. Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls (including calls into a cross-package sink helper). Totals: 450 functions, 431 flagged sink calls, 243 quiet sink calls.
+`TestIgnoreDirective` and `sinks_test.go` hold further cases that a case file can't. Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls (including calls into a cross-package sink helper). Totals: 454 functions, 435 flagged sink calls, 243 quiet sink calls.
 
 ## nethttp: net/http sources (raw: URL.Path, URL.String(), Host, URL.RawPath, RequestURI; bounded: Pattern, Method)
 
@@ -85,9 +85,9 @@ A func stored in a struct field and called later is tracked: its possible values
 
 ## fiber: fiber v2 (raw: Path(), OriginalURL(), Hostname(); Route().Path bounded except in the ErrorHandler)
 
-`Route().Path` is bounded everywhere (route handlers, middleware before or after `c.Next()`) except in a function registered as the app's ErrorHandler through `fiber.Config{ErrorHandler: ...}` in the same package, as a func literal or a named func. There it is unbounded: for a request that matched no route it is the raw path when no middleware ran, and the last middleware's mount path (`"/"`) otherwise. The ErrorHandler's err is then a fresh `*fiber.Error` with Code 404, or the `fiber.ErrMethodNotAllowed` sentinel (405) when the path is registered only under other methods. `testdata/witness/fiberroute` shows all of this at runtime (`cd testdata/witness/fiberroute && go test -v`).
+`Route().Path` is bounded everywhere (route handlers, middleware before or after `c.Next()`) except in a function registered as the app's ErrorHandler through `fiber.Config{ErrorHandler: ...}` in the same package, as a func literal or a named func. There it is unbounded: for a request that matched no route it is the raw path when no middleware ran, and the last middleware's mount path (`"/"`) otherwise. The ErrorHandler's err is then a fresh `*fiber.Error` with Code 404, or the `fiber.ErrMethodNotAllowed` sentinel (405) when the path is registered only under other methods. It is also the raw path when the server rejects a request before routing it, with Code 400, 408, 413, 431, 501 or 502. `testdata/witness/fiberroute` shows all of this at runtime (`cd testdata/witness/fiberroute && go test -v`).
 
-In the ErrorHandler the value is bounded only where a branch replaced it with a constant for both 404 and 405: `fe.Code == 404 || fe.Code == 405` (or `fiber.StatusNotFound` / `fiber.StatusMethodNotAllowed`), or a range check that includes both (`fe.Code >= 400`), with `fe` from `errors.As(err, &fe)` or a type assertion `err.(*fiber.Error)`. `errors.Is(err, fiber.ErrNotFound)` is not a guard: the router never returns that sentinel, so the branch never runs. Branches covering 404 only, 405 only, or other codes are flagged. `fiber/contrib.go` uses a minimal fiber v3 stub, because `c.Matched()` exists only in v3.
+In the ErrorHandler the value is bounded only where a branch replaced it with a constant for each of those codes, for example with the range check `fe.Code >= 400`, with `fe` from `errors.As(err, &fe)` or a type assertion `err.(*fiber.Error)`. `errors.Is(err, fiber.ErrNotFound)` is not a guard: the router never returns that sentinel, so the branch never runs. Branches that miss one of the codes are flagged. `fiber/contrib.go` uses a minimal fiber v3 stub, because `c.Matched()` exists only in v3.
 
 - `fiber/fiber.go` `path`: flag 1
 - `fiber/fiber.go` `originalURL`: flag 1
@@ -100,13 +100,17 @@ In the ErrorHandler the value is bounded only where a branch replaced it with a 
 - `fiber/errorhandler.go` `errorHandlerNotFoundOnly`: flag 1
 - `fiber/errorhandler.go` `errorHandlerMethodNotAllowedOnly`: flag 1
 - `fiber/errorhandler.go` `errorHandlerOtherCode`: flag 1
-- `fiber/errorhandler.go` `errorHandlerAsBoth`: quiet 1
-- `fiber/errorhandler.go` `errorHandlerAssertBoth`: quiet 1
+- `fiber/errorhandler.go` `errorHandlerAsBoth`: flag 1
+- `fiber/errorhandler.go` `errorHandlerAssertBoth`: flag 1
 - `fiber/errorhandler.go` `errorHandlerRange`: quiet 1
 - `fiber/errorhandler.go` `middlewareAfterNext`: quiet 1
 - `fiber/errorhandler.go` `routeHandler`: quiet 1
 - `fiber/errorcodes.go` `errorHandlerNotNotFound`: flag 1
 - `fiber/errorcodes.go` `errorHandlerAbove404`: flag 1
+- `fiber/errorcodes.go` `errorHandlerClientErrors`: flag 1
+- `fiber/errorcodes.go` `errorHandlerNoTooLarge`: flag 1
+- `fiber/errorcodes.go` `errorHandlerEachCode`: quiet 1
+- `fiber/errorcodes.go` `errorHandlerOtherErrors`: quiet 1
 - `fiber/contrib.go` `contribMiddleware`: quiet 1
 - `fiber/more.go` `more`: flag 5, quiet 2
 - `fiber/registered.go` `errorHandlers.handle`: flag 1

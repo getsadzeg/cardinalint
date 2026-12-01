@@ -11,13 +11,13 @@ import (
 // package. For a request that matched no route it is the raw path there
 // when no middleware ran, and the last middleware's mount path ("/")
 // otherwise; the error is a *fiber.Error with Code 404, or 405 when the path
-// is registered under another method (testdata/witness/fiberroute).
+// is registered under another method (testdata/witness/fiberroute). It is
+// also the raw path when the server rejects a request before routing it, for
+// example with 413 for a large body.
 //
 // The value is bounded only on paths where a branch replaced it with a
-// constant for both 404 and 405: fe.Code == 404 || fe.Code == 405 (or the
-// StatusNotFound / StatusMethodNotAllowed constants), or a range check that
-// includes both (fe.Code >= 400), with fe from errors.As or a type
-// assertion to *fiber.Error.
+// constant for each of those codes, as fe.Code >= 400 does, with fe from
+// errors.As or a type assertion to *fiber.Error.
 
 // ErrorHandler as a func literal.
 func errorHandlerLiteral() *fiber.App {
@@ -84,7 +84,7 @@ func errorHandlerOtherCode(c *fiber.Ctx, err error) error {
 	return c.SendStatus(fiber.StatusInternalServerError)
 }
 
-// Guard: errors.As, Code == StatusNotFound || Code == StatusMethodNotAllowed.
+// errors.As, 404 and 405 only: a rejected request keeps the raw path.
 func errorHandlerAsBoth(c *fiber.Ctx, err error) error {
 	route := c.Route().Path
 	code := fiber.StatusInternalServerError
@@ -95,21 +95,21 @@ func errorHandlerAsBoth(c *fiber.Ctx, err error) error {
 			route = "unmatched"
 		}
 	}
-	requests.WithLabelValues(route).Inc()
+	requests.WithLabelValues(route).Inc() // want `value comes from route path in the ErrorHandler \(raw path for unmatched requests\) \(c\.Route\(\)\.Path\)$`
 	return c.SendStatus(code)
 }
 
-// Guard: type assertion, Code == 404 || Code == 405.
+// Type assertion, 404 and 405 only.
 func errorHandlerAssertBoth(c *fiber.Ctx, err error) error {
 	route := c.Route().Path
 	if fe, ok := err.(*fiber.Error); ok && (fe.Code == 404 || fe.Code == 405) {
 		route = "unmatched"
 	}
-	requests.WithLabelValues(route).Inc()
+	requests.WithLabelValues(route).Inc() // want `value comes from route path in the ErrorHandler \(raw path for unmatched requests\) \(c\.Route\(\)\.Path\)$`
 	return c.SendStatus(fiber.StatusInternalServerError)
 }
 
-// Guard: a range that includes both 404 and 405.
+// Guard: a range that includes every such code.
 func errorHandlerRange(c *fiber.Ctx, err error) error {
 	route := c.Route().Path
 	var fe *fiber.Error

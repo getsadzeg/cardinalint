@@ -44,7 +44,13 @@ cardinalint ./...                                  # runs go vet with cardinalin
 go vet -vettool=$(command -v cardinalint) ./...    # the same
 ```
 
-Packages are analyzed one per process and cached, so memory stays low. The first run compiles dependencies, like `go build`. The code must compile. Test files are not read. The exit code is 1 when there are warnings or errors (0 with `-json` when there are only warnings).
+It needs Go 1.26.10 or newer and checks that before it starts. `go vet -vettool` doesn't check: with Go 1.26.0 it can lose warnings.
+
+As with `go vet`:
+- The first run compiles dependencies. Later runs use the build cache.
+- A package is skipped, with an error, if it or its tests don't compile. Test files are not analyzed.
+- A package with a missing import stops the run.
+- `-json` prints one object per package, and exits with 0 even if there are warnings. Otherwise warnings exit with 1.
 
 ### golangci-lint (v2 module plugin)
 
@@ -110,3 +116,13 @@ The directive covers one statement or declaration: the one it is in or trails, o
 False alarms are rare but possible: cardinalint can't always see that a value was checked. Use a suppression with a reason for them.
 
 Not covered: query parameters, request bodies, domain IDs, `err.Error()`, RPC method names, values of outgoing (client) requests, and flows through interface methods without a `-sinks` entry.
+
+## How well it does
+
+It is scored on 46 pinned open-source projects with hand-labelled metric calls ([corpus](corpus/README.md), [scorecard](corpus/SCORECARD.md)):
+
+- **Study set**, which it was developed against: 19 of 19 unbounded labels caught, on 13 lines of 5 projects. One more can't be scored.
+- **Held-out set**, labelled before it existed: 2 of 2, on 2 lines of 1 project. That is too few to say much.
+- **No false alarms** on labels marked bounded. One warning also names a value that isn't recorded at that call. One label (6 calls) that was first marked bounded, and gets a warning, now counts as unclear.
+
+These are the labels v1 covers: the study found 43 unbounded labels in all, the held-out set 16. Three projects don't compile without cgo and aren't analyzed.

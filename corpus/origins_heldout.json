@@ -1,0 +1,4 @@
+[
+  {"rows": ["HS2"], "origins": [{"file": "clusterutil/clusterutil.go", "line": 44, "expr": "metadata.ValueFromIncomingContext(ctx, MetadataClusterValidationLabelKey)"}]},
+  {"rows": ["HS21"], "origins": [{"file": "clusterutil/clusterutil.go", "line": 71, "expr": "req.Header.Values(ClusterValidationLabelHeader)"}]}
+]

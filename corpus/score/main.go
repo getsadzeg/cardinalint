@@ -7,7 +7,8 @@
 // study set is what the analyzer is developed against, the held-out set is
 // only scored. It exits non-zero
 // only on harness errors (build failure, repo not fetched at its SHA, an
-// expected line that has no sink call); the score and repo load errors are
+// expected line that has no sink call, an origin that is not in the source, a
+// warning that can't be parsed); the score and repo load errors are
 // reported, not fatal.
 //
 // The analyzer only type-checks fetched code: it runs with CGO_ENABLED=0,
@@ -140,8 +141,8 @@ func run(ids []string) error {
 	}
 	for _, set := range sc.Sets {
 		s := set.Summary
-		log.Printf("%s: in-scope unbounded: %d caught, %d missed; false alarms: %d; unclear flags: %d; unlabeled flags: %d; repos with load errors: %d, failed: %d",
-			set.Name, s.Caught, s.Missed, s.FalseAlarms, s.UnclearFlags, s.UnlabeledFlags, s.ReposWithErrors, s.ReposFailed)
+		log.Printf("%s: in-scope unbounded: %d caught, %d missed, %d not scored; false alarms: %d; wrong values: %d; unclear flags: %d; unlabeled flags: %d; repos with load errors: %d, failed: %d",
+			set.Name, s.Caught, s.Missed, s.Unscored, s.FalseAlarms, s.WrongValues, s.UnclearFlags, s.UnlabeledFlags, s.ReposWithErrors, s.ReposFailed)
 	}
 	log.Printf("wrote %s and %s", filepath.Join(*outDir, "SCORECARD.md"), filepath.Join(*outDir, "scorecard.json"))
 	if len(harness) > 0 {
@@ -245,6 +246,17 @@ type diag struct {
 	Col     int    `json:"col"`
 	Message string `json:"message"`
 	Package string `json:"package"`
+
+	exprs []string // the expressions the message names
+}
+
+// newDiag parses the message of a warning.
+func newDiag(file string, line, col int, msg, pkg string) (diag, error) {
+	exprs, err := namedExprs(msg)
+	if err != nil {
+		return diag{}, fmt.Errorf("%s:%d: %v", file, line, err)
+	}
+	return diag{File: file, Line: line, Col: col, Message: msg, Package: pkg, exprs: exprs}, nil
 }
 
 type moduleRun struct {
@@ -300,6 +312,13 @@ func scoreRepo(r corpus.Repo, expected []*corpus.Expected, bins *builder) (*repo
 			}
 			res.spans[e] = append(res.spans[e], s)
 		}
+		for _, row := range e.Rows {
+			for _, o := range row.Origins {
+				if err := checkOrigin(dir, o); err != nil {
+					return nil, fmt.Errorf("row %s: %v", row.ID, err)
+				}
+			}
+		}
 	}
 
 	env := maps.Clone(defaultEnv)
@@ -323,7 +342,10 @@ func scoreRepo(r corpus.Repo, expected []*corpus.Expected, bins *builder) (*repo
 		return nil, err
 	}
 	for _, mod := range slices.Sorted(maps.Keys(groups)) {
-		run, diags := analyze(bin, dir, mod, groups[mod], flags, env)
+		run, diags, err := analyze(bin, dir, mod, groups[mod], flags, env)
+		if err != nil {
+			return nil, err
+		}
 		res.Runs = append(res.Runs, run)
 		res.diags = append(res.diags, diags...)
 		switch {
@@ -356,7 +378,7 @@ func moduleGroups(repoDir string, pkgs []string) (map[string][]string, error) {
 	return groups, nil
 }
 
-func analyze(bin *binary, repoDir, mod string, pkgs, flags []string, env map[string]string) (moduleRun, []diag) {
+func analyze(bin *binary, repoDir, mod string, pkgs, flags []string, env map[string]string) (moduleRun, []diag, error) {
 	args := append([]string{"-json", "-test=false"}, flags...)
 	args = append(args, pkgs...)
 	run := moduleRun{Module: mod, Packages: pkgs, Command: "cardinalint " + strings.Join(args, " ")}
@@ -408,7 +430,7 @@ func analyze(bin *binary, repoDir, mod string, pkgs, flags []string, env map[str
 	if err := json.Unmarshal(stdout.Bytes(), &tree); err != nil || tree == nil {
 		run.Errors = append(run.Errors, "no JSON output from analyzer")
 		run.failed = true
-		return run, nil
+		return run, nil, nil
 	}
 	var diags []diag
 	for _, id := range slices.Sorted(maps.Keys(tree)) {
@@ -431,10 +453,14 @@ func analyze(bin *binary, repoDir, mod string, pkgs, flags []string, env map[str
 			if rel, err := filepath.Rel(repoDir, file); err == nil && !strings.HasPrefix(rel, "..") {
 				file = filepath.ToSlash(rel)
 			}
-			diags = append(diags, diag{File: file, Line: line, Col: col, Message: d.Message, Package: id})
+			dg, err := newDiag(file, line, col, d.Message, id)
+			if err != nil {
+				return run, nil, err
+			}
+			diags = append(diags, dg)
 		}
 	}
-	return run, diags
+	return run, diags, nil
 }
 
 func relPaths(s, repoDir string) string {
@@ -488,8 +514,17 @@ type finding struct {
 	Verdict  string   `json:"verdict"`
 	Rows     []string `json:"rows"`
 	Reason   string   `json:"reason"`
-	Caught   bool     `json:"caught"` // a diagnostic was reported at the sink
+	Caught   bool     `json:"caught"` // a warning names every origin of the row
 	Messages []string `json:"messages,omitempty"`
+	// Unscored says why the row is neither caught nor missed.
+	Unscored string `json:"unscored,omitempty"`
+	// SharedWith are other labels of the call that hold the same value: the
+	// warning text can't tell which of them it means.
+	SharedWith []string `json:"shared_with,omitempty"`
+	// NamedAt are the warnings that name the row's origins, of the Calls
+	// the sink is matched at (besides its own line).
+	NamedAt []string `json:"named_at,omitempty"`
+	Calls   int      `json:"calls,omitempty"`
 }
 
 type flagged struct {
@@ -501,6 +536,9 @@ type flagged struct {
 	Sink    string   `json:"sink,omitempty"`
 	Verdict string   `json:"verdict,omitempty"`
 	Labels  []string `json:"labels,omitempty"`
+	// Values are the named expressions the entry is about; empty when the
+	// call was judged as a whole.
+	Values []string `json:"values,omitempty"`
 }
 
 type repoSummary struct {
@@ -525,7 +563,9 @@ type summary struct {
 	InScope         int `json:"in_scope_unbounded"`
 	Caught          int `json:"caught"`
 	Missed          int `json:"missed"`
+	Unscored        int `json:"unscored"`
 	FalseAlarms     int `json:"false_alarms"`
+	WrongValues     int `json:"wrong_values"`
 	UnclearFlags    int `json:"unclear_flags"`
 	OutOfScopeFlags int `json:"out_of_scope_unbounded_flags"`
 	UnlabeledFlags  int `json:"unlabeled_flags"`
@@ -538,8 +578,11 @@ type setScore struct {
 	Findings []finding `json:"in_scope_findings"`
 	// OtherInScope are in-scope rows whose verdict is bounded (must stay
 	// quiet) or unclear; Caught means the sink was flagged.
-	OtherInScope    []finding     `json:"in_scope_other_rows"`
+	OtherInScope []finding `json:"in_scope_other_rows"`
+	// Unscored are in-scope rows that are neither caught nor missed.
+	Unscored        []finding     `json:"unscored_rows"`
 	FalseAlarms     []flagged     `json:"false_alarms"`
+	WrongValues     []flagged     `json:"wrong_values"`
 	UnclearFlags    []flagged     `json:"unclear_flags"`
 	OutOfScopeFlags []flagged     `json:"out_of_scope_unbounded_flags"`
 	UnlabeledFlags  []flagged     `json:"unlabeled_flags"`
@@ -615,22 +658,7 @@ func scoreSet(name string, results []*repoResult) *setScore {
 			for _, e := range matched {
 				hits[e] = append(hits[e], d)
 			}
-			best := matched[0]
-			fl.Sink = fmt.Sprintf("%s:%d", best.File, best.Line)
-			fl.Verdict = best.Verdict
-			for _, row := range best.Rows {
-				if row.Verdict == best.Verdict {
-					fl.Labels = append(fl.Labels, row.Label)
-				}
-			}
-			switch {
-			case best.Verdict == "bounded":
-				sc.FalseAlarms = append(sc.FalseAlarms, fl)
-			case best.Verdict == "unclear":
-				sc.UnclearFlags = append(sc.UnclearFlags, fl)
-			case !best.InScope || !hasInScopeUnbounded(best):
-				sc.OutOfScopeFlags = append(sc.OutOfScopeFlags, fl)
-			}
+			sc.judge(fl, d, matched)
 		}
 
 		// One finding per (sink, label) row that is in scope.
@@ -639,18 +667,26 @@ func scoreSet(name string, results []*repoResult) *setScore {
 				if !row.InScope {
 					continue
 				}
-				f := finding{Repo: e.Repo, File: e.File, Line: e.Line, Label: row.Label, Verdict: row.Verdict, Rows: []string{row.ID}, Reason: row.Reason}
+				f := finding{Repo: e.Repo, File: e.File, Line: e.Line, Label: row.Label, Verdict: row.Verdict, Rows: []string{row.ID},
+					Reason: row.Reason, Unscored: row.Unscored, SharedWith: sharedWith(row, e.Rows), Calls: len(e.Match)}
 				for _, d := range hits[e] {
 					f.Messages = append(f.Messages, fmt.Sprintf("%s:%d: %s", d.File, d.Line, d.Message))
+					if namesAll(d, row) {
+						f.NamedAt = append(f.NamedAt, fmt.Sprintf("%s:%d", d.File, d.Line))
+					}
 				}
-				f.Caught = len(f.Messages) > 0
-				if row.Verdict != "unbounded" {
+				slices.Sort(f.NamedAt)
+				f.Caught = len(f.NamedAt) > 0
+				switch {
+				case row.Unscored != "":
+					sc.Unscored = append(sc.Unscored, f)
+					continue
+				case row.Verdict != "unbounded":
 					sc.OtherInScope = append(sc.OtherInScope, f)
 					continue
-				}
-				if f.Caught {
+				case f.Caught:
 					rs.Caught++
-				} else {
+				default:
 					rs.Missed++
 				}
 				sc.Findings = append(sc.Findings, f)
@@ -674,26 +710,16 @@ func scoreSet(name string, results []*repoResult) *setScore {
 		s.Missed += r.Missed
 	}
 	s.InScope = s.Caught + s.Missed
+	s.Unscored = len(sc.Unscored)
 	s.FalseAlarms = len(sc.FalseAlarms)
+	s.WrongValues = len(sc.WrongValues)
 	s.UnclearFlags = len(sc.UnclearFlags)
 	s.OutOfScopeFlags = len(sc.OutOfScopeFlags)
 	s.UnlabeledFlags = len(sc.UnlabeledFlags)
-	byPos := func(a, b flagged) int {
-		return cmp.Or(cmp.Compare(a.Repo, b.Repo), cmp.Compare(a.File, b.File), cmp.Compare(a.Line, b.Line))
-	}
-	for _, l := range [][]flagged{sc.FalseAlarms, sc.UnclearFlags, sc.OutOfScopeFlags, sc.UnlabeledFlags} {
-		slices.SortFunc(l, byPos)
+	for _, l := range [][]flagged{sc.FalseAlarms, sc.WrongValues, sc.UnclearFlags, sc.OutOfScopeFlags, sc.UnlabeledFlags} {
+		slices.SortStableFunc(l, compareFlagged)
 	}
 	return sc
-}
-
-func hasInScopeUnbounded(e *corpus.Expected) bool {
-	for _, r := range e.Rows {
-		if r.InScope && r.Verdict == "unbounded" {
-			return true
-		}
-	}
-	return false
 }
 
 // ---- report ----
@@ -714,6 +740,9 @@ func markdown(sc *scorecard) string {
 	p("\n\n")
 	p("The sets are scored separately. **Study**: the study's repos plus the anchors; the analyzer is developed against it. " +
 		"**Held-out**: repos labelled before the analyzer existed (`research/heldout/`); it is only scored, never used for tuning.\n\n")
+	p("A label is caught when a warning at its call names every expression its value is read from (`origins.json`, `origins_heldout.json`). " +
+		"Expressions are compared as text, so reads of the same expression count as one; with several labels in one slice or map, the warning doesn't say which of them holds which value. " +
+		"Warnings at calls without recorded origins are judged as a whole.\n\n")
 
 	row := func(name string, f func(s summary) string) {
 		p("| %s |", name)
@@ -727,10 +756,12 @@ func markdown(sc *scorecard) string {
 		p(" %s |", setTitles[set.Name])
 	}
 	p("\n|---|%s\n", strings.Repeat("---|", len(sc.Sets)))
-	row("In-scope unbounded findings caught", func(s summary) string { return fmt.Sprintf("**%d / %d**", s.Caught, s.InScope) })
-	row("False alarms on bounded sinks (target 0)", func(s summary) string { return fmt.Sprintf("**%d**", s.FalseAlarms) })
-	row("Flags on unclear sinks (review)", func(s summary) string { return strconv.Itoa(s.UnclearFlags) })
-	row("Flags on out-of-scope unbounded sinks", func(s summary) string { return strconv.Itoa(s.OutOfScopeFlags) })
+	row("In-scope unbounded labels caught", func(s summary) string { return fmt.Sprintf("**%d / %d**", s.Caught, s.InScope) })
+	row("In-scope rows that can't be scored", func(s summary) string { return strconv.Itoa(s.Unscored) })
+	row("False alarms: warnings that name the value of a bounded label (target 0)", func(s summary) string { return fmt.Sprintf("**%d**", s.FalseAlarms) })
+	row("Wrong values: warnings that name a value no label of the call holds (target 0)", func(s summary) string { return fmt.Sprintf("**%d**", s.WrongValues) })
+	row("Flags on unclear labels (review)", func(s summary) string { return strconv.Itoa(s.UnclearFlags) })
+	row("Flags on out-of-scope unbounded labels", func(s summary) string { return strconv.Itoa(s.OutOfScopeFlags) })
 	row("Flags on unlabeled call sites (review)", func(s summary) string { return strconv.Itoa(s.UnlabeledFlags) })
 	row("Repos loaded cleanly / with errors / failed", func(s summary) string {
 		return fmt.Sprintf("%d / %d / %d", s.ReposOK, s.ReposWithErrors, s.ReposFailed)
@@ -765,10 +796,21 @@ func markdownSet(b *strings.Builder, sc *setScore) {
 			if f.Verdict != "unbounded" {
 				verdict = " " + f.Verdict
 			}
-			p("- %s `%s` %s:%d `%s` (%s%s): %s\n", mark, f.Repo, f.File, f.Line, f.Label, strings.Join(f.Rows, ","), verdict, f.Reason)
+			p("- %s `%s` %s:%d `%s` (%s%s): %s", mark, f.Repo, f.File, f.Line, f.Label, strings.Join(f.Rows, ","), verdict, f.Reason)
+			if f.Calls > 0 && f.Caught {
+				p(" [named at %s; further calls of this sink: %d]", strings.Join(f.NamedAt, ", "), f.Calls)
+			}
+			if len(f.SharedWith) > 0 {
+				p(" [can't be told apart from: %s]", strings.Join(f.SharedWith, ", "))
+			}
+			if f.Unscored != "" {
+				p(" [%s]", f.Unscored)
+			}
+			p("\n")
 		}
 	}
-	findings("In-scope unbounded findings", "caught", "MISSED", sc.Findings)
+	findings("In-scope unbounded labels", "caught", "MISSED", sc.Findings)
+	findings("In-scope rows that can't be scored", "not scored", "not scored", sc.Unscored)
 	findings("Other in-scope rows (bounded must stay quiet; unclear for review)", "flagged", "quiet", sc.OtherInScope)
 
 	section := func(title string, l []flagged) {
@@ -781,15 +823,19 @@ func markdownSet(b *strings.Builder, sc *setScore) {
 			if f.Sink != "" && f.Sink != fmt.Sprintf("%s:%d", f.File, f.Line) {
 				p(" (sink %s)", f.Sink)
 			}
+			if len(f.Values) > 0 {
+				p(" [value: %s]", strings.Join(f.Values, ", "))
+			}
 			if len(f.Labels) > 0 {
 				p(" [labels: %s]", strings.Join(f.Labels, ", "))
 			}
 			p("\n")
 		}
 	}
-	section("False alarms on bounded sinks", sc.FalseAlarms)
-	section("Flags on unclear sinks", sc.UnclearFlags)
-	section("Flags on out-of-scope unbounded sinks", sc.OutOfScopeFlags)
+	section("False alarms (value of a bounded label named)", sc.FalseAlarms)
+	section("Wrong values (no label of the call holds the value)", sc.WrongValues)
+	section("Flags on unclear labels", sc.UnclearFlags)
+	section("Flags on out-of-scope unbounded labels", sc.OutOfScopeFlags)
 	section("Flags on unlabeled call sites", sc.UnlabeledFlags)
 
 	p("\n### Repos\n\n| Repo | Status | Caught/in-scope | Diagnostics | Seconds |\n|---|---|---|---|---|\n")

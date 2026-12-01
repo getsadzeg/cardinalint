@@ -3,7 +3,8 @@
 //
 // It writes corpus/expected.json (study set: research/callsites.csv plus
 // corpus/anchors.json), corpus/expected_heldout.json (held-out set:
-// research/heldout/callsites.csv plus callsites_supplement.csv) and
+// research/heldout/callsites.csv plus callsites_supplement.csv), both with
+// the origins of origins.json and origins_heldout.json, and
 // research/heldout/callsites_scope.csv (each held-out row's scope under the
 // current rules next to its original v1_in_scope, which is left untouched).
 //
@@ -136,17 +137,66 @@ var rules = []*decision{
 // the adapter that the study recorded as the sink.
 var extraMatch = map[string][]corpus.Location{
 	// gf: every gmetric call in ghttp carrying server.address / http.route.
-	"gogf/gf contrib/metric/otelmetric/otelmetric_util.go:38": ghttpCalls,
-	"gogf/gf contrib/metric/otelmetric/otelmetric_util.go:71": ghttpCalls,
+	// Counters and up-down counters reach line 38 (generateAddOptions),
+	// histograms line 71 (getDynamicOptionByMetricOption).
+	"gogf/gf contrib/metric/otelmetric/otelmetric_util.go:38": ghttpCalls(215, 219, 237, 238, 242, 247),
+	"gogf/gf contrib/metric/otelmetric/otelmetric_util.go:71": ghttpCalls(252),
 }
 
-var ghttpCalls = func() []corpus.Location {
+func ghttpCalls(lines ...int) []corpus.Location {
 	var ls []corpus.Location
-	for _, l := range []int{215, 219, 237, 238, 242, 247, 252} {
+	for _, l := range lines {
 		ls = append(ls, corpus.Location{File: "net/ghttp/ghttp_server_metric.go", Line: l})
 	}
 	return ls
-}()
+}
+
+// rowOrigins is an entry of origins.json or origins_heldout.json: where the
+// values of some rows are read from the request, taken from the hand labels
+// and the pinned source, or why the rows can't be scored.
+type rowOrigins struct {
+	Rows     []string        `json:"rows"`
+	Origins  []corpus.Origin `json:"origins"`
+	Unscored string          `json:"unscored"`
+}
+
+// addOrigins adds the origins in file to the rows of es. Every row in scope
+// needs an entry.
+func addOrigins(file string, es []corpus.Expected, errs *[]string) {
+	b, err := os.ReadFile(file)
+	if err != nil {
+		log.Fatal(err)
+	}
+	var entries []rowOrigins
+	if err := json.Unmarshal(b, &entries); err != nil {
+		log.Fatalf("%s: %v", file, err)
+	}
+	rows := map[string]*corpus.Row{}
+	for i := range es {
+		for j := range es[i].Rows {
+			r := &es[i].Rows[j]
+			rows[r.ID] = r
+		}
+	}
+	for _, e := range entries {
+		if (len(e.Origins) > 0) == (e.Unscored != "") {
+			*errs = append(*errs, fmt.Sprintf("%s: rows %s: want either origins or unscored", file, e.Rows))
+		}
+		for _, id := range e.Rows {
+			r := rows[id]
+			if r == nil || len(r.Origins) > 0 || r.Unscored != "" {
+				*errs = append(*errs, fmt.Sprintf("%s: row %s is unknown or listed twice", file, id))
+				continue
+			}
+			r.Origins, r.Unscored = e.Origins, e.Unscored
+		}
+	}
+	for id, r := range rows {
+		if r.InScope && len(r.Origins) == 0 && r.Unscored == "" {
+			*errs = append(*errs, fmt.Sprintf("%s: no entry for in-scope row %s (%s)", file, id, r.Label))
+		}
+	}
+}
 
 type source struct {
 	path   string // relative to the repo root
@@ -183,11 +233,13 @@ func main() {
 			errs = append(errs, fmt.Sprintf("extraMatch key %q matches no study row", k))
 		}
 	}
+	study = append(study, anchors...)
+	addOrigins(filepath.Join(root, "origins.json"), study, &errs)
+	addOrigins(filepath.Join(root, "origins_heldout.json"), heldout, &errs)
 	if len(errs) > 0 {
-		log.Fatalf("scope rules incomplete:\n%s", strings.Join(errs, "\n"))
+		log.Fatalf("scope rules or origins incomplete:\n%s", strings.Join(errs, "\n"))
 	}
 
-	study = append(study, anchors...)
 	for _, set := range []struct {
 		file string
 		es   []corpus.Expected

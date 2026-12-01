@@ -59,6 +59,14 @@ type Location struct {
 	Line int    `json:"line"`
 }
 
+// Origin is an expression that reads a label's value from the request. The
+// scorer checks that it is in the pinned source at File:Line.
+type Origin struct {
+	File string `json:"file"`
+	Line int    `json:"line"`
+	Expr string `json:"expr"`
+}
+
 // Row is one study row (or anchor row) attached to an expected location.
 type Row struct {
 	// S<n> = data row n of research/callsites.csv; A<n> = anchor;
@@ -71,6 +79,12 @@ type Row struct {
 	InScope  bool   `json:"in_scope"`
 	Reason   string `json:"reason"`
 	StudyWhy string `json:"study_reason,omitempty"`
+	// Origins are the reads that a warning has to name to count for this
+	// row (origins.json, origins_heldout.json). A row of unknown origin has
+	// none.
+	Origins []Origin `json:"origins,omitempty"`
+	// Unscored says why an in-scope row can't be scored, if it can't.
+	Unscored string `json:"unscored,omitempty"`
 }
 
 // Expected is one sink location with the rows the study recorded there.

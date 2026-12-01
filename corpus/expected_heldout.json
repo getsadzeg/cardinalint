@@ -2365,7 +2365,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "gRPC incoming metadata read in package clusterutil (GetClusterFromIncomingContext) and returned to middleware (cross-package concrete call); recorded only when not in the allowed list",
-        "study_reason": "any client-sent cluster-validation metadata value that does not match becomes a series"
+        "study_reason": "any client-sent cluster-validation metadata value that does not match becomes a series",
+        "origins": [
+          {
+            "file": "clusterutil/clusterutil.go",
+            "line": 44,
+            "expr": "metadata.ValueFromIncomingContext(ctx, MetadataClusterValidationLabelKey)"
+          }
+        ]
       }
     ]
   },
@@ -2676,7 +2683,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "net/http request header read in package clusterutil (GetClusterFromRequest) and returned to middleware (cross-package concrete call); recorded only when not in the allowed list",
-        "study_reason": "any client-sent cluster-validation header value that does not match becomes a series"
+        "study_reason": "any client-sent cluster-validation header value that does not match becomes a series",
+        "origins": [
+          {
+            "file": "clusterutil/clusterutil.go",
+            "line": 71,
+            "expr": "req.Header.Values(ClusterValidationLabelHeader)"
+          }
+        ]
       }
     ]
   },

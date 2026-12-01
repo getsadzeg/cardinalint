@@ -2385,7 +2385,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "HTTP method"
+        "study_reason": "HTTP method",
+        "origins": [
+          {
+            "file": "middleware.go",
+            "line": 221,
+            "expr": "ctx.Method()"
+          }
+        ]
       },
       {
         "id": "S40",
@@ -2395,7 +2402,19 @@
         "verdict": "bounded",
         "in_scope": true,
         "reason": "fiber c.Route().Path in middleware (bounded), with a raw c.Path() fallback that is guarded by membership in registeredRoutes built from app.GetRoutes(); must not be flagged",
-        "study_reason": "raw-path fallback only survives if equal to a registered route"
+        "study_reason": "raw-path fallback only survives if equal to a registered route",
+        "origins": [
+          {
+            "file": "middleware.go",
+            "line": 236,
+            "expr": "ctx.Route().Path"
+          },
+          {
+            "file": "middleware.go",
+            "line": 240,
+            "expr": "ctx.Path()"
+          }
+        ]
       }
     ]
   },
@@ -2425,7 +2444,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "HTTP method"
+        "study_reason": "HTTP method",
+        "origins": [
+          {
+            "file": "middleware.go",
+            "line": 221,
+            "expr": "ctx.Method()"
+          }
+        ]
       },
       {
         "id": "S41",
@@ -2435,7 +2461,19 @@
         "verdict": "bounded",
         "in_scope": true,
         "reason": "fiber c.Route().Path in middleware (bounded), with a raw c.Path() fallback that is guarded by membership in registeredRoutes built from app.GetRoutes(); must not be flagged",
-        "study_reason": "raw-path fallback only survives if equal to a registered route"
+        "study_reason": "raw-path fallback only survives if equal to a registered route",
+        "origins": [
+          {
+            "file": "middleware.go",
+            "line": 236,
+            "expr": "ctx.Route().Path"
+          },
+          {
+            "file": "middleware.go",
+            "line": 240,
+            "expr": "ctx.Path()"
+          }
+        ]
       }
     ]
   },
@@ -5005,7 +5043,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "HTTP method"
+        "study_reason": "HTTP method",
+        "origins": [
+          {
+            "file": "v3/otel/metrics.go",
+            "line": 109,
+            "expr": "c.Method()"
+          }
+        ]
       },
       {
         "id": "S48",
@@ -5015,7 +5060,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "http/https"
+        "study_reason": "http/https",
+        "origins": [
+          {
+            "file": "v3/otel/metrics.go",
+            "line": 110,
+            "expr": "c.Scheme()"
+          }
+        ]
       },
       {
         "id": "S52",
@@ -5055,7 +5107,14 @@
         "verdict": "bounded",
         "in_scope": true,
         "reason": "fiber v3 c.Route().Path in middleware (bounded) via routePattern(), which also returns \"\" unless c.Matched() and the route has handlers; must not be flagged",
-        "study_reason": "registered route pattern only"
+        "study_reason": "registered route pattern only",
+        "origins": [
+          {
+            "file": "v3/otel/semconv.go",
+            "line": 417,
+            "expr": "route.Path"
+          }
+        ]
       },
       {
         "id": "S62",
@@ -5095,7 +5154,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "HTTP method"
+        "study_reason": "HTTP method",
+        "origins": [
+          {
+            "file": "v3/otel/metrics.go",
+            "line": 109,
+            "expr": "c.Method()"
+          }
+        ]
       },
       {
         "id": "S49",
@@ -5105,7 +5171,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "http/https"
+        "study_reason": "http/https",
+        "origins": [
+          {
+            "file": "v3/otel/metrics.go",
+            "line": 110,
+            "expr": "c.Scheme()"
+          }
+        ]
       },
       {
         "id": "S53",
@@ -5145,7 +5218,14 @@
         "verdict": "bounded",
         "in_scope": true,
         "reason": "fiber v3 c.Route().Path in middleware (bounded) via routePattern(), which also returns \"\" unless c.Matched() and the route has handlers; must not be flagged",
-        "study_reason": "registered route pattern only"
+        "study_reason": "registered route pattern only",
+        "origins": [
+          {
+            "file": "v3/otel/semconv.go",
+            "line": 417,
+            "expr": "route.Path"
+          }
+        ]
       },
       {
         "id": "S63",
@@ -5195,7 +5275,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "HTTP method"
+        "study_reason": "HTTP method",
+        "origins": [
+          {
+            "file": "v3/prometheus/prometheus.go",
+            "line": 867,
+            "expr": "ctx.Method()"
+          }
+        ]
       },
       {
         "id": "S78",
@@ -5205,7 +5292,14 @@
         "verdict": "bounded",
         "in_scope": true,
         "reason": "fiber v3 c.Route().Path in middleware (bounded) via pathLabel(), which also returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged",
-        "study_reason": "registered route pattern only"
+        "study_reason": "registered route pattern only",
+        "origins": [
+          {
+            "file": "v3/prometheus/prometheus.go",
+            "line": 1379,
+            "expr": "route.Path"
+          }
+        ]
       },
       {
         "id": "S82",
@@ -5325,7 +5419,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "HTTP method"
+        "study_reason": "HTTP method",
+        "origins": [
+          {
+            "file": "v3/prometheus/prometheus.go",
+            "line": 867,
+            "expr": "ctx.Method()"
+          }
+        ]
       },
       {
         "id": "S79",
@@ -5335,7 +5436,14 @@
         "verdict": "bounded",
         "in_scope": true,
         "reason": "fiber v3 c.Route().Path in middleware (bounded) via pathLabel(), which also returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged",
-        "study_reason": "registered route pattern only"
+        "study_reason": "registered route pattern only",
+        "origins": [
+          {
+            "file": "v3/prometheus/prometheus.go",
+            "line": 1379,
+            "expr": "route.Path"
+          }
+        ]
       },
       {
         "id": "S83",
@@ -5375,7 +5483,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "HTTP method"
+        "study_reason": "HTTP method",
+        "origins": [
+          {
+            "file": "v3/prometheus/prometheus.go",
+            "line": 867,
+            "expr": "ctx.Method()"
+          }
+        ]
       },
       {
         "id": "S80",
@@ -5385,7 +5500,14 @@
         "verdict": "bounded",
         "in_scope": true,
         "reason": "fiber v3 c.Route().Path in middleware (bounded) via pathLabel(), which also returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged",
-        "study_reason": "registered route pattern only"
+        "study_reason": "registered route pattern only",
+        "origins": [
+          {
+            "file": "v3/prometheus/prometheus.go",
+            "line": 1379,
+            "expr": "route.Path"
+          }
+        ]
       },
       {
         "id": "S84",
@@ -5425,7 +5547,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "HTTP method"
+        "study_reason": "HTTP method",
+        "origins": [
+          {
+            "file": "v3/prometheus/prometheus.go",
+            "line": 867,
+            "expr": "ctx.Method()"
+          }
+        ]
       },
       {
         "id": "S81",
@@ -5435,7 +5564,14 @@
         "verdict": "bounded",
         "in_scope": true,
         "reason": "fiber v3 c.Route().Path in middleware (bounded) via pathLabel(), which also returns the configured unmatched constant unless c.Matched() and the route has handlers; must not be flagged",
-        "study_reason": "registered route pattern only"
+        "study_reason": "registered route pattern only",
+        "origins": [
+          {
+            "file": "v3/prometheus/prometheus.go",
+            "line": 1379,
+            "expr": "route.Path"
+          }
+        ]
       },
       {
         "id": "S85",
@@ -5464,7 +5600,24 @@
         "detail": "gorilla mux path template; FALLBACK r.URL.Path when unmatched, template empty, static extension, \"/\" or /static prefix",
         "verdict": "unbounded",
         "in_scope": true,
-        "reason": "incoming r.URL.Path fallback (same function) into attribute.String in the fast path; needs -sinks for the metricsAttrer interface (attrs from arg index 3)"
+        "reason": "incoming r.URL.Path fallback (same function) into attribute.String in the fast path; needs -sinks for the metricsAttrer interface (attrs from arg index 3)",
+        "origins": [
+          {
+            "file": "pkg/gofr/http/middleware/metrics.go",
+            "line": 103,
+            "expr": "r.URL.Path"
+          },
+          {
+            "file": "pkg/gofr/http/middleware/metrics.go",
+            "line": 109,
+            "expr": "r.URL.Path"
+          },
+          {
+            "file": "pkg/gofr/http/middleware/metrics.go",
+            "line": 113,
+            "expr": "r.URL.Path"
+          }
+        ]
       },
       {
         "id": "A2",
@@ -5473,7 +5626,14 @@
         "detail": "*http.Request Method",
         "verdict": "bounded",
         "in_scope": false,
-        "reason": "bounded internal value (status code, method, enum)"
+        "reason": "bounded internal value (status code, method, enum)",
+        "origins": [
+          {
+            "file": "pkg/gofr/http/middleware/metrics.go",
+            "line": 148,
+            "expr": "req.Method"
+          }
+        ]
       },
       {
         "id": "A3",
@@ -5501,7 +5661,24 @@
         "detail": "gorilla mux path template; FALLBACK r.URL.Path when unmatched, template empty, static extension, \"/\" or /static prefix",
         "verdict": "unbounded",
         "in_scope": true,
-        "reason": "incoming r.URL.Path fallback (same function); needs -sinks for the metrics interface (labels from arg index 3)"
+        "reason": "incoming r.URL.Path fallback (same function); needs -sinks for the metrics interface (labels from arg index 3)",
+        "origins": [
+          {
+            "file": "pkg/gofr/http/middleware/metrics.go",
+            "line": 103,
+            "expr": "r.URL.Path"
+          },
+          {
+            "file": "pkg/gofr/http/middleware/metrics.go",
+            "line": 109,
+            "expr": "r.URL.Path"
+          },
+          {
+            "file": "pkg/gofr/http/middleware/metrics.go",
+            "line": 113,
+            "expr": "r.URL.Path"
+          }
+        ]
       },
       {
         "id": "A5",
@@ -5510,7 +5687,14 @@
         "detail": "*http.Request Method",
         "verdict": "bounded",
         "in_scope": false,
-        "reason": "bounded internal value (status code, method, enum)"
+        "reason": "bounded internal value (status code, method, enum)",
+        "origins": [
+          {
+            "file": "pkg/gofr/http/middleware/metrics.go",
+            "line": 162,
+            "expr": "req.Method"
+          }
+        ]
       },
       {
         "id": "A6",
@@ -5554,10 +5738,6 @@
       {
         "file": "net/ghttp/ghttp_server_metric.go",
         "line": 247
-      },
-      {
-        "file": "net/ghttp/ghttp_server_metric.go",
-        "line": 252
       }
     ],
     "rows": [
@@ -5569,7 +5749,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "incoming ghttp Request.Host; crosses the gmetric interface, caught at the ghttp call via -sinks",
-        "study_reason": "client-controlled Host header split and used verbatim; flows ghttp -\u003e gmetric interface -\u003e otelmetric adapter"
+        "study_reason": "client-controlled Host header split and used verbatim; flows ghttp -\u003e gmetric interface -\u003e otelmetric adapter",
+        "origins": [
+          {
+            "file": "net/ghttp/ghttp_server_metric.go",
+            "line": 173,
+            "expr": "r.Host"
+          }
+        ]
       },
       {
         "id": "S109",
@@ -5579,7 +5766,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "ghttp Router.Uri with raw URL.Path fallback; crosses the gmetric interface, caught at the ghttp call via -sinks",
-        "study_reason": "unmatched requests put raw URL path into http.route"
+        "study_reason": "unmatched requests put raw URL path into http.route",
+        "origins": [
+          {
+            "file": "net/ghttp/ghttp_server_metric.go",
+            "line": 180,
+            "expr": "r.URL.Path"
+          }
+        ]
       },
       {
         "id": "S111",
@@ -5589,7 +5783,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "listener port (falls back to Host port)"
+        "study_reason": "listener port (falls back to Host port)",
+        "origins": [
+          {
+            "file": "net/ghttp/ghttp_server_metric.go",
+            "line": 173,
+            "expr": "r.Host"
+          }
+        ]
       },
       {
         "id": "S113",
@@ -5599,7 +5800,24 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "protocol/method/status enums"
+        "study_reason": "protocol/method/status enums",
+        "origins": [
+          {
+            "file": "net/ghttp/ghttp_server_metric.go",
+            "line": 182,
+            "expr": "r.Proto"
+          },
+          {
+            "file": "net/ghttp/ghttp_server_metric.go",
+            "line": 189,
+            "expr": "r.GetSchema()"
+          },
+          {
+            "file": "net/ghttp/ghttp_server_metric.go",
+            "line": 190,
+            "expr": "r.Method"
+          }
+        ]
       },
       {
         "id": "S115",
@@ -5673,30 +5891,6 @@
     "match": [
       {
         "file": "net/ghttp/ghttp_server_metric.go",
-        "line": 215
-      },
-      {
-        "file": "net/ghttp/ghttp_server_metric.go",
-        "line": 219
-      },
-      {
-        "file": "net/ghttp/ghttp_server_metric.go",
-        "line": 237
-      },
-      {
-        "file": "net/ghttp/ghttp_server_metric.go",
-        "line": 238
-      },
-      {
-        "file": "net/ghttp/ghttp_server_metric.go",
-        "line": 242
-      },
-      {
-        "file": "net/ghttp/ghttp_server_metric.go",
-        "line": 247
-      },
-      {
-        "file": "net/ghttp/ghttp_server_metric.go",
         "line": 252
       }
     ],
@@ -5709,7 +5903,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "incoming ghttp Request.Host; crosses the gmetric interface, caught at the ghttp call via -sinks",
-        "study_reason": "client-controlled Host header split and used verbatim; flows ghttp -\u003e gmetric interface -\u003e otelmetric adapter"
+        "study_reason": "client-controlled Host header split and used verbatim; flows ghttp -\u003e gmetric interface -\u003e otelmetric adapter",
+        "origins": [
+          {
+            "file": "net/ghttp/ghttp_server_metric.go",
+            "line": 173,
+            "expr": "r.Host"
+          }
+        ]
       },
       {
         "id": "S110",
@@ -5719,7 +5920,8 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "ghttp Router.Uri with raw URL.Path fallback; crosses the gmetric interface, caught at the ghttp call via -sinks",
-        "study_reason": "unmatched requests put raw URL path into http.route"
+        "study_reason": "unmatched requests put raw URL path into http.route",
+        "unscored": "the label is not recorded at this sink: the only ghttp call that reaches otelmetric_util.go:71 is the histogram Record at ghttp_server_metric.go:252, whose attributes GetMetricOptionForRequestDurationByMap (line 121) limits to server.address and server.port"
       },
       {
         "id": "S112",
@@ -5729,7 +5931,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "listener port (falls back to Host port)"
+        "study_reason": "listener port (falls back to Host port)",
+        "origins": [
+          {
+            "file": "net/ghttp/ghttp_server_metric.go",
+            "line": 173,
+            "expr": "r.Host"
+          }
+        ]
       },
       {
         "id": "S114",
@@ -8119,7 +8328,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "HTTP method"
+        "study_reason": "HTTP method",
+        "origins": [
+          {
+            "file": "echoprometheus/prometheus.go",
+            "line": 281,
+            "expr": "c.Request().Method"
+          }
+        ]
       },
       {
         "id": "S19",
@@ -8129,7 +8345,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "incoming c.Request().Host (same function)",
-        "study_reason": "client-controlled Host header copied verbatim"
+        "study_reason": "client-controlled Host header copied verbatim",
+        "origins": [
+          {
+            "file": "echoprometheus/prometheus.go",
+            "line": 282,
+            "expr": "c.Request().Host"
+          }
+        ]
       },
       {
         "id": "S23",
@@ -8139,7 +8362,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "echo c.Path() with raw URL.Path fallback for unmatched routes (same function)",
-        "study_reason": "unmatched (404) requests put the raw URL path into the label by default"
+        "study_reason": "unmatched (404) requests put the raw URL path into the label by default",
+        "origins": [
+          {
+            "file": "echoprometheus/prometheus.go",
+            "line": 274,
+            "expr": "c.Request().URL.Path"
+          }
+        ]
       },
       {
         "id": "S27",
@@ -8179,7 +8409,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "HTTP method"
+        "study_reason": "HTTP method",
+        "origins": [
+          {
+            "file": "echoprometheus/prometheus.go",
+            "line": 281,
+            "expr": "c.Request().Method"
+          }
+        ]
       },
       {
         "id": "S20",
@@ -8189,7 +8426,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "incoming c.Request().Host (same function)",
-        "study_reason": "client-controlled Host header copied verbatim"
+        "study_reason": "client-controlled Host header copied verbatim",
+        "origins": [
+          {
+            "file": "echoprometheus/prometheus.go",
+            "line": 282,
+            "expr": "c.Request().Host"
+          }
+        ]
       },
       {
         "id": "S24",
@@ -8199,7 +8443,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "echo c.Path() with raw URL.Path fallback for unmatched routes (same function)",
-        "study_reason": "unmatched (404) requests put the raw URL path into the label by default"
+        "study_reason": "unmatched (404) requests put the raw URL path into the label by default",
+        "origins": [
+          {
+            "file": "echoprometheus/prometheus.go",
+            "line": 274,
+            "expr": "c.Request().URL.Path"
+          }
+        ]
       },
       {
         "id": "S28",
@@ -8239,7 +8490,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "HTTP method"
+        "study_reason": "HTTP method",
+        "origins": [
+          {
+            "file": "echoprometheus/prometheus.go",
+            "line": 281,
+            "expr": "c.Request().Method"
+          }
+        ]
       },
       {
         "id": "S21",
@@ -8249,7 +8507,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "incoming c.Request().Host (same function)",
-        "study_reason": "client-controlled Host header copied verbatim"
+        "study_reason": "client-controlled Host header copied verbatim",
+        "origins": [
+          {
+            "file": "echoprometheus/prometheus.go",
+            "line": 282,
+            "expr": "c.Request().Host"
+          }
+        ]
       },
       {
         "id": "S25",
@@ -8259,7 +8524,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "echo c.Path() with raw URL.Path fallback for unmatched routes (same function)",
-        "study_reason": "unmatched (404) requests put the raw URL path into the label by default"
+        "study_reason": "unmatched (404) requests put the raw URL path into the label by default",
+        "origins": [
+          {
+            "file": "echoprometheus/prometheus.go",
+            "line": 274,
+            "expr": "c.Request().URL.Path"
+          }
+        ]
       },
       {
         "id": "S29",
@@ -8299,7 +8571,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "HTTP method"
+        "study_reason": "HTTP method",
+        "origins": [
+          {
+            "file": "echoprometheus/prometheus.go",
+            "line": 281,
+            "expr": "c.Request().Method"
+          }
+        ]
       },
       {
         "id": "S22",
@@ -8309,7 +8588,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "incoming c.Request().Host (same function)",
-        "study_reason": "client-controlled Host header copied verbatim"
+        "study_reason": "client-controlled Host header copied verbatim",
+        "origins": [
+          {
+            "file": "echoprometheus/prometheus.go",
+            "line": 282,
+            "expr": "c.Request().Host"
+          }
+        ]
       },
       {
         "id": "S26",
@@ -8319,7 +8605,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "echo c.Path() with raw URL.Path fallback for unmatched routes (same function)",
-        "study_reason": "unmatched (404) requests put the raw URL path into the label by default"
+        "study_reason": "unmatched (404) requests put the raw URL path into the label by default",
+        "origins": [
+          {
+            "file": "echoprometheus/prometheus.go",
+            "line": 274,
+            "expr": "c.Request().URL.Path"
+          }
+        ]
       },
       {
         "id": "S30",
@@ -8958,7 +9251,14 @@
         "detail": "fasthttp RequestCtx.Path() via collectPrometheusKeyValues map and getPrometheusLabelValues slice",
         "verdict": "unbounded",
         "in_scope": true,
-        "reason": "incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)"
+        "reason": "incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)",
+        "origins": [
+          {
+            "file": "plugins/telemetry/utils.go",
+            "line": 35,
+            "expr": "ctx.Path()"
+          }
+        ]
       },
       {
         "id": "A8",
@@ -8967,7 +9267,14 @@
         "detail": "fasthttp RequestCtx.Method()",
         "verdict": "bounded",
         "in_scope": false,
-        "reason": "bounded internal value (status code, method, enum)"
+        "reason": "bounded internal value (status code, method, enum)",
+        "origins": [
+          {
+            "file": "plugins/telemetry/utils.go",
+            "line": 36,
+            "expr": "ctx.Method()"
+          }
+        ]
       },
       {
         "id": "A9",
@@ -8985,7 +9292,14 @@
         "detail": "x-bf-dim-*/x-bf-prom-* request header values for configured custom labels",
         "verdict": "unclear",
         "in_scope": true,
-        "reason": "incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted"
+        "reason": "incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted",
+        "origins": [
+          {
+            "file": "plugins/telemetry/utils.go",
+            "line": 45,
+            "expr": "ctx.Request.Header.All()"
+          }
+        ]
       }
     ]
   },
@@ -9004,7 +9318,14 @@
         "detail": "fasthttp RequestCtx.Path() via collectPrometheusKeyValues map and getPrometheusLabelValues slice",
         "verdict": "unbounded",
         "in_scope": true,
-        "reason": "incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)"
+        "reason": "incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)",
+        "origins": [
+          {
+            "file": "plugins/telemetry/utils.go",
+            "line": 35,
+            "expr": "ctx.Path()"
+          }
+        ]
       },
       {
         "id": "A12",
@@ -9013,7 +9334,14 @@
         "detail": "fasthttp RequestCtx.Method()",
         "verdict": "bounded",
         "in_scope": false,
-        "reason": "bounded internal value (status code, method, enum)"
+        "reason": "bounded internal value (status code, method, enum)",
+        "origins": [
+          {
+            "file": "plugins/telemetry/utils.go",
+            "line": 36,
+            "expr": "ctx.Method()"
+          }
+        ]
       },
       {
         "id": "A13",
@@ -9031,7 +9359,14 @@
         "detail": "x-bf-dim-*/x-bf-prom-* request header values for configured custom labels",
         "verdict": "unclear",
         "in_scope": true,
-        "reason": "incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted"
+        "reason": "incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted",
+        "origins": [
+          {
+            "file": "plugins/telemetry/utils.go",
+            "line": 45,
+            "expr": "ctx.Request.Header.All()"
+          }
+        ]
       }
     ]
   },
@@ -9060,7 +9395,14 @@
         "detail": "fasthttp RequestCtx.Path() via collectPrometheusKeyValues map and getPrometheusLabelValues slice",
         "verdict": "unbounded",
         "in_scope": true,
-        "reason": "incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)"
+        "reason": "incoming fasthttp ctx.Path() copied verbatim (same package: map, then slice/variadic)",
+        "origins": [
+          {
+            "file": "plugins/telemetry/utils.go",
+            "line": 35,
+            "expr": "ctx.Path()"
+          }
+        ]
       },
       {
         "id": "A16",
@@ -9069,7 +9411,14 @@
         "detail": "fasthttp RequestCtx.Method()",
         "verdict": "bounded",
         "in_scope": false,
-        "reason": "bounded internal value (status code, method, enum)"
+        "reason": "bounded internal value (status code, method, enum)",
+        "origins": [
+          {
+            "file": "plugins/telemetry/utils.go",
+            "line": 36,
+            "expr": "ctx.Method()"
+          }
+        ]
       },
       {
         "id": "A17",
@@ -9087,7 +9436,14 @@
         "detail": "x-bf-dim-*/x-bf-prom-* request header values for configured custom labels",
         "verdict": "unclear",
         "in_scope": true,
-        "reason": "incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted"
+        "reason": "incoming fasthttp request header values collected in collectPrometheusKeyValues (same package: map, then slice/variadic); unclear because only label names listed in the custom_labels config are emitted",
+        "origins": [
+          {
+            "file": "plugins/telemetry/utils.go",
+            "line": 45,
+            "expr": "ctx.Request.Header.All()"
+          }
+        ]
       }
     ]
   },
@@ -10237,7 +10593,19 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data",
-        "study_reason": "set of configured users"
+        "study_reason": "set of configured users",
+        "origins": [
+          {
+            "file": "mux.go",
+            "line": 45,
+            "expr": "r.Header.Get(s.ProxyAuthUsername)"
+          },
+          {
+            "file": "mux.go",
+            "line": 55,
+            "expr": "r.BasicAuth()"
+          }
+        ]
       },
       {
         "id": "S236",
@@ -10247,7 +10615,14 @@
         "verdict": "unclear",
         "in_scope": true,
         "reason": "incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)",
-        "study_reason": "one series per repository path; grows with number of repos (per-tenant), bounded by repos on disk"
+        "study_reason": "one series per repository path; grows with number of repos (per-tenant), bounded by repos on disk",
+        "origins": [
+          {
+            "file": "handlers.go",
+            "line": 70,
+            "expr": "r.URL.Path"
+          }
+        ]
       },
       {
         "id": "S242",
@@ -10277,7 +10652,19 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data",
-        "study_reason": "set of configured users"
+        "study_reason": "set of configured users",
+        "origins": [
+          {
+            "file": "mux.go",
+            "line": 45,
+            "expr": "r.Header.Get(s.ProxyAuthUsername)"
+          },
+          {
+            "file": "mux.go",
+            "line": 55,
+            "expr": "r.BasicAuth()"
+          }
+        ]
       },
       {
         "id": "S237",
@@ -10287,7 +10674,14 @@
         "verdict": "unclear",
         "in_scope": true,
         "reason": "incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)",
-        "study_reason": "one series per repository path; grows with number of repos (per-tenant), bounded by repos on disk"
+        "study_reason": "one series per repository path; grows with number of repos (per-tenant), bounded by repos on disk",
+        "origins": [
+          {
+            "file": "handlers.go",
+            "line": 70,
+            "expr": "r.URL.Path"
+          }
+        ]
       },
       {
         "id": "S243",
@@ -10317,7 +10711,19 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data",
-        "study_reason": "set of configured users"
+        "study_reason": "set of configured users",
+        "origins": [
+          {
+            "file": "mux.go",
+            "line": 45,
+            "expr": "r.Header.Get(s.ProxyAuthUsername)"
+          },
+          {
+            "file": "mux.go",
+            "line": 55,
+            "expr": "r.BasicAuth()"
+          }
+        ]
       },
       {
         "id": "S238",
@@ -10327,7 +10733,14 @@
         "verdict": "unclear",
         "in_scope": true,
         "reason": "incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)",
-        "study_reason": "one series per repository path; grows with number of repos (per-tenant), bounded by repos on disk"
+        "study_reason": "one series per repository path; grows with number of repos (per-tenant), bounded by repos on disk",
+        "origins": [
+          {
+            "file": "handlers.go",
+            "line": 70,
+            "expr": "r.URL.Path"
+          }
+        ]
       },
       {
         "id": "S244",
@@ -10357,7 +10770,19 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data",
-        "study_reason": "set of configured users"
+        "study_reason": "set of configured users",
+        "origins": [
+          {
+            "file": "mux.go",
+            "line": 45,
+            "expr": "r.Header.Get(s.ProxyAuthUsername)"
+          },
+          {
+            "file": "mux.go",
+            "line": 55,
+            "expr": "r.BasicAuth()"
+          }
+        ]
       },
       {
         "id": "S239",
@@ -10367,7 +10792,14 @@
         "verdict": "unclear",
         "in_scope": true,
         "reason": "incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)",
-        "study_reason": "one series per repository path; grows with number of repos (per-tenant), bounded by repos on disk"
+        "study_reason": "one series per repository path; grows with number of repos (per-tenant), bounded by repos on disk",
+        "origins": [
+          {
+            "file": "handlers.go",
+            "line": 70,
+            "expr": "r.URL.Path"
+          }
+        ]
       },
       {
         "id": "S245",
@@ -10397,7 +10829,19 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data",
-        "study_reason": "set of configured users"
+        "study_reason": "set of configured users",
+        "origins": [
+          {
+            "file": "mux.go",
+            "line": 45,
+            "expr": "r.Header.Get(s.ProxyAuthUsername)"
+          },
+          {
+            "file": "mux.go",
+            "line": 55,
+            "expr": "r.BasicAuth()"
+          }
+        ]
       },
       {
         "id": "S240",
@@ -10407,7 +10851,14 @@
         "verdict": "unclear",
         "in_scope": true,
         "reason": "incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)",
-        "study_reason": "one series per repository path; grows with number of repos (per-tenant), bounded by repos on disk"
+        "study_reason": "one series per repository path; grows with number of repos (per-tenant), bounded by repos on disk",
+        "origins": [
+          {
+            "file": "handlers.go",
+            "line": 70,
+            "expr": "r.URL.Path"
+          }
+        ]
       },
       {
         "id": "S246",
@@ -10437,7 +10888,19 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "external-system data (Kubernetes fields, DB rows, peers, outgoing targets), not incoming-request data",
-        "study_reason": "set of configured users"
+        "study_reason": "set of configured users",
+        "origins": [
+          {
+            "file": "mux.go",
+            "line": 45,
+            "expr": "r.Header.Get(s.ProxyAuthUsername)"
+          },
+          {
+            "file": "mux.go",
+            "line": 55,
+            "expr": "r.BasicAuth()"
+          }
+        ]
       },
       {
         "id": "S241",
@@ -10447,7 +10910,14 @@
         "verdict": "unclear",
         "in_scope": true,
         "reason": "incoming URL.Path via same-package splitURLPath (study verdict unclear: one series per repository)",
-        "study_reason": "one series per repository path; grows with number of repos (per-tenant), bounded by repos on disk"
+        "study_reason": "one series per repository path; grows with number of repos (per-tenant), bounded by repos on disk",
+        "origins": [
+          {
+            "file": "handlers.go",
+            "line": 70,
+            "expr": "r.URL.Path"
+          }
+        ]
       },
       {
         "id": "S247",
@@ -13777,7 +14247,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "HTTP method"
+        "study_reason": "HTTP method",
+        "origins": [
+          {
+            "file": "middleware.go",
+            "line": 485,
+            "expr": "c.Request.Method"
+          }
+        ]
       },
       {
         "id": "S3",
@@ -13787,7 +14264,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "incoming gin c.Request.URL.Path via the default ReqCntURLLabelMappingFn closure (same package)",
-        "study_reason": "default mapping returns c.Request.URL.Path; any requested path (incl. 404s/path params) becomes a series"
+        "study_reason": "default mapping returns c.Request.URL.Path; any requested path (incl. 404s/path params) becomes a series",
+        "origins": [
+          {
+            "file": "middleware.go",
+            "line": 202,
+            "expr": "c.Request.URL.Path"
+          }
+        ]
       },
       {
         "id": "S4",
@@ -13827,7 +14311,14 @@
         "verdict": "bounded",
         "in_scope": false,
         "reason": "bounded internal value (status code, method, enum)",
-        "study_reason": "HTTP method"
+        "study_reason": "HTTP method",
+        "origins": [
+          {
+            "file": "middleware.go",
+            "line": 495,
+            "expr": "c.Request.Method"
+          }
+        ]
       },
       {
         "id": "S7",
@@ -13847,7 +14338,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "incoming c.Request.Host copied verbatim (same function)",
-        "study_reason": "client-controlled Host header copied verbatim"
+        "study_reason": "client-controlled Host header copied verbatim",
+        "origins": [
+          {
+            "file": "middleware.go",
+            "line": 497,
+            "expr": "c.Request.Host"
+          }
+        ]
       },
       {
         "id": "S9",
@@ -13857,7 +14355,14 @@
         "verdict": "unbounded",
         "in_scope": true,
         "reason": "incoming gin c.Request.URL.Path via the default ReqCntURLLabelMappingFn closure (same package)",
-        "study_reason": "default mapping returns c.Request.URL.Path"
+        "study_reason": "default mapping returns c.Request.URL.Path",
+        "origins": [
+          {
+            "file": "middleware.go",
+            "line": 202,
+            "expr": "c.Request.URL.Path"
+          }
+        ]
       },
       {
         "id": "S10",

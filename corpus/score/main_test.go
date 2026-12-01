@@ -39,7 +39,7 @@ func f(v vec, a, b string) {
 	}
 
 	unb := &corpus.Expected{Repo: "r", File: "p.go", Line: 4, Verdict: "unbounded", InScope: true,
-		Rows: []corpus.Row{{ID: "S1", Label: "url", Verdict: "unbounded", InScope: true}}}
+		Rows: []corpus.Row{row("S1", "url", "unbounded", true, "a")}}
 	bnd := &corpus.Expected{Repo: "r", File: "p.go", Line: 8, Verdict: "bounded",
 		Rows: []corpus.Row{{ID: "S2", Label: "code", Verdict: "bounded"}}}
 	res := &repoResult{ID: "r", Repo: "r", Set: corpus.SetStudy, Status: "ok",
@@ -49,14 +49,14 @@ func f(v vec, a, b string) {
 			bnd: {{file: "p.go", start: 8, end: 8}},
 		},
 		diags: []diag{
-			{File: "p.go", Line: 6, Message: "unbounded"},
+			{File: "p.go", Line: 6, Message: "unbounded", exprs: []string{"a"}},
 			{File: "p.go", Line: 8, Message: "oops"},
 			{File: "p.go", Line: 2, Message: "elsewhere"},
 		},
 	}
 	held := &repoResult{ID: "h", Repo: "h", Set: corpus.SetHeldout, Status: "ok",
 		expected: []*corpus.Expected{{Repo: "h", File: "p.go", Line: 4, Verdict: "unbounded", InScope: true,
-			Rows: []corpus.Row{{ID: "H1", Label: "host", Verdict: "unbounded", InScope: true}}}},
+			Rows: []corpus.Row{row("H1", "host", "unbounded", true, "a")}}},
 	}
 	held.spans = map[*corpus.Expected][]span{held.expected[0]: {{file: "p.go", start: 4, end: 7}}}
 	sc := buildScorecard([]*repoResult{res, held}, nil, false)

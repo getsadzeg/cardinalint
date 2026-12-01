@@ -236,7 +236,7 @@ func (b *builder) get(toolchain string) (*binary, error) {
 	bin.once.Do(func() {
 		// Downloads the official toolchain into the module cache if needed.
 		cmd := exec.Command("go", "env", "GOROOT")
-		cmd.Env = append(os.Environ(), "GOTOOLCHAIN="+toolchain)
+		cmd.Env = append(os.Environ(), "GOROOT=", "GOTOOLCHAIN="+toolchain)
 		goroot, err := cmd.Output()
 		if err != nil {
 			bin.err = fmt.Errorf("resolving toolchain %s: %v", toolchain, err)
@@ -272,7 +272,8 @@ func (b *binary) goCmd() string { return filepath.Join(b.goBin, "go") }
 
 // env is os.Environ with the pinned toolchain first on PATH.
 func (b *binary) env() []string {
-	return append(os.Environ(), "PATH="+b.goBin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	// go run sets GOROOT to that of its own toolchain.
+	return append(os.Environ(), "GOROOT=", "PATH="+b.goBin+string(os.PathListSeparator)+os.Getenv("PATH"))
 }
 
 // ---- running one repo ----

@@ -62,7 +62,7 @@ func newAnalyzer(sinks *sinkConfig) *analysis.Analyzer {
 		Requires: []*analysis.Analyzer{flow},
 		Run: func(pass *analysis.Pass) (any, error) {
 			report(pass, pass.ResultOf[flow].([]finding))
-			return nil, nil
+			return nil, checkSinks(pass, sinks)
 		},
 	}
 	a.Flags.Var(sinks, "sinks", sinksUsage)

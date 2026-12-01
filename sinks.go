@@ -4,9 +4,12 @@ import (
 	"fmt"
 	"go/token"
 	"go/types"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
+
+	"golang.org/x/tools/go/analysis"
 )
 
 // sinkConfig is the value of -sinks: wrapper functions and methods whose
@@ -156,4 +159,66 @@ func declaringMember(imported func(path string) *types.Package, m member) (membe
 	obj, _, _ := types.LookupFieldOrMethod(tn.Type(), true, p, m.name)
 	f, _ := obj.(*types.Func)
 	return funcMember(f)
+}
+
+// checkSinks reports the entries that name nothing in the analyzed package
+// or in a direct import.
+func checkSinks(pass *analysis.Pass, sinks *sinkConfig) error {
+	if len(sinks.entries) == 0 || len(productionFiles(pass)) == 0 {
+		return nil
+	}
+	code, err := productionOf(pass)
+	if err != nil {
+		return err
+	}
+	seen := map[string]bool{}
+	check := func(p *types.Package, pos token.Pos) {
+		for _, e := range sinks.entries {
+			if msg := e.problem(p, code.pkg); msg != "" && !seen[msg] {
+				seen[msg] = true
+				pass.Report(analysis.Diagnostic{Pos: pos, Message: msg})
+			}
+		}
+	}
+	if len(pass.IgnoredFiles) == 0 {
+		check(code.pkg, code.files[0].Package)
+	}
+	for _, f := range code.files {
+		for _, spec := range f.Imports {
+			if name := code.info.PkgNameOf(spec); name != nil {
+				check(name.Imported(), spec.Pos())
+			}
+		}
+	}
+	return nil
+}
+
+// problem says why the entry names nothing in p, the analyzed package or a
+// direct import of it. It returns "" when that is uncertain: the entry may
+// mean another package, the name is unexported in an import, or the type
+// may be declared in a function.
+func (e sinkEntry) problem(p, analyzed *types.Package) string {
+	rules := e.rules()
+	m := rules[len(rules)-1].m
+	if m.pkg != p.Path() || p != analyzed && !(token.IsExported(m.name) && (m.typ == "" || token.IsExported(m.typ))) {
+		return ""
+	}
+	obj := p.Scope().Lookup(m.name)
+	if m.typ != "" {
+		tn, _ := p.Scope().Lookup(m.typ).(*types.TypeName)
+		dotted := func(q *types.Package) bool { return q.Path() == rules[0].m.pkg }
+		if tn == nil || dotted(analyzed) || slices.ContainsFunc(analyzed.Imports(), dotted) {
+			return ""
+		}
+		obj, _, _ = types.LookupFieldOrMethod(tn.Type(), true, p, m.name)
+	}
+	f, _ := obj.(*types.Func)
+	if f != nil && e.arg < f.Signature().Params().Len() {
+		return ""
+	}
+	problem := "no such function or method"
+	if f != nil {
+		problem = fmt.Sprintf("no parameter %d, counted from 0", e.arg)
+	}
+	return fmt.Sprintf("sinks entry \"%s:%d\": %s", e.name, e.arg, problem)
 }

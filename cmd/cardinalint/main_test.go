@@ -131,9 +131,17 @@ func TestCommand(t *testing.T) {
 		"p/p_test.go":      testSrc,
 		"clean/clean.go":   "package clean\n",
 		"broken/broken.go": "package broken\n\nvar x int = undefined\n",
+		"metrics/metrics.go": "package metrics\n\nfunc emit(name, path string) {}\n\ntype Recorder struct{}\n\n" +
+			"func (*Recorder) Observe(name, path string) { emit(name, path) }\n",
+		"metrics/metrics_test.go": "package metrics\n",
+		"metrics/ext_test.go":     "package metrics_test\n\nimport _ \"example.com/m/metrics\"\n",
+		"user/user.go":            "package user\n\nimport _ \"example.com/m/metrics\"\n",
+		"user2/user.go":           "package user2\n\nimport _ \"example.com/m/metrics\"\n",
+		"far/far.go":              "package far\n\nimport _ \"example.com/m/user\"\n",
 	})
 	const path = "p.go:14:"
 	const host = "p.go:15:"
+	const sinkErr = "sinks entry \"example.com"
 	for _, tc := range []struct {
 		args      string
 		exit      int
@@ -145,6 +153,16 @@ func TestCommand(t *testing.T) {
 		{"./clean", 0, nil, []string{".go:"}},
 		{"./clean ./p", 1, []string{path}, nil},
 		{"./broken", 1, []string{"undefined"}, nil},
+		{"-sinks=example.com/m/p.wraper:0 ./p", 1, []string{path, "p.go:1:1: " + sinkErr, "no such function or method"}, []string{host}},
+		{"-sinks=example.com/m/p.wrapper:1 ./p", 1, []string{path, sinkErr, "no parameter 1"}, []string{host}},
+		{"-sinks=example.com/m/metrics.Recorder.Observ:0 ./metrics", 1, []string{"metrics.go:1:1: " + sinkErr}, nil},
+		{"-sinks=example.com/m/metrics.Recorder.Observ:1 ./user", 1, []string{"user.go:3:8: " + sinkErr}, []string{"metrics.go"}},
+		{"-sinks=example.com/m/metrics.Recorder.Observ:1 ./user", 1, []string{sinkErr}, nil}, // cached
+		{"-json -sinks=example.com/m/metrics.Recorder.Observ:1 ./user", 0, []string{`"cardinalint"`, `sinks entry \"example.com`}, nil},
+		{"-sinks=example.com/m/metrics.Recorder.Observ:1 ./user ./user2 ./far", 1, []string{"user.go:3:8: " + sinkErr, "user2", sinkErr}, nil},
+		{"-sinks=example.com/m/metrics.Recorder.Observ:1 ./clean ./far", 0, nil, []string{sinkErr}},
+		{"-sinks=example.com/m/metrics.Recorder.Observe:1,example.com/m/metrics.emit:1 ./metrics ./user ./far", 0, nil, []string{sinkErr}},
+		{"-sinks=example.com/m/metrix.Recorder.Observ:1 ./...", 1, []string{path}, []string{sinkErr}},
 		{"", 2, []string{"Usage"}, nil},
 		{"-help", 2, []string{"Usage", "-sinks", "argIndex", "//cardinalint:ignore <reason>"}, []string{"go doc"}},
 	} {
@@ -156,6 +174,9 @@ func TestCommand(t *testing.T) {
 			if !strings.Contains(out, w) {
 				t.Errorf("%q: no %q in\n%s", tc.args, w, out)
 			}
+		}
+		if n, want := strings.Count(out, sinkErr), strings.Count(strings.Join(tc.want, ""), sinkErr); n != want {
+			t.Errorf("%q: %d sinks errors, want %d\n%s", tc.args, n, want, out)
 		}
 		for _, n := range tc.not {
 			if strings.Contains(out, n) {

@@ -1,10 +1,14 @@
 package cardinalint
 
 import (
+	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"golang.org/x/tools/go/analysis/analysistest"
+	"golang.org/x/tools/go/analysis/checker"
 )
 
 func TestParseSinks(t *testing.T) {
@@ -166,3 +170,351 @@ func handler(c gmetric.Counter, cs counters) http.HandlerFunc {
 		})
 	}
 }
+
+// Packages for TestSinkErrors: api holds the sinks, user imports it, far
+// imports only user.
+var sinkErrorFiles = map[string]string{
+	"base/base.go": `package base
+
+type Base struct{}
+
+func (*Base) Promoted(name string, labels ...string) {}
+
+type Performer interface{ Perform(label string) }
+`,
+	"api/api.go": `package api
+
+import "base"
+
+func F(a, b string)                    {}
+func Variadic(a string, l ...string)   {}
+func Generic[T any](a T)               {}
+func None()                            {}
+func unexported(a string)              {}
+
+var Var = func(a string) {}
+
+type T struct {
+	*base.Base
+	Field func(a string)
+}
+
+func (*T) Method(a, b string) {}
+func (T) Value(a string)      {}
+func (T) hidden(a string)     {}
+
+type G[K comparable, V any] struct{}
+
+func (*G[K, V]) Method(k K, v V) {}
+
+type I interface {
+	base.Performer
+	Method(a string)
+}
+
+type lower interface{ Method(a string) }
+
+type (
+	Alias   = T
+	Foreign = base.Base
+	Pointer = *T
+	Generic2 = G[string, int]
+	Defined lower
+)
+
+func local(v any) {
+	type Local interface{ Method(a string) }
+	v.(Local).Method("x")
+}
+`,
+	"api.v2/api.go": `package api
+
+func F(a string) {}
+`,
+	"user/user.go": `package user
+
+import "api"
+
+func G() { api.None() }
+`,
+	"far/far.go": `package far
+
+import "user"
+
+func H() { user.G() }
+`,
+}
+
+// Where an entry that names nothing is reported: in the package itself, in
+// its importers, or nowhere because the types can't rule it out.
+type sinkPlaces int
+
+const (
+	nowhere  sinkPlaces = iota
+	own                 // not in importers: the name is unexported
+	everyone            // not in packages that don't import it, such as far
+)
+
+func TestSinkErrors(t *testing.T) {
+	dir, cleanup, err := analysistest.WriteFiles(sinkErrorFiles)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+	for _, tc := range []struct {
+		sink   string
+		places sinkPlaces
+		err    string
+	}{
+		{"api.F:0", nowhere, ""},
+		{"api.F:1", nowhere, ""},
+		{"api.F:2", everyone, "no parameter 2,"},
+		{"api.Variadic:1", nowhere, ""},
+		{"api.Variadic:2", everyone, "no parameter 2,"},
+		{"api.Generic:0", nowhere, ""},
+		{"api.Generic:1", everyone, "no parameter 1,"},
+		{"api.None:0", everyone, "no parameter 0,"},
+		{"api.unexported:0", nowhere, ""},
+		{"api.unexported:1", own, "no parameter 1,"},
+		{"api.missing:0", own, "no such function or method"},
+		{"api.Missing:0", everyone, "no such function or method"},
+		{"api.Var:0", everyone, "no such function or method"},
+		{"api.T:0", everyone, "no such function or method"},
+
+		{"api.T.Method:1", nowhere, ""},
+		{"api.T.Method:2", everyone, "no parameter 2,"},
+		{"api.T.Value:0", nowhere, ""},
+		{"api.T.hidden:0", nowhere, ""},
+		{"api.T.hidden:1", own, "no parameter 1,"},
+		{"api.T.missing:0", own, "no such function or method"},
+		{"api.T.Promoted:1", nowhere, ""},
+		{"api.T.Promoted:2", everyone, "no parameter 2,"},
+		{"api.T.Base.Promoted:1", nowhere, ""}, // type Base of package "api.T"
+		{"api.T.Field:0", everyone, "no such function or method"},
+		{"api.T.Missing:0", everyone, "no such function or method"},
+		{"api.G.Method:1", nowhere, ""},
+		{"api.G.Method:2", everyone, "no parameter 2,"},
+		{"api.I.Method:0", nowhere, ""},
+		{"api.I.Method:1", everyone, "no parameter 1,"},
+		{"api.I.Perform:0", nowhere, ""},
+		{"api.I.Perform:1", everyone, "no parameter 1,"},
+		{"api.I.Missing:0", everyone, "no such function or method"},
+		{"api.lower.Method:0", nowhere, ""},
+		{"api.lower.Missing:0", own, "no such function or method"},
+		{"api.Alias.Method:1", nowhere, ""},
+		{"api.Alias.Missing:1", everyone, "no such function or method"},
+		{"api.Foreign.Promoted:1", nowhere, ""},
+		{"api.Foreign.Missing:1", everyone, "no such function or method"},
+		{"api.Pointer.Method:1", nowhere, ""},
+		{"api.Generic2.Method:1", nowhere, ""},
+		{"api.Defined.Method:0", nowhere, ""},
+
+		// Package api may be a wrong reading of these, or the type may be
+		// declared in a function.
+		{"api.Missing.Method:0", nowhere, ""},
+		{"api.F.Method:0", nowhere, ""},
+		{"api.Local.Method:0", nowhere, ""},
+		{"api.v2.F:0", nowhere, ""},
+		{"api.v3.F:0", nowhere, ""},
+
+		{"apii.F:0", nowhere, ""},
+		{"example.com/api.Missing:0", nowhere, ""},
+		{"api.F:0,api.Missing:0,api.T.Missing:1", everyone, "no such function or method\n" +
+			"sinks entry \"api.T.Missing:1\": no such function or method"},
+		{"api.Missing:0,api.Missing:0", everyone, "no such function or method"},
+	} {
+		a, err := New([]string{tc.sink})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, res := range analysistest.Run(ignoreErrors{}, dir, a, "api", "user", "far") {
+			pkg := res.Action.Package.PkgPath
+			want := ""
+			if pkg == "api" && tc.places >= own || pkg == "user" && tc.places == everyone {
+				want = tc.err
+			}
+			got := sinkMessages(res.Action)
+			switch {
+			case want == "" && got != "":
+				t.Errorf("%s in %s: error %q", tc.sink, pkg, got)
+			case want != "" && (!strings.Contains(got, want) || !strings.HasPrefix(got, "sinks entry \"")):
+				t.Errorf("%s in %s: error %q, want %q", tc.sink, pkg, got, want)
+			case strings.Count(got, "\n") != strings.Count(want, "\n"):
+				t.Errorf("%s in %s: error %q, want %q", tc.sink, pkg, got, want)
+			}
+		}
+	}
+}
+
+// An entry is not reported when both packages it may mean are imported.
+func TestSinkErrorsOtherPackage(t *testing.T) {
+	dir, cleanup, err := analysistest.WriteFiles(map[string]string{
+		"lib/lib.go":       "package lib\n\ntype V2 struct{}\n",
+		"lib.V2/lib.go":    "package lib\n\nfunc F(a string) {}\n",
+		"both/both.go":     "package both\n\nimport (\n\t_ \"lib\"\n\t_ \"lib.V2\"\n)\n",
+		"second/second.go": "package second\n\nimport _ \"lib.V2\"\n",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+	a, err := New([]string{"lib.V2.F:0", "lib.V2.G:0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	analysistest.Run(t, dir, a, "both", "second")
+}
+
+// A package with files of another build is not checked, its imports are.
+func TestSinkErrorsOtherBuild(t *testing.T) {
+	dir, cleanup, err := analysistest.WriteFiles(map[string]string{
+		"lib/lib.go":     "package lib\n",
+		"built/built.go": "package built\n\nimport _ \"lib\" // want `sinks entry \"lib.Missing:0\": no such function or method`\n",
+		"built/other.go": "//go:build never\n\npackage built\n\nfunc OtherBuild(a string) {}\n",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+	a, err := New([]string{"built.OtherBuild:0", "built.Missing:0", "lib.Missing:0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	analysistest.Run(t, dir, a, "built")
+}
+
+// Each problem is reported once, and an ignore comment doesn't hide it.
+func TestSinkErrorPositions(t *testing.T) {
+	dir, cleanup, err := analysistest.WriteFiles(map[string]string{
+		"lib/lib.go": "package lib\n",
+		"once/a.go": `package once // want "once.Missing:0"
+
+//cardinalint:ignore not a warning about a label
+import _ "lib" // want "lib.Missing:0"
+`,
+		"once/b.go": "package once\n\nimport _ \"lib\"\n",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+	a, err := New([]string{"lib.Missing:0", "once.Missing:0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	analysistest.Run(t, dir, a, "once")
+}
+
+// A sink that only test files declare is none: test files are not read.
+func TestSinkErrorsTestFiles(t *testing.T) {
+	dir, cleanup, err := analysistest.WriteFiles(map[string]string{
+		"tested/tested.go":        "package tested\n\ntype T struct{}\n",
+		"tested/tested_test.go":   "package tested\n\nfunc F(a string) {}\n\nfunc (T) M(a string) {}\n\ntype U struct{}\n\nfunc (U) M(a string) {}\n",
+		"tested/external_test.go": "package tested_test\n\nimport _ \"tested\"\n",
+		"user/user.go":            "package user\n\nimport _ \"tested\"\n",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+	for _, tc := range []struct{ sink, want string }{
+		{"tested.F:0", "tested tested [tested.test] user"},
+		{"tested.T.M:0", "tested tested [tested.test] user"},
+		{"tested.U.M:0", ""}, // a missing type
+	} {
+		a, err := New([]string{tc.sink})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, res := range analysistest.Run(ignoreErrors{}, dir, a, "tested", "user") {
+			if sinkMessages(res.Action) != "" && res.Action.Package.ID != "tested.test" { // the generated test main
+				got = append(got, res.Action.Package.ID)
+			}
+		}
+		slices.Sort(got)
+		if strings.Join(got, " ") != tc.want {
+			t.Errorf("%s: errors in %q, want %q", tc.sink, got, tc.want)
+		}
+	}
+}
+
+// The declarations that the -sinks entries of corpus/repos.json name.
+func TestSinkErrorsCorpus(t *testing.T) {
+	dir, cleanup, err := analysistest.WriteFiles(map[string]string{
+		"github.com/gogf/gf/v2/os/gmetric/gmetric.go": `package gmetric
+
+import "context"
+
+type Option any
+
+type CounterPerformer interface {
+	Inc(ctx context.Context, option ...Option)
+	Add(ctx context.Context, increment float64, option ...Option)
+}
+
+type UpDownCounterPerformer interface {
+	Inc(ctx context.Context, option ...Option)
+	Dec(ctx context.Context, option ...Option)
+	Add(ctx context.Context, increment float64, option ...Option)
+}
+
+type HistogramPerformer interface {
+	Record(increment float64, option ...Option)
+}
+`,
+		"gofr.dev/pkg/gofr/http/middleware/metrics.go": `package middleware
+
+import "context"
+
+type metrics interface {
+	RecordHistogram(ctx context.Context, name string, value float64, labels ...string)
+}
+
+type metricsAttrer interface {
+	RecordHistogramAttrs(ctx context.Context, name string, value float64, attrs ...any)
+}
+`,
+		"user/user.go": `package user
+
+import (
+	_ "github.com/gogf/gf/v2/os/gmetric"
+	_ "gofr.dev/pkg/gofr/http/middleware"
+)
+`,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+	text, err := os.ReadFile(filepath.Join("corpus", "repos.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sinks []string
+	for _, part := range strings.Split(string(text), "\"-sinks=")[1:] {
+		flag, _, _ := strings.Cut(part, "\"")
+		sinks = append(sinks, flag)
+	}
+	if len(sinks) == 0 {
+		t.Fatal("no -sinks in repos.json")
+	}
+	a, err := New(sinks)
+	if err != nil {
+		t.Fatal(err)
+	}
+	analysistest.Run(t, dir, a, "github.com/gogf/gf/v2/os/gmetric", "gofr.dev/pkg/gofr/http/middleware", "user")
+}
+
+func sinkMessages(act *checker.Action) string {
+	var out []string
+	for _, d := range act.Diagnostics {
+		out = append(out, d.Message)
+	}
+	return strings.Join(out, "\n")
+}
+
+// ignoreErrors drops analysistest's errors about missing want comments.
+type ignoreErrors struct{}
+
+func (ignoreErrors) Errorf(string, ...any) {}

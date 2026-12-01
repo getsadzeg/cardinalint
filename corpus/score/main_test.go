@@ -2,8 +2,10 @@ package main
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/getsadzeg/cardinalint/corpus/internal/corpus"
 )
@@ -85,5 +87,40 @@ func TestSplitJSON(t *testing.T) {
 	}
 	if _, rest := splitJSON("{\n\t\"p\": {"); len(rest) != 1 {
 		t.Fatalf("truncated: %q", rest)
+	}
+}
+
+// A child that inherits the lock file holds the lock after the scorer is gone.
+func TestLockOutlivesScorer(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", "")
+	f, err := lock()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("sleep", "30")
+	cmd.ExtraFiles = []*os.File{f}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	f.Close()
+	got := make(chan error)
+	go func() {
+		f, err := lock()
+		if err == nil {
+			f.Close()
+		}
+		got <- err
+		close(got)
+	}()
+	select {
+	case err := <-got:
+		t.Errorf("got the lock while the child runs (%v)", err)
+	case <-time.After(300 * time.Millisecond):
+	}
+	cmd.Process.Kill()
+	cmd.Wait()
+	if err := <-got; err != nil {
+		t.Error(err)
 	}
 }

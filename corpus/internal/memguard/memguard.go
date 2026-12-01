@@ -1,5 +1,5 @@
 // Package memguard stops an analyzer process that uses too much memory or
-// has lost the scorer that started it.
+// has lost the go vet that started it.
 package memguard
 
 import (

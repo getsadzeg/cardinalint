@@ -85,6 +85,8 @@ type Row struct {
 	Origins []Origin `json:"origins,omitempty"`
 	// Unscored says why an in-scope row can't be scored, if it can't.
 	Unscored string `json:"unscored,omitempty"`
+	// Disputed says why a row the study labelled bounded counts as unclear.
+	Disputed string `json:"disputed,omitempty"`
 }
 
 // Expected is one sink location with the rows the study recorded there.

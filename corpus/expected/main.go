@@ -158,6 +158,7 @@ type rowOrigins struct {
 	Rows     []string        `json:"rows"`
 	Origins  []corpus.Origin `json:"origins"`
 	Unscored string          `json:"unscored"`
+	Disputed string          `json:"disputed"`
 }
 
 // addOrigins adds the origins in file to the rows of es. Every row in scope
@@ -189,6 +190,12 @@ func addOrigins(file string, es []corpus.Expected, errs *[]string) {
 				continue
 			}
 			r.Origins, r.Unscored = e.Origins, e.Unscored
+			if e.Disputed != "" {
+				if r.Verdict != "bounded" {
+					*errs = append(*errs, fmt.Sprintf("%s: row %s: only a bounded row can be disputed", file, id))
+				}
+				r.Verdict, r.Disputed = "unclear", e.Disputed
+			}
 		}
 	}
 	for id, r := range rows {

@@ -45,11 +45,23 @@ import (
 
 var (
 	jobs    = flag.Int("j", 1, "repos analyzed in parallel")
-	maxMem  = flag.Int("maxmem", 8, "memory limit of one analyzer process in GiB; a repo that exceeds it fails")
+	maxMem  = flag.Int("maxmem", 8, "memory limit of the analyzer processes of one repo in GiB; a package that exceeds its share fails")
 	timeout = flag.Duration("timeout", 30*time.Minute, "per-module analyzer timeout")
 	outDir  = flag.String("o", "", "output directory (default: corpus/)")
 	setFlag = flag.String("set", "all", "repo set to score: all, study or heldout")
 )
+
+// defaultToolchain runs the repos that pin none. Older go commands up to
+// go1.26.0 lose warnings: they cache facts-only runs and real ones as one.
+const defaultToolchain = "go1.26.10"
+
+// vetProcs is the number of processes go vet runs at a time; they share
+// -maxmem.
+const vetProcs = 4
+
+// lockFile is open while the run holds the lock. Each go vet inherits it, so
+// that the lock outlives a killed scorer until its go vet is done.
+var lockFile *os.File
 
 // defaultEnv is applied to every analyzer run; repos.json env overrides it.
 var defaultEnv = map[string]string{
@@ -81,6 +93,9 @@ func lock() (*os.File, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return nil, err
+	}
 	p := filepath.Join(dir, "cardinalint.lock")
 	f, err := os.OpenFile(p, os.O_CREATE|os.O_RDWR, 0o644)
 	if err != nil {
@@ -102,11 +117,11 @@ func run(ids []string) error {
 	if *jobs < 1 || *maxMem < 1 {
 		return fmt.Errorf("-j and -maxmem must be at least 1")
 	}
-	lk, err := lock()
-	if err != nil {
+	var err error
+	if lockFile, err = lock(); err != nil {
 		return err
 	}
-	defer lk.Close()
+	defer lockFile.Close()
 	repos, err := corpus.LoadRepos()
 	if err != nil {
 		return err
@@ -191,7 +206,7 @@ func run(ids []string) error {
 type binary struct {
 	once  sync.Once
 	path  string
-	goBin string // dir of the go command to put first on PATH; "" = PATH as is
+	goBin string // dir of the go command to put first on PATH
 	flags map[string]bool
 	err   error
 }
@@ -199,13 +214,13 @@ type binary struct {
 type builder struct {
 	dir  string
 	mu   sync.Mutex
-	bins map[string]*binary // by toolchain ("" = local)
+	bins map[string]*binary // by toolchain
 }
 
 // get builds cmd/cardinalint from the current tree with the given toolchain
-// ("" for the local go, else e.g. "go1.27.4") and lists the flags it accepts.
+// (e.g. "go1.27.4") and lists the flags it accepts.
 //
-// A pinned toolchain is put first on PATH and run with GOTOOLCHAIN=local,
+// The toolchain is put first on PATH and run with GOTOOLCHAIN=local,
 // rather than selected by GOTOOLCHAIN=<version>: go/packages asks the go
 // command for its version with GO111MODULE=off, which ignores GOTOOLCHAIN
 // switching (golang/go#68495), and would then type-check the standard
@@ -214,23 +229,21 @@ func (b *builder) get(toolchain string) (*binary, error) {
 	b.mu.Lock()
 	bin, ok := b.bins[toolchain]
 	if !ok {
-		bin = &binary{path: filepath.Join(b.dir, "cardinalint-"+cmp.Or(toolchain, "local"))}
+		bin = &binary{path: filepath.Join(b.dir, "cardinalint-"+toolchain)}
 		b.bins[toolchain] = bin
 	}
 	b.mu.Unlock()
 	bin.once.Do(func() {
-		if toolchain != "" {
-			// Downloads the official toolchain into the module cache if needed.
-			cmd := exec.Command("go", "env", "GOROOT")
-			cmd.Env = append(os.Environ(), "GOTOOLCHAIN="+toolchain)
-			out, err := cmd.Output()
-			if err != nil {
-				bin.err = fmt.Errorf("resolving toolchain %s: %v", toolchain, err)
-				return
-			}
-			bin.goBin = filepath.Join(strings.TrimSpace(string(out)), "bin")
+		// Downloads the official toolchain into the module cache if needed.
+		cmd := exec.Command("go", "env", "GOROOT")
+		cmd.Env = append(os.Environ(), "GOTOOLCHAIN="+toolchain)
+		goroot, err := cmd.Output()
+		if err != nil {
+			bin.err = fmt.Errorf("resolving toolchain %s: %v", toolchain, err)
+			return
 		}
-		cmd := exec.Command(bin.goCmd(), "build", "-o", bin.path, "./corpus/analyzer")
+		bin.goBin = filepath.Join(strings.TrimSpace(string(goroot)), "bin")
+		cmd = exec.Command(bin.goCmd(), "build", "-o", bin.path, "./corpus/analyzer")
 		cmd.Dir = filepath.Dir(corpus.Root())
 		cmd.Env = append(bin.env(), "CGO_ENABLED=0", "GOTOOLCHAIN=local", "GOWORK=off")
 		if out, err := cmd.CombinedOutput(); err != nil {
@@ -255,20 +268,11 @@ func (b *builder) get(toolchain string) (*binary, error) {
 	return bin, bin.err
 }
 
-func (b *binary) goCmd() string {
-	if b.goBin == "" {
-		return "go"
-	}
-	return filepath.Join(b.goBin, "go")
-}
+func (b *binary) goCmd() string { return filepath.Join(b.goBin, "go") }
 
 // env is os.Environ with the pinned toolchain first on PATH.
 func (b *binary) env() []string {
-	env := os.Environ()
-	if b.goBin == "" {
-		return env
-	}
-	return append(env, "PATH="+b.goBin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	return append(os.Environ(), "PATH="+b.goBin+string(os.PathListSeparator)+os.Getenv("PATH"))
 }
 
 // ---- running one repo ----
@@ -362,7 +366,7 @@ func scoreRepo(r corpus.Repo, expected []*corpus.Expected, bins *builder) (*repo
 
 	env := maps.Clone(defaultEnv)
 	maps.Copy(env, r.Env)
-	bin, err := bins.get(r.Toolchain)
+	bin, err := bins.get(cmp.Or(r.Toolchain, defaultToolchain))
 	if err != nil {
 		return nil, err
 	}
@@ -420,7 +424,7 @@ func moduleGroups(repoDir string, pkgs []string) (map[string][]string, error) {
 func analyze(bin *binary, repoDir, mod string, pkgs, flags []string, env map[string]string) (moduleRun, []diag, error) {
 	run := moduleRun{Module: mod, Packages: pkgs,
 		Command: "cardinalint " + strings.Join(slices.Concat([]string{"-json"}, flags, pkgs), " ")}
-	cmdEnv := append(bin.env(), fmt.Sprintf("%s=%d", memguard.Env, uint64(*maxMem)<<30))
+	cmdEnv := append(bin.env(), fmt.Sprintf("%s=%d", memguard.Env, uint64(*maxMem)<<30/vetProcs))
 	for _, k := range slices.Sorted(maps.Keys(env)) {
 		cmdEnv = append(cmdEnv, k+"="+env[k])
 	}
@@ -466,7 +470,8 @@ func vet(run *moduleRun, bin *binary, dir string, env, args []string) (string, i
 	// cache keeps what earlier attempts fetched.
 	for attempt := 1; ; attempt++ {
 		ctx, cancel := context.WithTimeout(context.Background(), *timeout)
-		cmd := exec.CommandContext(ctx, bin.goCmd(), append([]string{"vet", "-json", "-vettool=" + bin.path}, args...)...)
+		cmd := exec.CommandContext(ctx, bin.goCmd(), append([]string{"vet", "-p=" + strconv.Itoa(vetProcs), "-json", "-vettool=" + bin.path}, args...)...)
+		cmd.ExtraFiles = []*os.File{lockFile}
 		cmd.Dir = dir
 		cmd.Env = env
 		cmd.WaitDelay = 5 * time.Second // a killed go vet's tools exit on their own

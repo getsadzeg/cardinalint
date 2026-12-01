@@ -131,6 +131,44 @@ var wrapperForms = []wrapperForm{
 	}`, nil},
 }
 
+// moreWrapperForms were written after the code they test.
+var moreWrapperForms = []wrapperForm{
+	{"several arguments", "", `metrics.Pair@(
+		r.URL.Path,
+		"fixed")`, []string{"URL path (r.URL.Path), passed to a label in metrics.Pair"}},
+	{"in an if statement", "", `if f := requests.WithLabelValues; r.Method == "GET" {
+		f@(r.Host).Inc()
+	}`, []string{"Host (r.Host)"}},
+	{"map of methods", "var m metrics.M\nvar table = map[string]func(string){\"a\": m.Observe}", `table["a"](r.Host)`, nil},
+	{"curried vec", "", `with := requests.MustCurryWith(nil).WithLabelValues
+	with@(r.Host, "x").Inc()`, []string{"Host (r.Host)"}},
+	{"With as a value", "", `with := requests.With
+	with@(prometheus.Labels{"label": r.Host}).Inc()`, []string{"Host (r.Host)"}},
+	{"closure over a method value", "var m metrics.M", `f := m.Observe
+	func() {
+		f@(r.Host)
+	}()`, []string{"Host (r.Host), passed to a label in metrics.M.Observe"}},
+	{"returned method value", "var m metrics.M\nfunc observer() func(string) { return m.Observe }", `observer()@(r.Host)`, []string{"Host (r.Host), passed to a label in metrics.M.Observe"}},
+	{"generic caller", "func wrap[T ~string](v T) {\n\tmetrics.Record@(v)\n}", `wrap(r.Host)`, []string{"Host (r.Host), passed to a label in metrics.Record"}},
+	{"generic method value of a generic caller", "func wrap[T ~string](v T) {\n\tvar c metrics.Counter[T]\n\tf := c.Observe\n\tf@(v)\n}", `wrap(r.Host)`, []string{"Host (r.Host), passed to a label in metrics.Counter.Observe"}},
+	{"two receivers of one value", "", `f := metrics.Label(r.Host).@Record
+	if len(r.Method) > 4 {
+		f = metrics.Label(r.URL.Path).@Record
+	}
+	f()`, []string{"Host (r.Host), passed to a label in metrics.Label.Record", "URL path (r.URL.Path), passed to a label in metrics.Label.Record"}},
+	{"deferred receiver", "", `@defer metrics.Label(r.Host).Record()`, []string{"Host (r.Host), passed to a label in metrics.Label.Record"}},
+	{"constant receiver", "", `f := metrics.Label("fixed").Record
+	f()
+	metrics.Each(f)`, nil},
+	{"value never called", "var m metrics.M", `metrics.Each(m.Observe)
+	metrics.Each(r.Host)`, nil},
+	{"shadowed type argument order", "", `metrics.Pair[metrics.Label, string]@(metrics.Label(r.Host), "x")`, []string{"Host (r.Host), passed to a label in metrics.Pair"}},
+	{"method expression in a package-level value", "var observe = (*metrics.M).Observe\nvar m metrics.M", `observe@(&m, r.Host)`, []string{"Host (r.Host), passed to a label in metrics.M.Observe"}},
+	{"embedded receiver in a table", "type server struct{ metrics.Label }\nvar s server\nvar fns = []any{@server.Record}", `s.Label = metrics.Label(r.Host)
+	metrics.Each(fns)`, []string{"Host (r.Host), passed to a label in metrics.Label.Record"}},
+	{"recursion", "func loop(f func(string), s string, n int) {\n\tf@(s)\n\tloop(f, s, n-1)\n}\nvar m metrics.M", `loop(m.Observe, r.Host, 3)`, []string{"Host (r.Host), passed to a label in metrics.M.Observe"}},
+}
+
 func (f wrapperForm) source(ignore bool) string {
 	src := `package p
 
@@ -165,7 +203,12 @@ func handle(w http.ResponseWriter, r *http.Request) {
 	return strings.Join(lines, "\n")
 }
 
-func TestWrapperPositions(t *testing.T) {
+func TestWrapperPositions(t *testing.T) { testWrapperForms(t, wrapperForms) }
+
+func TestMoreWrapperPositions(t *testing.T) { testWrapperForms(t, moreWrapperForms) }
+
+func testWrapperForms(t *testing.T, forms []wrapperForm) {
+	t.Helper()
 	files := map[string]string{"metrics/metrics.go": positionMetrics}
 	for name, src := range stubs(t) {
 		if strings.HasPrefix(name, "github.com/prometheus/") {
@@ -173,7 +216,7 @@ func TestWrapperPositions(t *testing.T) {
 		}
 	}
 	var pkgs []string
-	for i, f := range wrapperForms {
+	for i, f := range forms {
 		pkg, ignored := fmt.Sprintf("p%d", i), fmt.Sprintf("ignored%d", i)
 		pkgs = append(pkgs, pkg, ignored)
 		files[pkg+"/p.go"] = strings.ReplaceAll(f.source(false), "@", "")
@@ -197,7 +240,7 @@ func TestWrapperPositions(t *testing.T) {
 			got[pkg.PkgPath] = append(got[pkg.PkgPath], fmt.Sprintf("%s:%d:%d: %s", filepath.Base(p.Filename), p.Line, p.Column, d.Message))
 		}
 	}
-	for i, f := range wrapperForms {
+	for i, f := range forms {
 		t.Run(f.name, func(t *testing.T) {
 			plain, ignored := got[pkgs[2*i]], got[pkgs[2*i+1]]
 			if plain == nil || ignored == nil {

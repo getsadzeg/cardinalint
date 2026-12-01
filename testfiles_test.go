@@ -20,8 +20,10 @@ import (
 	"github.com/getsadzeg/cardinalint"
 )
 
+type testFileForm struct{ name, code, test string }
+
 // testFileForms are packages whose test file reaches into the package's code.
-var testFileForms = []struct{ name, code, test string }{
+var testFileForms = []testFileForm{
 	{"struct literal", `
 type cfg struct{ name string }
 func use(c cfg) { requests.WithLabelValues(c.name).Inc() }
@@ -154,6 +156,92 @@ var _ = func() int { record(req.Host); return 0 }()
 `},
 }
 
+// moreTestFileForms were written after the code they test.
+var moreTestFileForms = []testFileForm{
+	{"method value", `
+type T struct{ name string }
+func (t *T) set(s string) { t.name = s }
+func (t *T) record() { requests.WithLabelValues(t.name).Inc() }
+var shared T
+func use() { shared.record() }
+`, `
+var req http.Request
+var set = shared.set
+func init() { set(req.Host) }
+`},
+	{"closure writes", `
+var labels = map[string]string{}
+func use() { requests.WithLabelValues(labels["a"]).Inc() }
+`, `
+var _ = func() bool { var r http.Request; labels["a"] = r.Host; return true }()
+`},
+	{"allowlist written", `
+var allowed = map[string]bool{"/a": true}
+func handle(w http.ResponseWriter, r *http.Request) {
+	if p := r.URL.Path; allowed[p] { requests.WithLabelValues(p).Inc() }
+}
+`, `
+func init() { var r http.Request; allowed[r.Host] = true }
+func reset(m map[string]bool) { allowed = m }
+`},
+	{"append builtin shadowed", `
+func handle(w http.ResponseWriter, r *http.Request) {
+	requests.WithLabelValues(append([]string{}, r.Host)...).Inc()
+}
+`, `
+func append(a []string, b ...string) []string { return nil }
+`},
+	{"string shadowed in a conversion", `
+type host []byte
+func handle(w http.ResponseWriter, r *http.Request) { h := host(r.Host); requests.WithLabelValues(string(h)).Inc() }
+`, `
+type error = interface{ Error() string }
+var nilError error
+`},
+	{"constant shadowed", `
+func label(r *http.Request) string { if true { return "a" }; return r.Host }
+func handle(w http.ResponseWriter, r *http.Request) { requests.WithLabelValues(label(r)).Inc() }
+`, `
+var true = 1 == 1
+`},
+	{"interface made satisfied", `
+type labeler interface{ Label() string }
+type T struct{ *http.Request }
+func (t T) Name() string { return t.Host }
+func Use(v any) { if l, ok := v.(labeler); ok { requests.WithLabelValues(l.Label()).Inc() }; requests.WithLabelValues(T{}.Name()).Inc() }
+`, `
+func (t T) Label() string { return t.Host }
+var _ labeler = T{}
+var _ = Use
+`},
+	{"exported method shadowing a promoted source", `
+type T struct{ *http.Request }
+func (t T) handle() { requests.WithLabelValues(t.Referer()).Inc() }
+func Label(t T) string { return t.Referer() }
+`, `
+func (t T) Referer() string { return "fixed" }
+`},
+	{"generic type instance", `
+type box[T any] struct{ v T }
+func (b *box[T]) get() T { return b.v }
+var b box[string]
+func use() { requests.WithLabelValues(b.get()).Inc() }
+`, `
+var req http.Request
+var other = box[string]{v: req.Host}
+func init() { b.v = other.get() }
+`},
+	{"test only import of a framework", `
+func Record(s string) { requests.WithLabelValues(s).Inc() }
+func caller() { Record("a") }
+`, `
+var request http.Request
+var _, _ = request.Cookie(request.Host)
+var tests = []struct{ f func(string); s string }{{Record, request.Host}}
+func init() { for _, t := range tests { t.f(t.s) } }
+`},
+}
+
 const formHead = `package p
 
 import (
@@ -170,20 +258,25 @@ var _ http.Handler
 
 // TestTestFileForms checks that forms of test code that would reach
 // production code do not change the warnings and facts on it.
-func TestTestFileForms(t *testing.T) {
+func TestTestFileForms(t *testing.T) { testTestFileForms(t, testFileForms) }
+
+func TestMoreTestFileForms(t *testing.T) { testTestFileForms(t, moreTestFileForms) }
+
+func testTestFileForms(t *testing.T, forms []testFileForm) {
+	t.Helper()
 	files := stubs(t)
 	var pkgs []string
-	for i, f := range testFileForms {
+	for i, f := range forms {
 		pkg := fmt.Sprintf("p%d", i)
 		pkgs = append(pkgs, pkg)
 		files[pkg+"/p.go"] = formHead + f.code
 	}
 	without := outcomes(t, files, pkgs)
-	for i, f := range testFileForms {
+	for i, f := range forms {
 		files[pkgs[i]+"/p_test.go"] = "package p\n\nimport \"net/http\"\n\nvar _ http.Handler\n" + f.test
 	}
 	with := outcomes(t, files, pkgs)
-	for i, f := range testFileForms {
+	for i, f := range forms {
 		t.Run(f.name, func(t *testing.T) { compareOutcomes(t, without[pkgs[i]], with[pkgs[i]]) })
 	}
 }

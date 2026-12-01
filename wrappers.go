@@ -23,7 +23,11 @@ type entryKey struct {
 	instr   ssa.Instruction
 }
 
-func isWrapper(fn *ssa.Function) bool { return fn.Synthetic != "" && fn.Blocks != nil }
+// isWrapper reports whether fn is a wrapper; unlike the package initializer,
+// wrappers belong to no package.
+func isWrapper(fn *ssa.Function) bool {
+	return fn.Synthetic != "" && fn.Pkg == nil && fn.Blocks != nil
+}
 
 // flowInto records that instr passes atoms s into node n, a parameter or
 // free variable.

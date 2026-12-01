@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"golang.org/x/tools/go/analysis"
-	"golang.org/x/tools/go/analysis/passes/buildssa"
+	"golang.org/x/tools/go/analysis/passes/ctrlflow"
 	"golang.org/x/tools/go/ssa"
 )
 
@@ -27,7 +27,7 @@ func newFlowAnalyzer(sinks *sinkConfig) *analysis.Analyzer {
 	return &analysis.Analyzer{
 		Name:       "cardinalintflow",
 		Doc:        "tracks client-controlled request data to metric labels (engine of cardinalint)",
-		Requires:   []*analysis.Analyzer{buildssa.Analyzer},
+		Requires:   []*analysis.Analyzer{ctrlflow.Analyzer},
 		Run:        func(pass *analysis.Pass) (any, error) { return runFlow(pass, sinks) },
 		FactTypes:  []analysis.Fact{new(funcFact)},
 		ResultType: reflect.TypeFor[[]finding](),
@@ -44,6 +44,7 @@ type finding struct {
 // state is the state of one run over one package.
 type state struct {
 	pass  *analysis.Pass
+	code  *production
 	reg   *registry
 	ix    *index
 	atoms *atoms
@@ -67,16 +68,19 @@ type state struct {
 }
 
 func runFlow(pass *analysis.Pass, sinks *sinkConfig) (any, error) {
-	res := pass.ResultOf[buildssa.Analyzer].(*buildssa.SSA)
-	roots := slices.Clone(res.SrcFuncs)
-	if init := res.Pkg.Func("init"); init != nil {
-		roots = append(roots, init)
+	if len(productionFiles(pass)) == 0 {
+		return []finding(nil), nil // an external test package
+	}
+	code, err := productionOf(pass)
+	if err != nil {
+		return nil, err
 	}
 	a := &state{
 		pass:       pass,
-		ix:         newIndex(pass.Fset, roots),
+		code:       code,
+		ix:         newIndex(code.ssa(pass)),
 		atoms:      newAtoms(),
-		text:       &exprText{files: pass.Files},
+		text:       &exprText{files: code.files},
 		summaries:  map[*ssa.Function][]set{},
 		stores:     map[*ssa.Function][]set{},
 		graph:      map[atomID]set{},
@@ -262,7 +266,7 @@ func (a *state) exportFacts(concrete map[atomID]set) {
 	sinkParams := a.sinkParams()
 	for _, fn := range a.ix.funcs {
 		obj, ok := fn.Object().(*types.Func)
-		if !ok || fn.Synthetic != "" || fn.Origin() != nil || !obj.Exported() || obj.Pkg() != a.pass.Pkg {
+		if !ok || fn.Synthetic != "" || fn.Origin() != nil || !obj.Exported() || obj.Pkg() != a.code.pkg {
 			continue
 		}
 		fact := &funcFact{SinkParams: sinkParams[fn]}
@@ -277,7 +281,7 @@ func (a *state) exportFacts(concrete map[atomID]set) {
 			}
 		}
 		if !fact.empty() {
-			a.pass.ExportObjectFact(obj, fact)
+			a.pass.ExportObjectFact(a.code.declared[obj], fact)
 		}
 	}
 }

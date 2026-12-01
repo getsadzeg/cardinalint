@@ -32,3 +32,8 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	record("/fixed")
 	requests.WithLabelValues(r.URL.Path).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
+
+// A handler that only the test file calls still warns.
+func testedHandler(r *http.Request) {
+	requests.WithLabelValues(r.Host).Inc() // want `value comes from request Host \(r\.Host\)$`
+}

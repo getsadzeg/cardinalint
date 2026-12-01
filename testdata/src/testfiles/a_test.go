@@ -16,3 +16,10 @@ var _ = func(w http.ResponseWriter, r *http.Request) bool {
 	requests.WithLabelValues(r.Host).Inc()
 	return true
 }
+
+func callHandler() {
+	r, _ := http.NewRequest("GET", "/", nil)
+	testedHandler(r)
+}
+
+var _ any = testedHandler

@@ -254,7 +254,7 @@ func (a *state) allowlist(x ssa.Value) bool {
 	case *ssa.Field:
 		loc = fieldVar(x.X.Type(), x.Field)
 	}
-	if loc == nil || loc.Exported() || loc.Pkg() != a.pass.Pkg {
+	if loc == nil || loc.Exported() || loc.Pkg() != a.code.pkg {
 		return false
 	}
 	if ok, done := a.allowlists[loc]; done {

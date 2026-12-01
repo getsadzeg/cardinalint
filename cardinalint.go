@@ -74,7 +74,7 @@ func newAnalyzer(sinks *sinkConfig) *analysis.Analyzer {
 func report(pass *analysis.Pass, findings []finding) {
 	stmts, ignored := ignoredStmts(pass)
 	for _, f := range findings {
-		if inTestFile(pass.Fset, f.pos) || ignored[stmts.at(f.pos).stmt] {
+		if ignored[stmts.at(f.pos).stmt] {
 			continue
 		}
 		pass.Report(analysis.Diagnostic{Pos: f.pos, Message: f.message})
@@ -89,10 +89,7 @@ const ignoreDirective = "//cardinalint:ignore"
 func ignoredStmts(pass *analysis.Pass) (regions, map[ast.Node]bool) {
 	var all regions
 	ignored := map[ast.Node]bool{}
-	for _, f := range pass.Files {
-		if inTestFile(pass.Fset, f.FileStart) {
-			continue
-		}
+	for _, f := range productionFiles(pass) {
 		var rs regions
 		for _, cg := range f.Comments {
 			for _, c := range cg.List {

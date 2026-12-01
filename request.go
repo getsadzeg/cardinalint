@@ -347,7 +347,7 @@ func (a *state) imported(path string) *types.Package {
 				add(q)
 			}
 		}
-		add(a.pass.Pkg)
+		add(a.code.pkg)
 	}
 	return a.pkgs[path]
 }

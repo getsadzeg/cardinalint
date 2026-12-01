@@ -18,7 +18,7 @@ func emptyFallback(w http.ResponseWriter, r *http.Request) {
 	if route == "" {
 		route = r.URL.Path
 	}
-	requests.WithLabelValues(route).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(route).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 func templateOrRaw(w http.ResponseWriter, r *http.Request) {
@@ -28,7 +28,7 @@ func templateOrRaw(w http.ResponseWriter, r *http.Request) {
 	} else {
 		route = r.URL.Path
 	}
-	requests.WithLabelValues(route).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(route).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 func configFlag(skipRaw bool) http.HandlerFunc {
@@ -37,7 +37,7 @@ func configFlag(skipRaw bool) http.HandlerFunc {
 		if route == "" && !skipRaw {
 			route = r.URL.Path
 		}
-		requests.WithLabelValues(route).Inc() // want "unbounded metric label"
+		requests.WithLabelValues(route).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 	}
 }
 
@@ -51,7 +51,7 @@ func switchDefault(w http.ResponseWriter, r *http.Request) {
 	default:
 		label = r.URL.Path
 	}
-	requests.WithLabelValues(label).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(label).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 func earlyReturnHelper(r *http.Request) string {
@@ -62,7 +62,7 @@ func earlyReturnHelper(r *http.Request) string {
 }
 
 func viaHelper(w http.ResponseWriter, r *http.Request) {
-	requests.WithLabelValues(earlyReturnHelper(r)).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(earlyReturnHelper(r)).Inc() // want `value comes from request Host \(r\.Host\)$`
 }
 
 // Every branch bounded.

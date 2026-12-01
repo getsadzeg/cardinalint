@@ -11,11 +11,11 @@ import (
 var requests = prometheus.NewCounterVec(prometheus.CounterOpts{Name: "http_requests_total"}, []string{"label"})
 
 func path(r *ghttp.Request) {
-	requests.WithLabelValues(r.URL.Path).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(r.URL.Path).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 func host(r *ghttp.Request) {
-	requests.WithLabelValues(r.Host).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(r.Host).Inc() // want `value comes from request Host \(r\.Host\)$`
 }
 
 func routerURI(r *ghttp.Request) {

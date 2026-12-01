@@ -23,7 +23,7 @@ import (
 func errorHandlerLiteral() *fiber.App {
 	return fiber.New(fiber.Config{
 		ErrorHandler: func(c *fiber.Ctx, err error) error {
-			requests.WithLabelValues(c.Route().Path).Inc() // want "unbounded metric label"
+			requests.WithLabelValues(c.Route().Path).Inc() // want `value comes from route path in the ErrorHandler \(raw path for unmatched requests\) \(c\.Route\(\)\.Path\)$`
 			return c.SendStatus(fiber.StatusInternalServerError)
 		},
 	})
@@ -32,7 +32,7 @@ func errorHandlerLiteral() *fiber.App {
 // ErrorHandler as a named func of this package.
 func errorHandlerNamed(c *fiber.Ctx, err error) error {
 	route := c.Route().Path
-	requests.WithLabelValues(route).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(route).Inc() // want `value comes from route path in the ErrorHandler \(raw path for unmatched requests\) \(c\.Route\(\)\.Path\)$`
 	return c.SendStatus(fiber.StatusInternalServerError)
 }
 
@@ -44,7 +44,7 @@ func errorHandlerIs(c *fiber.Ctx, err error) error {
 	if errors.Is(err, fiber.ErrNotFound) {
 		route = "not_found"
 	}
-	requests.WithLabelValues(route).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(route).Inc() // want `value comes from route path in the ErrorHandler \(raw path for unmatched requests\) \(c\.Route\(\)\.Path\)$`
 	return c.SendStatus(fiber.StatusInternalServerError)
 }
 
@@ -59,7 +59,7 @@ func errorHandlerNotFoundOnly(c *fiber.Ctx, err error) error {
 			route = "not_found"
 		}
 	}
-	requests.WithLabelValues(route).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(route).Inc() // want `value comes from route path in the ErrorHandler \(raw path for unmatched requests\) \(c\.Route\(\)\.Path\)$`
 	return c.SendStatus(code)
 }
 
@@ -69,7 +69,7 @@ func errorHandlerMethodNotAllowedOnly(c *fiber.Ctx, err error) error {
 	if fe, ok := err.(*fiber.Error); ok && fe.Code == 405 {
 		route = "method_not_allowed"
 	}
-	requests.WithLabelValues(route).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(route).Inc() // want `value comes from route path in the ErrorHandler \(raw path for unmatched requests\) \(c\.Route\(\)\.Path\)$`
 	return c.SendStatus(fiber.StatusInternalServerError)
 }
 
@@ -80,7 +80,7 @@ func errorHandlerOtherCode(c *fiber.Ctx, err error) error {
 	if errors.As(err, &fe) && fe.Code == fiber.StatusInternalServerError {
 		route = "internal_error"
 	}
-	requests.WithLabelValues(route).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(route).Inc() // want `value comes from route path in the ErrorHandler \(raw path for unmatched requests\) \(c\.Route\(\)\.Path\)$`
 	return c.SendStatus(fiber.StatusInternalServerError)
 }
 

@@ -16,7 +16,7 @@ func fill(dst []string, s string) { dst[0] = s }
 func fillSlice(w http.ResponseWriter, r *http.Request) {
 	dst := make([]string, 1)
 	fill(dst, r.URL.Path)
-	requests.WithLabelValues(dst...).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(dst...).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 func fillSliceConstant(w http.ResponseWriter, r *http.Request) {
@@ -33,5 +33,5 @@ func (m labelMap) set(k, v string) { m[k] = v }
 func fillMap(w http.ResponseWriter, r *http.Request) {
 	m := labelMap{}
 	m.set("path", r.URL.Path)
-	requests.With(prometheus.Labels(m)).Inc() // want "unbounded metric label"
+	requests.With(prometheus.Labels(m)).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }

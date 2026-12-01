@@ -20,8 +20,8 @@ import (
 func gofrHandler(m container.Metrics) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		m.RecordHistogram(ctx, "app_http_response", 0.1, "path", r.URL.Path, "method", r.Method) // want "unbounded metric label"
-		m.IncrementCounter(ctx, "app_requests", "host", r.Host)                                  // want "unbounded metric label"
+		m.RecordHistogram(ctx, "app_http_response", 0.1, "path", r.URL.Path, "method", r.Method) // want `value comes from request URL path \(r\.URL\.Path\)$`
+		m.IncrementCounter(ctx, "app_requests", "host", r.Host)                                  // want `value comes from request Host \(r\.Host\)$`
 		m.RecordHistogram(ctx, "app_http_response", 0.1, "path", r.Pattern, "method", r.Method)
 		// Not a declared sink: SetGauge is absent from -sinks.
 		m.SetGauge("app_last", 1, "path", r.URL.Path)
@@ -38,7 +38,7 @@ type recorder interface {
 type server struct{ rec recorder }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	s.rec.Observe(r.Context(), r.Host) // want "unbounded metric label"
+	s.rec.Observe(r.Context(), r.Host) // want `value comes from request Host \(r\.Host\)$`
 	s.rec.Observe(r.Context(), "fixed")
 }
 
@@ -47,6 +47,6 @@ func emit(ctx context.Context, labels ...string) {}
 
 func emitHandler(w http.ResponseWriter, r *http.Request) {
 	lvs := []string{"path", r.URL.Path}
-	emit(r.Context(), lvs...) // want "unbounded metric label"
+	emit(r.Context(), lvs...) // want `value comes from request URL path \(r\.URL\.Path\)$`
 	emit(r.Context(), "path", r.Pattern)
 }

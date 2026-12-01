@@ -45,7 +45,7 @@ func collectKeyValues(ctx *fasthttp.RequestCtx) map[string]string {
 
 func safeObserve(h *prometheus.HistogramVec, value float64, labels ...string) {
 	if value > 0 {
-		if m, err := h.GetMetricWithLabelValues(labels...); err == nil { // want "unbounded metric label"
+		if m, err := h.GetMetricWithLabelValues(labels...); err == nil { // want `value comes from request URL path \(ctx\.Path\(\)\)$`
 			m.Observe(value)
 		}
 	}
@@ -58,8 +58,8 @@ func (p *Plugin) HTTPMiddleware(next fasthttp.RequestHandler) fasthttp.RequestHa
 		next(ctx)
 		kv["status"] = strconv.Itoa(ctx.Response.StatusCode())
 		lvs := labelValues(append([]string{"path", "method", "status"}, p.customLabels...), kv)
-		p.requestsTotal.WithLabelValues(lvs...).Inc()                           // want "unbounded metric label"
-		p.duration.WithLabelValues(lvs...).Observe(time.Since(start).Seconds()) // want "unbounded metric label"
+		p.requestsTotal.WithLabelValues(lvs...).Inc()                           // want `value comes from request URL path \(ctx\.Path\(\)\)$`
+		p.duration.WithLabelValues(lvs...).Observe(time.Since(start).Seconds()) // want `value comes from request URL path \(ctx\.Path\(\)\)$`
 		safeObserve(p.requestSize, 1, lvs...)
 	}
 }

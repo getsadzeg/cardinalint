@@ -96,10 +96,10 @@ type counters struct{ gmetric.Counter }
 
 func handler(c gmetric.Counter, cs counters) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		c.Inc(r.Context(), r.Host) // want "unbounded metric label"
-		cs.Inc(r.Context(), r.Host) // want "unbounded metric label"
+		c.Inc(r.Context(), r.Host) // want "value comes from request Host \\(r\\.Host\\)$"
+		cs.Inc(r.Context(), r.Host) // want "value comes from request Host \\(r\\.Host\\)$"
 		c.Inc(r.Context(), r.Method)
-		helper.Observe(c, r.URL.Path) // want "unbounded metric label"
+		helper.Observe(c, r.URL.Path) // want "value comes from request URL path \\(r\\.URL\\.Path\\), passed to a label in helper\\.Observe$"
 	}
 }
 `,

@@ -42,7 +42,7 @@ func checkClusterFromRequest(r *http.Request, expectedClusters []string, route s
 	if err == nil {
 		// No error, but request's and server's cluster validation labels didn't match.
 		expectedClusterForMetrics := expectedClusters[0]
-		invalidClusterRequests.WithLabelValues("http", route, expectedClusterForMetrics, reqCluster).Inc() // want "unbounded metric label"
+		invalidClusterRequests.WithLabelValues("http", route, expectedClusterForMetrics, reqCluster).Inc() // want `value comes from request header \(req\.Header\.Values\(ClusterValidationLabelHeader\)\) via clusterutil\.GetClusterFromRequest$`
 		return errors.New("rejected request with wrong cluster validation label")
 	}
 

@@ -8,7 +8,7 @@ import (
 
 // net/http: r.RemoteAddr, with or without the port.
 func remoteAddr(w http.ResponseWriter, r *http.Request) {
-	requests.WithLabelValues(r.RemoteAddr).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(r.RemoteAddr).Inc() // want `value comes from client address \(r\.RemoteAddr\)$`
 }
 
 func remoteHost(w http.ResponseWriter, r *http.Request) {
@@ -16,13 +16,13 @@ func remoteHost(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		host = "unknown"
 	}
-	requests.WithLabelValues(host).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(host).Inc() // want `value comes from client address \(r\.RemoteAddr\)$`
 }
 
 func remoteAddrMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		next.ServeHTTP(w, r)
-		requests.WithLabelValues(r.RemoteAddr).Inc() // want "unbounded metric label"
+		requests.WithLabelValues(r.RemoteAddr).Inc() // want `value comes from client address \(r\.RemoteAddr\)$`
 	})
 }
 

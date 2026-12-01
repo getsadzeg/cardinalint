@@ -21,20 +21,20 @@ func incomingGet(ctx context.Context) {
 		return
 	}
 	if vs := md.Get("x-tenant"); len(vs) > 0 {
-		calls.WithLabelValues(vs[0]).Inc() // want "unbounded metric label"
+		calls.WithLabelValues(vs[0]).Inc() // want `value comes from incoming gRPC metadata \(md\.Get\("x-tenant"\)\)$`
 	}
 }
 
 func incomingIndex(ctx context.Context) {
 	md, _ := metadata.FromIncomingContext(ctx)
 	if vs := md["user-agent"]; len(vs) > 0 {
-		calls.WithLabelValues(vs[0]).Inc() // want "unbounded metric label"
+		calls.WithLabelValues(vs[0]).Inc() // want `value comes from incoming gRPC metadata \(md\["user-agent"\]\)$`
 	}
 }
 
 func incomingValue(ctx context.Context) {
 	if vs := metadata.ValueFromIncomingContext(ctx, "x-client"); len(vs) > 0 {
-		calls.WithLabelValues(vs[0]).Inc() // want "unbounded metric label"
+		calls.WithLabelValues(vs[0]).Inc() // want `value comes from incoming gRPC metadata \(metadata\.ValueFromIncomingContext\(ctx, "x-client"\)\)$`
 	}
 }
 

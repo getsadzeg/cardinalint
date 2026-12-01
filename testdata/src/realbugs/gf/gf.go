@@ -56,8 +56,8 @@ func toKeyValues(attrs AttributeMap) []attribute.KeyValue {
 
 func (m *metricManager) HandleRequest(r *ghttp.Request) {
 	attrs := toKeyValues(m.attributeMap(r))
-	m.requestTotal.Add(r.Context(), 1, metric.WithAttributes(attrs...))         // want "unbounded metric label"
-	m.requestDuration.Record(r.Context(), 0.1, metric.WithAttributes(attrs...)) // want "unbounded metric label"
+	m.requestTotal.Add(r.Context(), 1, metric.WithAttributes(attrs...))         // want `value comes from request Host \(r\.Host\), request URL path \(r\.URL\.Path\)$`
+	m.requestDuration.Record(r.Context(), 0.1, metric.WithAttributes(attrs...)) // want `value comes from request Host \(r\.Host\), request URL path \(r\.URL\.Path\)$`
 	m.requestTotal.Add(r.Context(), 1, metric.WithAttributes(attribute.String("http.route", r.Router.Uri)))
 }
 

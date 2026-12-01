@@ -12,7 +12,7 @@ var requests = prometheus.NewCounterVec(prometheus.CounterOpts{Name: "http_reque
 
 func literal(w http.ResponseWriter, r *http.Request) {
 	lvs := []string{"200", r.Method, r.Host, "/"}
-	requests.WithLabelValues(lvs...).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(lvs...).Inc() // want `value comes from request Host \(r\.Host\)$`
 }
 
 func indexedWrite(w http.ResponseWriter, r *http.Request) {
@@ -21,30 +21,32 @@ func indexedWrite(w http.ResponseWriter, r *http.Request) {
 	values[1] = r.Method
 	values[2] = "localhost"
 	values[3] = r.URL.Path
-	requests.WithLabelValues(values...).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(values...).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 func appended(w http.ResponseWriter, r *http.Request) {
 	lvs := []string{"200", r.Method}
 	lvs = append(lvs, r.Host, "/")
-	requests.WithLabelValues(lvs...).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(lvs...).Inc() // want `value comes from request Host \(r\.Host\)$`
 }
 
 func copied(w http.ResponseWriter, r *http.Request) {
 	src := []string{"200", r.Method, "localhost", r.URL.Path}
 	dst := make([]string, len(src))
 	copy(dst, src)
-	requests.WithLabelValues(dst...).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(dst...).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 func element(w http.ResponseWriter, r *http.Request) {
 	parts := []string{r.URL.Path, r.Host}
-	requests.WithLabelValues("200", "GET", "localhost", parts[1]).Inc() // want "unbounded metric label"
+	// Only r.Host is read. Elements are not told apart, so r.URL.Path is
+	// named too: accepted, not wanted.
+	requests.WithLabelValues("200", "GET", "localhost", parts[1]).Inc() // want `value comes from (request URL path \(r\.URL\.Path\), )?request Host \(r\.Host\)$`
 }
 
 // Variadic helper holding the sink.
 func observe(lvs ...string) {
-	requests.WithLabelValues(lvs...).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(lvs...).Inc() // want `value comes from request Host \(r\.Host\), request URL path \(r\.URL\.Path\)$`
 }
 
 func viaVariadic(w http.ResponseWriter, r *http.Request) {

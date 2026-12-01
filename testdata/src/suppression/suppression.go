@@ -23,11 +23,11 @@ func sameLine(w http.ResponseWriter, r *http.Request) {
 func noReasonAbove(w http.ResponseWriter, r *http.Request) {
 	// want +1 "cardinalint:ignore needs a reason"
 	//cardinalint:ignore
-	requests.WithLabelValues(r.URL.Path).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(r.URL.Path).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 func noReasonSameLine(w http.ResponseWriter, r *http.Request) {
-	// want +1 "unbounded metric label" "cardinalint:ignore needs a reason"
+	// want +1 `value comes from request Host \(r\.Host\)$` "cardinalint:ignore needs a reason"
 	requests.WithLabelValues(r.Host).Inc() //cardinalint:ignore
 }
 
@@ -35,12 +35,12 @@ func noReasonSameLine(w http.ResponseWriter, r *http.Request) {
 func tooFarAbove(w http.ResponseWriter, r *http.Request) {
 	//cardinalint:ignore this comment is not adjacent to the sink
 
-	requests.WithLabelValues(r.URL.Path).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(r.URL.Path).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 // A directive on one sink does not cover the next one.
 func onlyOneSink(w http.ResponseWriter, r *http.Request) {
 	//cardinalint:ignore first label is reviewed
 	requests.WithLabelValues(r.URL.Path).Inc()
-	requests.WithLabelValues(r.Host).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(r.Host).Inc() // want `value comes from request Host \(r\.Host\)$`
 }

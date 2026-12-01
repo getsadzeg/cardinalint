@@ -20,11 +20,11 @@ type info struct {
 func sameFunction(w http.ResponseWriter, r *http.Request) {
 	i := info{route: r.Pattern, host: r.Host}
 	requests.WithLabelValues(i.route).Inc()
-	requests.WithLabelValues(i.host).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(i.host).Inc() // want `value comes from request Host \(r\.Host\)$`
 }
 
 func recordInfo(i *info) {
-	requests.WithLabelValues(i.host).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(i.host).Inc() // want `value comes from request Host \(r\.Host\)$`
 }
 
 func viaHelper(w http.ResponseWriter, r *http.Request) {
@@ -45,7 +45,7 @@ func (t *tracker) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (t *tracker) flush() {
-	requests.WithLabelValues(t.lastPath).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(t.lastPath).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 	requests.WithLabelValues(t.lastMethod).Inc()
 }
 

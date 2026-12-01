@@ -20,7 +20,7 @@ func checkClusterFromIncomingContext(ctx context.Context, method string, expecte
 
 	if err == nil {
 		expectedClusterForMetrics := expectedClusters[0]
-		invalidClusterRequests.WithLabelValues("grpc", method, expectedClusterForMetrics, reqCluster).Inc() // want "unbounded metric label"
+		invalidClusterRequests.WithLabelValues("grpc", method, expectedClusterForMetrics, reqCluster).Inc() // want `value comes from incoming gRPC metadata \(metadata\.ValueFromIncomingContext\(ctx, MetadataClusterValidationLabelKey\)\) via clusterutil\.GetClusterFromIncomingContext$`
 		return errors.New("rejected request with wrong cluster validation label")
 	}
 

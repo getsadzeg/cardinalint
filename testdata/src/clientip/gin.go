@@ -9,11 +9,11 @@ import (
 // gin: c.ClientIP(), c.RemoteIP().
 func ginClientIP(c *gin.Context) {
 	c.Next()
-	requests.WithLabelValues(c.ClientIP()).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(c.ClientIP()).Inc() // want `value comes from client address \(c\.ClientIP\(\)\)$`
 }
 
 func ginRemoteIP(c *gin.Context) {
-	requests.WithLabelValues(c.RemoteIP()).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(c.RemoteIP()).Inc() // want `value comes from client address \(c\.RemoteIP\(\)\)$`
 }
 
 func ginIPFamily(c *gin.Context) {

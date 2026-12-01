@@ -8,11 +8,11 @@ import (
 
 // gf v2: r.GetRouter(key) and r.GetRouterMap().
 func gfGetRouter(r *ghttp.Request) {
-	requests.WithLabelValues(r.GetRouter("id").String()).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(r.GetRouter("id").String()).Inc() // want `value comes from path parameter \(r\.GetRouter\("id"\)\)$`
 }
 
 func gfGetRouterMap(r *ghttp.Request) {
-	requests.WithLabelValues(r.GetRouterMap()["id"]).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(r.GetRouterMap()["id"]).Inc() // want `value comes from path parameter \(r\.GetRouterMap\(\)\)$`
 }
 
 func gfRouterMapSize(r *ghttp.Request) {

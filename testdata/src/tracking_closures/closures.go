@@ -17,7 +17,7 @@ var requests = prometheus.NewCounterVec(prometheus.CounterOpts{Name: "http_reque
 func captured(w http.ResponseWriter, r *http.Request) {
 	p := r.URL.Path
 	record := func() {
-		requests.WithLabelValues(p).Inc() // want "unbounded metric label"
+		requests.WithLabelValues(p).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 	}
 	record()
 }
@@ -25,19 +25,19 @@ func captured(w http.ResponseWriter, r *http.Request) {
 func deferred(w http.ResponseWriter, r *http.Request) {
 	host := r.Host
 	defer func() {
-		requests.WithLabelValues(host).Inc() // want "unbounded metric label"
+		requests.WithLabelValues(host).Inc() // want `value comes from request Host \(r\.Host\)$`
 	}()
 }
 
 func deferredArgs(w http.ResponseWriter, r *http.Request) {
 	defer func(req *http.Request) {
-		requests.WithLabelValues(req.URL.Path).Inc() // want "unbounded metric label"
+		requests.WithLabelValues(req.URL.Path).Inc() // want `value comes from request URL path \(req\.URL\.Path\)$`
 	}(r)
 }
 
 func funcValue(w http.ResponseWriter, r *http.Request) {
 	labelOf := func(req *http.Request) string { return req.URL.Path }
-	requests.WithLabelValues(labelOf(r)).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(labelOf(r)).Inc() // want `value comes from request URL path \(req\.URL\.Path\)$`
 }
 
 func funcValueBounded(w http.ResponseWriter, r *http.Request) {
@@ -64,7 +64,7 @@ func (m *Middleware) Wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		next.ServeHTTP(w, r)
 		requests.WithLabelValues(m.RouteLabel(r)).Inc()
-		requests.WithLabelValues(m.URLLabel(r)).Inc() // want "unbounded metric label"
+		requests.WithLabelValues(m.URLLabel(r)).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 	})
 }
 
@@ -75,7 +75,7 @@ func (pathLabeler) label(r *http.Request) string { return r.URL.Path }
 
 func methodValue(w http.ResponseWriter, r *http.Request) {
 	f := pathLabeler{}.label
-	requests.WithLabelValues(f(r)).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(f(r)).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 // Field set to a bounded default in the constructor and to a raw func by a
@@ -93,7 +93,7 @@ func (c *collector) UseRawPaths() {
 }
 
 func (c *collector) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	requests.WithLabelValues(c.labelFn(r)).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(c.labelFn(r)).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 func patternLabel(r *http.Request) string { return r.Pattern }
@@ -125,7 +125,7 @@ type labeler struct {
 var defaultLabeler = labeler{fn: rawPathLabel}
 
 func globalLabeler(w http.ResponseWriter, r *http.Request) {
-	requests.WithLabelValues(defaultLabeler.fn(r)).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(defaultLabeler.fn(r)).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 // Field set through a functional option; the option is used in this package
@@ -146,7 +146,7 @@ func NewWithOptions(opts ...Option) http.Handler {
 		opt(o)
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		requests.WithLabelValues(o.label(r)).Inc() // want "unbounded metric label"
+		requests.WithLabelValues(o.label(r)).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 	})
 }
 

@@ -21,31 +21,31 @@ func assignChain(w http.ResponseWriter, r *http.Request) {
 	q := p
 	var label string
 	label = q
-	requests.WithLabelValues(label).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(label).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 func concat(w http.ResponseWriter, r *http.Request) {
 	label := r.Method + " " + r.URL.Path
-	requests.WithLabelValues(label).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(label).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 func sprintf(w http.ResponseWriter, r *http.Request) {
-	requests.WithLabelValues(fmt.Sprintf("%s%s", r.Host, r.URL.Path)).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(fmt.Sprintf("%s%s", r.Host, r.URL.Path)).Inc() // want `value comes from request Host \(r\.Host\), request URL path \(r\.URL\.Path\)$`
 }
 
 func stringsFuncs(w http.ResponseWriter, r *http.Request) {
 	p := strings.ToLower(strings.TrimSuffix(r.URL.Path, "/"))
-	requests.WithLabelValues(strings.ToValidUTF8(p, "?")).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(strings.ToValidUTF8(p, "?")).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 func cut(w http.ResponseWriter, r *http.Request) {
 	host, _, _ := strings.Cut(r.Host, ":")
-	requests.WithLabelValues(host).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(host).Inc() // want `value comes from request Host \(r\.Host\)$`
 }
 
 func bytesRoundTrip(w http.ResponseWriter, r *http.Request) {
 	b := []byte(r.URL.Path)
-	requests.WithLabelValues(string(b)).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(string(b)).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 func overwritten(w http.ResponseWriter, r *http.Request) {

@@ -12,7 +12,7 @@ import (
 func errorHandlerNotNotFound(c *fiber.Ctx, err error) error {
 	var fe *fiber.Error
 	if errors.As(err, &fe) && fe.Code != 404 {
-		requests.WithLabelValues(c.Route().Path).Inc() // want "unbounded metric label"
+		requests.WithLabelValues(c.Route().Path).Inc() // want `value comes from route path in the ErrorHandler \(raw path for unmatched requests\) \(c\.Route\(\)\.Path\)$`
 	}
 	return c.SendStatus(fiber.StatusInternalServerError)
 }
@@ -24,7 +24,7 @@ func errorHandlerAbove404(c *fiber.Ctx, err error) error {
 	if errors.As(err, &fe) && fe.Code > 404 {
 		route = "error"
 	}
-	requests.WithLabelValues(route).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(route).Inc() // want `value comes from route path in the ErrorHandler \(raw path for unmatched requests\) \(c\.Route\(\)\.Path\)$`
 	return c.SendStatus(fiber.StatusInternalServerError)
 }
 

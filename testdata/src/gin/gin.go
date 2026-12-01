@@ -11,11 +11,11 @@ var requests = prometheus.NewCounterVec(prometheus.CounterOpts{Name: "http_reque
 
 func rawPath(c *gin.Context) {
 	c.Next()
-	requests.WithLabelValues(c.Request.URL.Path).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(c.Request.URL.Path).Inc() // want `value comes from request URL path \(c\.Request\.URL\.Path\)$`
 }
 
 func rawHost(c *gin.Context) {
-	requests.WithLabelValues(c.Request.Host).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(c.Request.Host).Inc() // want `value comes from request Host \(c\.Request\.Host\)$`
 }
 
 func fullPath(c *gin.Context) {
@@ -31,6 +31,6 @@ func methodAndHandler(c *gin.Context) {
 func middleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Next()
-		requests.WithLabelValues(c.Request.URL.Path).Inc() // want "unbounded metric label"
+		requests.WithLabelValues(c.Request.URL.Path).Inc() // want `value comes from request URL path \(c\.Request\.URL\.Path\)$`
 	}
 }

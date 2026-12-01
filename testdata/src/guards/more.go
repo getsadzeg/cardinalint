@@ -33,6 +33,6 @@ func allowlistCompositeKey(w http.ResponseWriter, r *http.Request) {
 func lengthCheck(w http.ResponseWriter, r *http.Request) {
 	p := r.URL.Path
 	if len(p) == 3 {
-		requests.WithLabelValues(p).Inc() // want "unbounded metric label"
+		requests.WithLabelValues(p).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 	}
 }

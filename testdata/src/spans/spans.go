@@ -36,5 +36,5 @@ func shared(w http.ResponseWriter, r *http.Request) {
 	attrs := []attribute.KeyValue{attribute.String("url.path", r.URL.Path)}
 	span := trace.SpanFromContext(r.Context())
 	span.SetAttributes(attrs...)
-	requests.Add(r.Context(), 1, metric.WithAttributes(attrs...)) // want "unbounded metric label"
+	requests.Add(r.Context(), 1, metric.WithAttributes(attrs...)) // want `value comes from request URL path \(r\.URL\.Path\)$`
 }

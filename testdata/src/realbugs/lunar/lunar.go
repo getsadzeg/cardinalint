@@ -50,5 +50,5 @@ type proxy struct {
 
 func (p *proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	onReq := &OnRequest{Method: r.Method, URL: r.Host + r.URL.String()}
-	p.recorder.RecordAPICall(r.Context(), labelValues(onReq, p.labels)...) // want "unbounded metric label"
+	p.recorder.RecordAPICall(r.Context(), labelValues(onReq, p.labels)...) // want `value comes from request Host \(r\.Host\), request URL \(r\.URL\.String\(\)\)$`
 }

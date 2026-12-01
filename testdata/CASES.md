@@ -4,8 +4,8 @@ Case packages live in `testdata/src`; stubs for external APIs live under their i
 
 Contract for every case:
 
-- A finding is reported on the line of the sink call (`WithLabelValues`, `With`, `GetMetricWith*`, `(Must)CurryWith`, the instrument `Add`/`Record` that receives `metric.WithAttributes`/`WithAttributeSet`, or a `-sinks` wrapper call). Its message starts with `unbounded metric label`.
-- One diagnostic per sink call, however many labels or callers make it unbounded. A sink inside a helper of the same package is reported once, inside the helper.
+- A finding is reported on the line of the sink call (`WithLabelValues`, `With`, `GetMetricWith*`, `(Must)CurryWith`, the instrument `Add`/`Record` that receives `metric.WithAttributes`/`WithAttributeSet`, or a `-sinks` wrapper call). Its message is `unbounded metric label: value comes from` and every distinct value, each as its description and expression; the `// want` pattern spells out the whole set and ends in `$` (`TestWantsNameValues`).
+- One diagnostic per sink call, however many labels or callers make it unbounded. The same expression read in several places is named once; values are in the order of their sources. A sink inside a helper of the same package is reported once, inside the helper.
 - Across packages, a concrete (non-interface) function or method of another package (of the module or a dependency) is followed through go/analysis facts. If it returns a source value, its result is a source. If a parameter reaches a sink in it, calls to it are sink calls: the finding is reported at the call into the helper, in the calling package (once per call, as for a `-sinks` wrapper), never at the helper's own sink, which its package reports only when something in that package makes it unbounded. A call into such a helper made inside a same-package helper is that helper's sink call, reported once there. Calls through interfaces are not followed on the source side and are sinks only with `-sinks`. Framework APIs listed below as sources or bounded are modeled, not followed into.
 - `//cardinalint:ignore` without a reason does not suppress, and is reported at the directive with a message starting `cardinalint:ignore needs a reason`.
 
@@ -20,7 +20,7 @@ Bounded: route templates, the HTTP method, path parameter names, response header
 
 A func stored in a struct field and called later is tracked: its possible values are all funcs assigned to that field in the package (composite literals, assignments, package-level vars, functional options). Funcs assigned only outside the package are unknown and not reported.
 
-Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls (including calls into a cross-package sink helper). Totals: 270 functions, 190 flagged sink calls, 157 quiet sink calls.
+Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls (including calls into a cross-package sink helper). Totals: 278 functions, 198 flagged sink calls, 157 quiet sink calls.
 
 ## nethttp: net/http sources (raw: URL.Path, URL.String(), Host, URL.RawPath, RequestURI; bounded: Pattern, Method)
 
@@ -366,9 +366,20 @@ The helper packages are run as their own roots (their sinks stay quiet) and are 
 - `wrappers_noconfig/wrappers.go` `server.ServeHTTP`: quiet 1
 - `wrappers_noconfig/wrappers.go` `emitHandler`: quiet 1
 
+## messages: the text of warnings
+
+- `messages/a.go` `inSourceOrder`: flag 1
+- `messages/a.go` `readTwice`: flag 1
+- `messages/a.go` `sameKind`: flag 1
+- `messages/a.go` `observe`: flag 1
+- `messages/a.go` `twoHelpers`: flag 1
+- `messages/a.go` `sinkHelper`: flag 1
+- `messages/a.go` `multiLineCall`: flag 1
+- `messages/a.go` `many`: flag 1
+
 ## suppression: //cardinalint:ignore <reason>
 
-`noReasonAbove` and `noReasonSameLine` also expect one `cardinalint:ignore needs a reason` diagnostic each (192 expected diagnostics in all).
+`noReasonAbove` and `noReasonSameLine` also expect one `cardinalint:ignore needs a reason` diagnostic each (200 expected diagnostics in all).
 
 - `suppression/suppression.go` `lineAbove`: quiet 1
 - `suppression/suppression.go` `sameLine`: quiet 1

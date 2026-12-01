@@ -49,10 +49,10 @@ func NewMiddlewareWithConfig(conf MiddlewareConfig, customValuers []valuer) echo
 				values[cv.index] = cv.valueFunc(c, err)
 			}
 
-			if obs, err := requestDuration.GetMetricWithLabelValues(values...); err == nil { // want "unbounded metric label"
+			if obs, err := requestDuration.GetMetricWithLabelValues(values...); err == nil { // want `value comes from request URL path \(c\.Request\(\)\.URL\.Path\), request Host \(c\.Request\(\)\.Host\)$`
 				obs.Observe(0.1)
 			}
-			if cnt, err := requestCount.GetMetricWithLabelValues(values...); err == nil { // want "unbounded metric label"
+			if cnt, err := requestCount.GetMetricWithLabelValues(values...); err == nil { // want `value comes from request URL path \(c\.Request\(\)\.URL\.Path\), request Host \(c\.Request\(\)\.Host\)$`
 				cnt.Inc()
 			}
 			return err

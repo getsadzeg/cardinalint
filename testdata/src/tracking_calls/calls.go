@@ -16,7 +16,7 @@ var requests = prometheus.NewCounterVec(prometheus.CounterOpts{Name: "http_reque
 func pathOf(r *http.Request) string { return r.URL.Path }
 
 func viaReturn(w http.ResponseWriter, r *http.Request) {
-	requests.WithLabelValues(pathOf(r)).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(pathOf(r)).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 // Multiple results.
@@ -25,12 +25,12 @@ func hostAndMethod(r *http.Request) (string, string) { return r.Host, r.Method }
 func viaMultiReturn(w http.ResponseWriter, r *http.Request) {
 	host, method := hostAndMethod(r)
 	requests.WithLabelValues(method).Inc()
-	requests.WithLabelValues(host).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(host).Inc() // want `value comes from request Host \(r\.Host\)$`
 }
 
 // Argument to a helper that holds the sink.
 func observe(label string) {
-	requests.WithLabelValues(label).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(label).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 func viaArgument(w http.ResponseWriter, r *http.Request) {
@@ -45,7 +45,7 @@ func viaArgumentConstant(w http.ResponseWriter, r *http.Request) {
 type recorder struct{ vec *prometheus.CounterVec }
 
 func (rec *recorder) record(label string) {
-	rec.vec.WithLabelValues(label).Inc() // want "unbounded metric label"
+	rec.vec.WithLabelValues(label).Inc() // want `value comes from request Host \(r\.Host\)$`
 }
 
 func normalize(p string) string { return p }
@@ -66,7 +66,7 @@ func boundedCaller(w http.ResponseWriter, r *http.Request) {
 
 // Passing the whole request to a helper.
 func recordRequest(r *http.Request) {
-	requests.WithLabelValues(r.URL.Path).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(r.URL.Path).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 func viaRequest(w http.ResponseWriter, r *http.Request) {

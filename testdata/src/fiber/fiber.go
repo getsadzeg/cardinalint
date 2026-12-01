@@ -10,17 +10,17 @@ import (
 var requests = prometheus.NewCounterVec(prometheus.CounterOpts{Name: "http_requests_total"}, []string{"label"})
 
 func path(c *fiber.Ctx) error {
-	requests.WithLabelValues(c.Path()).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(c.Path()).Inc() // want `value comes from request URL path \(c\.Path\(\)\)$`
 	return nil
 }
 
 func originalURL(c *fiber.Ctx) error {
-	requests.WithLabelValues(c.OriginalURL()).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(c.OriginalURL()).Inc() // want `value comes from request URL \(c\.OriginalURL\(\)\)$`
 	return nil
 }
 
 func hostname(c *fiber.Ctx) error {
-	requests.WithLabelValues(c.Hostname()).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(c.Hostname()).Inc() // want `value comes from request Host \(c\.Hostname\(\)\)$`
 	return nil
 }
 

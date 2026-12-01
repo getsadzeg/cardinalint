@@ -11,7 +11,7 @@ import (
 func chiURLParam(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		next.ServeHTTP(w, r)
-		requests.WithLabelValues(chi.URLParam(r, "userID")).Inc() // want "unbounded metric label"
+		requests.WithLabelValues(chi.URLParam(r, "userID")).Inc() // want `value comes from path parameter \(chi\.URLParam\(r, "userID"\)\)$`
 	})
 }
 

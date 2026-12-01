@@ -51,7 +51,7 @@ func Metrics(m metrics) func(inner http.Handler) http.Handler {
 				if path == "/graphql" {
 					return
 				}
-				m.RecordHistogram(context.Background(), "app_http_response", time.Since(start).Seconds(), "path", path, "method", req.Method, "status", fmt.Sprintf("%d", res.status)) // want "unbounded metric label"
+				m.RecordHistogram(context.Background(), "app_http_response", time.Since(start).Seconds(), "path", path, "method", req.Method, "status", fmt.Sprintf("%d", res.status)) // want `value comes from request URL path \(r\.URL\.Path\)$`
 			}(srw, r)
 
 			inner.ServeHTTP(srw, r)

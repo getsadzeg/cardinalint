@@ -10,7 +10,7 @@ import (
 func echoRealIP(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
 		err := next(c)
-		requests.WithLabelValues(c.RealIP()).Inc() // want "unbounded metric label"
+		requests.WithLabelValues(c.RealIP()).Inc() // want `value comes from client address \(c\.RealIP\(\)\)$`
 		return err
 	}
 }

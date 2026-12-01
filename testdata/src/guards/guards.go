@@ -33,7 +33,7 @@ func switchDefaultRaw(w http.ResponseWriter, r *http.Request) {
 	case "/healthz":
 		label = "health"
 	}
-	requests.WithLabelValues(label).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(label).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 // == against constants.
@@ -58,7 +58,7 @@ func notEqualReplaces(w http.ResponseWriter, r *http.Request) {
 func notEqualExcludesOne(w http.ResponseWriter, r *http.Request) {
 	p := r.URL.Path
 	if p != "/graphql" {
-		requests.WithLabelValues(p).Inc() // want "unbounded metric label"
+		requests.WithLabelValues(p).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 	}
 }
 
@@ -68,7 +68,7 @@ func sinkOutsideGuard(w http.ResponseWriter, r *http.Request) {
 	if p == "/login" {
 		w.WriteHeader(http.StatusOK)
 	}
-	requests.WithLabelValues(p).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(p).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }
 
 // Package-level allowlist map literal, never written.
@@ -111,7 +111,7 @@ func writtenMap(w http.ResponseWriter, r *http.Request) {
 	p := r.URL.Path
 	remember(p)
 	if _, ok := seenPaths[p]; ok {
-		requests.WithLabelValues(p).Inc() // want "unbounded metric label"
+		requests.WithLabelValues(p).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 	}
 }
 
@@ -140,5 +140,5 @@ func leakyBucket(p string) string {
 }
 
 func leakyNormalizer(w http.ResponseWriter, r *http.Request) {
-	requests.WithLabelValues(leakyBucket(r.URL.Path)).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(leakyBucket(r.URL.Path)).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }

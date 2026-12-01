@@ -62,7 +62,7 @@ func (p *Prometheus) HandlerFunc() gin.HandlerFunc {
 		for k, v := range p.CustomLabels {
 			reqDurLabels[k] = v
 		}
-		p.reqDur.With(reqDurLabels).Observe(0.1) // want "unbounded metric label"
+		p.reqDur.With(reqDurLabels).Observe(0.1) // want `value comes from request URL path \(c\.Request\.URL\.Path\)$`
 
 		reqCntLabels := prometheus.Labels{
 			"code":    status,
@@ -71,6 +71,6 @@ func (p *Prometheus) HandlerFunc() gin.HandlerFunc {
 			"host":    c.Request.Host,
 			"url":     url,
 		}
-		p.reqCnt.With(reqCntLabels).Inc() // want "unbounded metric label"
+		p.reqCnt.With(reqCntLabels).Inc() // want `value comes from request URL path \(c\.Request\.URL\.Path\), request Host \(c\.Request\.Host\)$`
 	}
 }

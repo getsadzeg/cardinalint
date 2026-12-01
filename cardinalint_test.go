@@ -1,6 +1,11 @@
 package cardinalint_test
 
 import (
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
 	"testing"
 
 	"golang.org/x/tools/go/analysis/analysistest"
@@ -78,6 +83,41 @@ func TestCases(t *testing.T) {
 		t.Run(pkg, func(t *testing.T) {
 			analysistest.Run(t, analysistest.TestData(), cardinalint.Analyzer, pkg)
 		})
+	}
+}
+
+// TestWantsNameValues checks that every expected warning names its whole set
+// of values: a pattern that leaves the start or the end of the set open would
+// also match a warning that names too few or too many.
+func TestWantsNameValues(t *testing.T) {
+	pattern := regexp.MustCompile("`[^`]*`|\"(?:[^\"\\\\]|\\\\.)*\"")
+	err := filepath.WalkDir(filepath.Join(analysistest.TestData(), "src"), func(path string, d fs.DirEntry, err error) error {
+		if err != nil || filepath.Ext(path) != ".go" {
+			return err
+		}
+		src, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		for i, line := range strings.Split(string(src), "\n") {
+			_, want, ok := strings.Cut(line, "// want ")
+			if !ok {
+				continue
+			}
+			for _, p := range pattern.FindAllString(want, -1) {
+				p = p[1 : len(p)-1]
+				if p == "cardinalint:ignore needs a reason" {
+					continue
+				}
+				if !strings.Contains(p, "value comes from ") || !strings.HasSuffix(p, "$") {
+					t.Errorf("%s:%d: %q does not name the whole set of values", path, i+1, p)
+				}
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }
 

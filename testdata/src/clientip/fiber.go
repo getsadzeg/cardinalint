@@ -9,12 +9,12 @@ import (
 
 // fiber v2: c.IP(), c.IPs().
 func fiberIP(c *fiber.Ctx) error {
-	requests.WithLabelValues(c.IP()).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(c.IP()).Inc() // want `value comes from client address \(c\.IP\(\)\)$`
 	return nil
 }
 
 func fiberIPs(c *fiber.Ctx) error {
-	requests.WithLabelValues(strings.Join(c.IPs(), ",")).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(strings.Join(c.IPs(), ",")).Inc() // want `value comes from client address \(c\.IPs\(\)\)$`
 	return nil
 }
 

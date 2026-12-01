@@ -21,10 +21,10 @@ func templateMiddleware(next http.Handler) http.Handler {
 func rawMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		next.ServeHTTP(w, r)
-		requests.WithLabelValues(r.URL.Path).Inc() // want "unbounded metric label"
+		requests.WithLabelValues(r.URL.Path).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 	})
 }
 
 func rawHost(w http.ResponseWriter, r *http.Request) {
-	requests.WithLabelValues(r.Host).Inc() // want "unbounded metric label"
+	requests.WithLabelValues(r.Host).Inc() // want `value comes from request Host \(r\.Host\)$`
 }

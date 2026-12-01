@@ -20,7 +20,7 @@ Bounded: route templates, the HTTP method, path parameter names, response header
 
 A func stored in a struct field and called later is tracked: its possible values are all funcs assigned to that field in the package (composite literals, assignments, package-level vars, functional options). Funcs assigned only outside the package are unknown and not reported.
 
-`TestIgnoreDirective` and `sinks_test.go` hold further cases that a case file can't. Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls (including calls into a cross-package sink helper). Totals: 454 functions, 435 flagged sink calls, 243 quiet sink calls.
+`TestIgnoreDirective` and `sinks_test.go` hold further cases that a case file can't. Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls (including calls into a cross-package sink helper). Totals: 494 functions, 482 flagged sink calls, 297 quiet sink calls.
 
 ## nethttp: net/http sources (raw: URL.Path, URL.String(), Host, URL.RawPath, RequestURI; bounded: Pattern, Method)
 
@@ -580,7 +580,7 @@ The helper packages are run as their own roots (their sinks stay quiet) and are 
 
 ## suppression: //cardinalint:ignore <reason>
 
-`noReasonAbove` and `noReasonSameLine` also expect one `cardinalint:ignore needs a reason` diagnostic each (432 expected diagnostics in all).
+`noReasonAbove`, `noReasonSameLine` and `oneWithoutReason` also expect one `cardinalint:ignore needs a reason` diagnostic each (485 expected diagnostics in all).
 
 - `suppression/suppression.go` `lineAbove`: quiet 1
 - `suppression/suppression.go` `sameLine`: quiet 1
@@ -588,6 +588,46 @@ The helper packages are run as their own roots (their sinks stay quiet) and are 
 - `suppression/suppression.go` `noReasonSameLine`: flag 1
 - `suppression/suppression.go` `tooFarAbove`: flag 1
 - `suppression/suppression.go` `onlyOneSink`: flag 1, quiet 1
+- `suppression/statements.go` `insideCall`: quiet 1
+- `suppression/statements.go` `insideCallOwnLine`: quiet 1
+- `suppression/statements.go` `firstLine`: quiet 1
+- `suppression/statements.go` `lastLine`: quiet 1
+- `suppression/statements.go` `aboveMultiLine`: quiet 1
+- `suppression/statements.go` `chained`: quiet 1
+- `suppression/statements.go` `longReason`: quiet 1
+- `suppression/statements.go` `several`: flag 1, quiet 1
+- `suppression/statements.go` `oneWithoutReason`: quiet 1
+- `suppression/statements.go` `trailing`: flag 1, quiet 1
+- `suppression/statements.go` `trailingMultiLine`: flag 1, quiet 1
+- `suppression/statements.go` `openingBrace`: flag 3
+- `suppression/statements.go` `lastInBlock`: flag 2, quiet 1
+- `suppression/statements.go` `documented`: flag 1
+- `suppression/statements.go` `ifHeader`: flag 4, quiet 3
+- `suppression/statements.go` `loops`: flag 2, quiet 4
+- `suppression/statements.go` `labeled`: flag 2, quiet 1
+- `suppression/statements.go` `switches`: flag 3, quiet 5
+- `suppression/statements.go` `selects`: flag 2, quiet 1
+- `suppression/statements.go` `closures`: flag 4, quiet 5
+- `suppression/statements.go` `declared`: flag 1, quiet 4
+- `suppression/statements.go` `single`: quiet 1
+- `suppression/statements.go` `notCovered`: flag 1
+- `suppression/statements.go` `grouped`: quiet 1
+- `suppression/statements.go` `grouped2`: flag 1
+- `suppression/statements.go` `handler`: flag 1
+- `suppression/more.go` `onceIgnored`: flag 2
+- `suppression/more.go` `build`: flag 1
+- `suppression/more.go` `elseBranch`: flag 1, quiet 3
+- `suppression/more.go` `multiLineHeader`: flag 1, quiet 2
+- `suppression/more.go` `typeSwitch`: flag 2, quiet 1
+- `suppression/more.go` `multiLineCase`: flag 1, quiet 3
+- `suppression/more.go` `received`: flag 2, quiet 1
+- `suppression/more.go` `nested`: flag 2, quiet 1
+- `suppression/more.go` `assigned`: flag 2, quiet 2
+- `suppression/more.go` `sameLineTwice`: quiet 2
+- `suppression/more.go` `rangeFunc`: flag 1, quiet 1
+- `suppression/more.go` `helper`: flag 1
+- `suppression/more.go` `immediately`: quiet 1
+- `suppression/more.go` `afterConst`: flag 1
 
 ## realbugs/bifrost: real bug: fasthttp path -> map -> slice -> WithLabelValues
 

@@ -15,6 +15,8 @@ cardinalint tracks values of incoming requests that the client controls
 client IP) to metric label values (Prometheus client_golang vector
 methods, OTel metric attributes, and -sinks wrappers).
 
+Test files are not read.
+
 A finding is suppressed by "//cardinalint:ignore <reason>" on the line of
 the call or the line above it. A directive without a reason does not
 suppress and is reported.`
@@ -67,6 +69,9 @@ func newAnalyzer(sinks *sinkConfig) *analysis.Analyzer {
 func report(pass *analysis.Pass, findings []finding) {
 	ignored := ignoredLines(pass)
 	for _, f := range findings {
+		if inTestFile(pass.Fset, f.pos) {
+			continue
+		}
 		p := pass.Fset.Position(f.pos)
 		if ignored[fileLine{p.Filename, p.Line}] || ignored[fileLine{p.Filename, p.Line - 1}] {
 			continue
@@ -87,6 +92,9 @@ type fileLine struct {
 func ignoredLines(pass *analysis.Pass) map[fileLine]bool {
 	out := map[fileLine]bool{}
 	for _, f := range pass.Files {
+		if inTestFile(pass.Fset, f.FileStart) {
+			continue
+		}
 		for _, cg := range f.Comments {
 			for _, c := range cg.List {
 				reason, ok := strings.CutPrefix(c.Text, ignoreDirective)

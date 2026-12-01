@@ -74,7 +74,7 @@ func runFlow(pass *analysis.Pass, sinks *sinkConfig) (any, error) {
 	}
 	a := &state{
 		pass:       pass,
-		ix:         newIndex(roots),
+		ix:         newIndex(pass.Fset, roots),
 		atoms:      newAtoms(),
 		text:       &exprText{files: pass.Files},
 		summaries:  map[*ssa.Function][]set{},

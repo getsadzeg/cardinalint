@@ -71,6 +71,7 @@ var cases = []string{
 
 	"messages",
 	"suppression",
+	"testfiles",
 
 	// Real bugs from the study that need no configuration.
 	"realbugs/bifrost",

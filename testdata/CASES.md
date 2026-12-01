@@ -20,7 +20,7 @@ Bounded: route templates, the HTTP method, path parameter names, response header
 
 A func stored in a struct field and called later is tracked: its possible values are all funcs assigned to that field in the package (composite literals, assignments, package-level vars, functional options). Funcs assigned only outside the package are unknown and not reported.
 
-`TestIgnoreDirective` and `sinks_test.go` hold further cases that a case file can't. Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls (including calls into a cross-package sink helper). Totals: 446 functions, 430 flagged sink calls, 240 quiet sink calls.
+`TestIgnoreDirective` and `sinks_test.go` hold further cases that a case file can't. Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls (including calls into a cross-package sink helper). Totals: 450 functions, 431 flagged sink calls, 243 quiet sink calls.
 
 ## nethttp: net/http sources (raw: URL.Path, URL.String(), Host, URL.RawPath, RequestURI; bounded: Pattern, Method)
 
@@ -565,6 +565,14 @@ The helper packages are run as their own roots (their sinks stay quiet) and are 
 - `messages/a.go` `sinkHelper`: flag 1
 - `messages/a.go` `multiLineCall`: flag 1
 - `messages/a.go` `many`: flag 1
+
+## testfiles: _test.go files are not read
+
+- `testfiles/a.go` `record`: quiet 1
+- `testfiles/a.go` `recordCurrent`: quiet 1
+- `testfiles/a.go` `recordLabel`: quiet 1
+- `testfiles/a.go` `handler`: flag 1
+- `testfiles/a_test.go`: nothing is reported
 
 ## suppression: //cardinalint:ignore <reason>
 

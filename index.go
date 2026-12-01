@@ -1,7 +1,9 @@
 package cardinalint
 
 import (
+	"go/token"
 	"go/types"
+	"strings"
 
 	"golang.org/x/tools/go/ssa"
 )
@@ -29,10 +31,13 @@ type index struct {
 	globalStores map[*ssa.Global][]ssa.Value
 	allocStores  map[ssa.Value][]ssa.Value
 	returns      map[*ssa.Function][]*ssa.Return
+
+	fset *token.FileSet
 }
 
-func newIndex(roots []*ssa.Function) *index {
+func newIndex(fset *token.FileSet, roots []*ssa.Function) *index {
 	ix := &index{
+		fset:         fset,
 		inPkg:        map[*ssa.Function]bool{},
 		escapes:      map[*ssa.Function]bool{},
 		callers:      map[*ssa.Function][]callSite{},
@@ -56,8 +61,14 @@ func newIndex(roots []*ssa.Function) *index {
 	return ix
 }
 
+// inTestFile reports whether pos is in a _test.go file. Test files are part
+// of the package when a driver analyzes it for testing.
+func inTestFile(fset *token.FileSet, pos token.Pos) bool {
+	return pos.IsValid() && strings.HasSuffix(fset.Position(pos).Filename, "_test.go")
+}
+
 func (ix *index) add(f *ssa.Function) {
-	if f == nil || f.Blocks == nil || ix.inPkg[f] {
+	if f == nil || f.Blocks == nil || ix.inPkg[f] || inTestFile(ix.fset, f.Pos()) {
 		return
 	}
 	ix.inPkg[f] = true
@@ -71,6 +82,9 @@ func (ix *index) scan(f *ssa.Function) {
 	var ops []*ssa.Value
 	for _, b := range f.Blocks {
 		for _, instr := range b.Instrs {
+			if inTestFile(ix.fset, instr.Pos()) { // the package initializer
+				continue
+			}
 			switch in := instr.(type) {
 			case *ssa.Store:
 				ix.addStore(in.Addr, in.Val)

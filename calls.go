@@ -31,7 +31,7 @@ func (a *state) call(fr *frame, instr ssa.CallInstruction) {
 			obj := calleeObject(callee)
 			a.tableSink(fr, instr, obj)
 			if a.ix.inPkg[callee] {
-				a.internal(fr, instr.Block(), callee, cc.Args, results)
+				a.internal(fr, instr, callee, results)
 			} else {
 				a.external(fr, instr, obj, results)
 			}
@@ -88,10 +88,11 @@ func (a *state) builtin(fr *frame, blk *ssa.BasicBlock, cc *ssa.CallCommon, resu
 
 // internal applies the summary of a function of the package at a call,
 // and records the arguments as values of its parameters.
-func (a *state) internal(fr *frame, blk *ssa.BasicBlock, callee *ssa.Function, args []ssa.Value, results []set) {
+func (a *state) internal(fr *frame, instr ssa.CallInstruction, callee *ssa.Function, results []set) {
+	blk, args := instr.Block(), instr.Common().Args
 	for i, arg := range args {
 		if i < len(callee.Params) {
-			a.edge(atom{kind: atomParam, fn: callee, idx: i}, a.use(fr, arg, blk))
+			a.flowInto(instr, atom{kind: atomParam, fn: callee, idx: i}, a.use(fr, arg, blk))
 		}
 	}
 	for i, s := range a.summaries[callee] {

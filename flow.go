@@ -59,7 +59,7 @@ func (a *state) visit(fr *frame, instr ssa.Instruction) {
 	case *ssa.MakeClosure:
 		fn := in.Fn.(*ssa.Function)
 		for i, bound := range in.Bindings {
-			a.edge(atom{kind: atomFreeVar, fn: fn, idx: i}, a.use(fr, bound, blk))
+			a.flowInto(in, atom{kind: atomFreeVar, fn: fn, idx: i}, a.use(fr, bound, blk))
 		}
 		return
 	case ssa.CallInstruction:

@@ -29,6 +29,7 @@ type index struct {
 	globalStores map[*ssa.Global][]ssa.Value
 	allocStores  map[ssa.Value][]ssa.Value
 	returns      map[*ssa.Function][]*ssa.Return
+	refs         map[*ssa.Function][]ssa.Instruction // uses of a wrapper
 }
 
 func newIndex(roots []*ssa.Function) *index {
@@ -43,6 +44,7 @@ func newIndex(roots []*ssa.Function) *index {
 		globalStores: map[*ssa.Global][]ssa.Value{},
 		allocStores:  map[ssa.Value][]ssa.Value{},
 		returns:      map[*ssa.Function][]*ssa.Return{},
+		refs:         map[*ssa.Function][]ssa.Instruction{},
 	}
 	for _, f := range roots {
 		ix.add(f)
@@ -103,6 +105,9 @@ func (ix *index) scan(f *ssa.Function) {
 					continue
 				}
 				ix.add(fn)
+				if isWrapper(fn) {
+					ix.refs[fn] = append(ix.refs[fn], instr)
+				}
 				if c, ok := instr.(ssa.CallInstruction); ok && i == 0 && !c.Common().IsInvoke() {
 					continue // the callee of a static call
 				}

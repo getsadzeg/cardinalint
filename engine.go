@@ -58,6 +58,8 @@ type state struct {
 	graph     map[atomID]set
 	sinks     map[ssa.CallInstruction]*sinkSite
 	sinkOrder []*sinkSite
+	entries   map[*ssa.Function][]*entry // of wrappers
+	entryAt   map[entryKey]*entry
 
 	guards     map[*ssa.Function]*funcGuards
 	allowlists map[*types.Var]bool
@@ -85,6 +87,8 @@ func runFlow(pass *analysis.Pass, sinks *sinkConfig) (any, error) {
 		stores:     map[*ssa.Function][]set{},
 		graph:      map[atomID]set{},
 		sinks:      map[ssa.CallInstruction]*sinkSite{},
+		entries:    map[*ssa.Function][]*entry{},
+		entryAt:    map[entryKey]*entry{},
 		guards:     map[*ssa.Function]*funcGuards{},
 		allowlists: map[*types.Var]bool{},
 		reqMemo:    map[reqKey]reqOrigin{},
@@ -220,16 +224,21 @@ func (a *state) sources(s set, concrete map[atomID]set) []*source {
 
 func (a *state) findings(concrete map[atomID]set) []finding {
 	var out []finding
+	labels := map[sinkPlace]set{}
+	var places []sinkPlace
 	for _, s := range a.sinkOrder {
-		srcs := a.sources(s.labels, concrete)
+		places = append(places, a.places(s.instr, s.helper, s.labels, labels)...)
+	}
+	for _, p := range places {
+		srcs := a.sources(labels[p], concrete)
 		if len(srcs) == 0 {
 			continue
 		}
 		msg := "unbounded metric label: value comes from " + a.describe(srcs)
-		if s.helper != "" {
-			msg += ", passed to a label in " + s.helper
+		if p.helper != "" {
+			msg += ", passed to a label in " + p.helper
 		}
-		out = append(out, finding{pos: s.instr.Pos(), message: msg})
+		out = appendNew(out, finding{pos: position(p.instr), message: msg})
 	}
 	return out
 }

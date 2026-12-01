@@ -30,5 +30,5 @@ func recordLabel(r *http.Request) {
 
 func handler(w http.ResponseWriter, r *http.Request) {
 	record("/fixed")
-	requests.WithLabelValues(r.URL.Path).Inc() // want `request URL path`
+	requests.WithLabelValues(r.URL.Path).Inc() // want `value comes from request URL path \(r\.URL\.Path\)$`
 }

@@ -25,4 +25,4 @@ The scorecard counts in-scope **unbounded** rows as findings to catch. In-scope 
 
 `score` analyzes one repo at a time (`-j`) and stops an analyzer that uses more than 8 GiB (`-maxmem`); that repo is then reported as failed. A second `score` on the same machine waits for the first.
 
-Fetched code is only type-checked (`CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=mod`), never built, run or generated. `score` exits non-zero only on harness errors; misses, false alarms and repo load errors are reported in the scorecard.
+Fetched code is compiled by `go vet` (`CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=mod`), never run or generated. The compiled packages take up more than 10 GB in Go's build cache; a first run takes several minutes. `score` exits non-zero only on harness errors; misses, false alarms and repo load errors are reported in the scorecard.

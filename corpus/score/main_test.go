@@ -71,3 +71,19 @@ func f(v vec, a, b string) {
 		t.Fatalf("held-out summary = %+v", s)
 	}
 }
+
+func TestSplitJSON(t *testing.T) {
+	const msg = "unbounded metric label: value comes from request URL path (r.URL.Path)"
+	out := "# p\n{\n\t\"p [p.test]\": {\n\t\t\"cardinalint\": [{\"posn\": \"/r/a.go:3:4\", \"message\": \"" + msg + "\"}]\n\t}\n}\n# q\n{}\ngo: downloading x v1\ngo: found x in x v1\nq.go:1:2: undefined: x\n"
+	trees, rest := splitJSON(out)
+	if len(trees) != 1 || len(rest) != 1 || rest[0] != "q.go:1:2: undefined: x" {
+		t.Fatalf("%q %q", trees, rest)
+	}
+	ds, errs, err := parseTree(trees[0], "/r")
+	if err != nil || len(errs) != 0 || len(ds) != 1 || !ds[0].same(diag{File: "a.go", Line: 3, Col: 4, Message: msg}) || ds[0].Package != "p" {
+		t.Fatalf("%+v %q %v", ds, errs, err)
+	}
+	if _, rest := splitJSON("{\n\t\"p\": {"); len(rest) != 1 {
+		t.Fatalf("truncated: %q", rest)
+	}
+}

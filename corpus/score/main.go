@@ -11,13 +11,13 @@
 // warning that can't be parsed); the score and repo load errors are
 // reported, not fatal.
 //
-// The analyzer only type-checks fetched code: it runs with CGO_ENABLED=0,
-// GOTOOLCHAIN=local and GOFLAGS=-mod=mod (dependency download is allowed,
-// building or running repo code is not).
+// The analyzer runs through go vet, which compiles fetched code but never
+// runs it, with CGO_ENABLED=0, GOTOOLCHAIN=local and GOFLAGS=-mod=mod
+// (dependency download is allowed). Compiled packages take up more than 10 GB in
+// Go's build cache.
 package main
 
 import (
-	"bytes"
 	"cmp"
 	"context"
 	"encoding/json"
@@ -285,6 +285,10 @@ type diag struct {
 	exprs []string // the expressions the message names
 }
 
+func (d diag) same(o diag) bool {
+	return d.File == o.File && d.Line == o.Line && d.Col == o.Col && d.Message == o.Message
+}
+
 // newDiag parses the message of a warning.
 func newDiag(file string, line, col int, msg, pkg string) (diag, error) {
 	exprs, err := namedExprs(msg)
@@ -414,73 +418,126 @@ func moduleGroups(repoDir string, pkgs []string) (map[string][]string, error) {
 }
 
 func analyze(bin *binary, repoDir, mod string, pkgs, flags []string, env map[string]string) (moduleRun, []diag, error) {
-	args := append([]string{"-json", "-test=false"}, flags...)
-	args = append(args, pkgs...)
-	run := moduleRun{Module: mod, Packages: pkgs, Command: "cardinalint " + strings.Join(args, " ")}
-
+	run := moduleRun{Module: mod, Packages: pkgs,
+		Command: "cardinalint " + strings.Join(slices.Concat([]string{"-json"}, flags, pkgs), " ")}
 	cmdEnv := append(bin.env(), fmt.Sprintf("%s=%d", memguard.Env, uint64(*maxMem)<<30))
 	for _, k := range slices.Sorted(maps.Keys(env)) {
 		cmdEnv = append(cmdEnv, k+"="+env[k])
 	}
-	var stdout, stderr bytes.Buffer
 	start := time.Now()
+	var diags []diag
+	failed := 0
+	// One package at a time: go vet checks none of its arguments if one of
+	// them can't be loaded.
+	for _, pkg := range pkgs {
+		out, exit := vet(&run, bin, filepath.Join(repoDir, mod), cmdEnv, append(slices.Clone(flags), pkg))
+		if exit != 0 {
+			run.ExitCode = exit
+			failed++
+		}
+		trees, rest := splitJSON(out)
+		for _, ln := range rest {
+			run.Errors = append(run.Errors, relPaths(ln, repoDir))
+		}
+		for _, text := range trees {
+			ds, errs, err := parseTree(text, repoDir)
+			if err != nil {
+				return run, nil, err
+			}
+			run.Errors = append(run.Errors, errs...)
+			for _, d := range ds {
+				if !slices.ContainsFunc(diags, d.same) {
+					diags = append(diags, d)
+				}
+			}
+		}
+	}
+	run.Seconds = time.Since(start).Round(100 * time.Millisecond).Seconds()
+	if failed > 0 && len(run.Errors) == 0 {
+		run.Errors = append(run.Errors, "go vet failed without a message")
+	}
+	run.failed = failed == len(pkgs)
+	return run, diags, nil
+}
+
+// vet runs the analyzer through go vet and returns its output.
+func vet(run *moduleRun, bin *binary, dir string, env, args []string) (string, int) {
 	// Retry when module downloads hit transient network errors; the module
 	// cache keeps what earlier attempts fetched.
 	for attempt := 1; ; attempt++ {
-		stdout.Reset()
-		stderr.Reset()
 		ctx, cancel := context.WithTimeout(context.Background(), *timeout)
-		cmd := exec.CommandContext(ctx, bin.path, args...)
-		cmd.Dir = filepath.Join(repoDir, mod)
-		cmd.Env = cmdEnv
-		cmd.Stdout, cmd.Stderr = &stdout, &stderr
-		err := cmd.Run()
+		cmd := exec.CommandContext(ctx, bin.goCmd(), append([]string{"vet", "-json", "-vettool=" + bin.path}, args...)...)
+		cmd.Dir = dir
+		cmd.Env = env
+		cmd.WaitDelay = 5 * time.Second // a killed go vet's tools exit on their own
+		out, err := cmd.CombinedOutput()
 		timedOut := ctx.Err() != nil
 		cancel()
-		run.ExitCode = 0
+		exit := 0
 		if err != nil {
-			run.ExitCode = -1
+			exit = -1
 			if ee, ok := err.(*exec.ExitError); ok {
-				run.ExitCode = ee.ExitCode()
+				exit = ee.ExitCode()
 			}
 		}
 		if timedOut {
 			run.Errors = append(run.Errors, fmt.Sprintf("timed out after %s", *timeout))
-			break
+			return string(out), exit
 		}
-		if attempt == 3 || !networkError.MatchString(stderr.String()) {
-			break
+		if exit == 0 || attempt == 3 || !networkError.Match(out) {
+			return string(out), exit
 		}
-		log.Printf("%s: network error while loading %s, retrying", filepath.Base(repoDir), cmp.Or(mod, "."))
+		log.Printf("%s: network error, retrying", dir)
 	}
-	run.Seconds = time.Since(start).Round(100 * time.Millisecond).Seconds()
-	for _, ln := range strings.Split(strings.TrimSpace(stderr.String()), "\n") {
-		if ln = strings.TrimSpace(ln); ln != "" {
-			run.Errors = append(run.Errors, relPaths(ln, repoDir))
-		}
-	}
+}
 
-	// -json output: {"<pkg id>": {"<analyzer>": [diagnostics] | {"error": "..."}}}
-	var tree map[string]map[string]json.RawMessage
-	if err := json.Unmarshal(stdout.Bytes(), &tree); err != nil || tree == nil {
-		run.Errors = append(run.Errors, "no JSON output from analyzer")
-		run.failed = true
-		return run, nil, nil
+// goProgress matches what the go command prints while it resolves modules.
+var goProgress = regexp.MustCompile(`^go: (downloading|finding module for package|found) `)
+
+// splitJSON splits the output of go vet -json into the JSON object of each
+// package and the other lines, without "# package" headers.
+func splitJSON(out string) (trees, rest []string) {
+	var tree []string
+	for _, ln := range strings.Split(out, "\n") {
+		switch {
+		case ln == "{" || tree != nil:
+			tree = append(tree, ln)
+			if ln == "}" {
+				trees = append(trees, strings.Join(tree, "\n"))
+				tree = nil
+			}
+		case ln == "{}" || strings.HasPrefix(ln, "# ") || strings.TrimSpace(ln) == "" || goProgress.MatchString(ln):
+		default:
+			rest = append(rest, strings.TrimSpace(ln))
+		}
 	}
-	var diags []diag
+	if tree != nil {
+		rest = append(rest, "incomplete JSON output")
+	}
+	return trees, rest
+}
+
+// parseTree reads {"<pkg id>": {"<analyzer>": [diagnostics] | {"error": "..."}}}.
+// It fails on a warning it can't parse.
+func parseTree(text, repoDir string) (diags []diag, errs []string, err error) {
+	var tree map[string]map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(text), &tree); err != nil {
+		return nil, []string{"bad JSON: " + err.Error()}, nil
+	}
 	for _, id := range slices.Sorted(maps.Keys(tree)) {
 		raw, ok := tree[id]["cardinalint"]
 		if !ok {
 			continue
 		}
+		id, _, _ := strings.Cut(id, " ") // "p [p.test]"
 		var aerr struct{ Error string }
 		if json.Unmarshal(raw, &aerr) == nil && aerr.Error != "" {
-			run.Errors = append(run.Errors, fmt.Sprintf("%s: analysis error: %s", id, relPaths(aerr.Error, repoDir)))
+			errs = append(errs, fmt.Sprintf("%s: analysis error: %s", id, relPaths(aerr.Error, repoDir)))
 			continue
 		}
 		var ds []struct{ Posn, Message string }
 		if err := json.Unmarshal(raw, &ds); err != nil {
-			run.Errors = append(run.Errors, fmt.Sprintf("%s: bad JSON: %v", id, err))
+			errs = append(errs, fmt.Sprintf("%s: bad JSON: %v", id, err))
 			continue
 		}
 		for _, d := range ds {
@@ -490,12 +547,12 @@ func analyze(bin *binary, repoDir, mod string, pkgs, flags []string, env map[str
 			}
 			dg, err := newDiag(file, line, col, d.Message, id)
 			if err != nil {
-				return run, nil, err
+				return nil, nil, err
 			}
 			diags = append(diags, dg)
 		}
 	}
-	return run, diags, nil
+	return diags, errs, nil
 }
 
 func relPaths(s, repoDir string) string {

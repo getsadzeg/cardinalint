@@ -40,9 +40,11 @@ Fix: label with the matched route pattern, which is bounded by the routes you re
 ```sh
 go install github.com/getsadzeg/cardinalint/cmd/cardinalint@latest
 
-cardinalint ./...                                  # standalone
-go vet -vettool=$(command -v cardinalint) ./...    # as a vet tool
+cardinalint ./...                                  # runs go vet with cardinalint
+go vet -vettool=$(command -v cardinalint) ./...    # the same
 ```
+
+Packages are analyzed one per process and cached, so memory stays low. The first run compiles dependencies, like `go build`. The code must compile. Test files are not read. The exit code is 1 when there are warnings or errors (0 with `-json` when there are only warnings).
 
 ### golangci-lint (v2 module plugin)
 

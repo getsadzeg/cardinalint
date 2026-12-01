@@ -41,6 +41,7 @@ var cases = []string{
 	"tracking_fields",
 	"tracking_closures",
 	"branches",
+	"writethrough",
 
 	// Tracking across packages through concrete functions and methods
 	// (go/analysis facts). Each package is its own root here; the helper

@@ -20,7 +20,7 @@ Bounded: route templates, the HTTP method, path parameter names, response header
 
 A func stored in a struct field and called later is tracked: its possible values are all funcs assigned to that field in the package (composite literals, assignments, package-level vars, functional options). Funcs assigned only outside the package are unknown and not reported.
 
-Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls (including calls into a cross-package sink helper). Totals: 262 functions, 185 flagged sink calls, 154 quiet sink calls.
+Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls (including calls into a cross-package sink helper). Totals: 270 functions, 190 flagged sink calls, 157 quiet sink calls.
 
 ## nethttp: net/http sources (raw: URL.Path, URL.String(), Host, URL.RawPath, RequestURI; bounded: Pattern, Method)
 
@@ -96,6 +96,8 @@ In the ErrorHandler the value is bounded only where a branch replaced it with a 
 - `fiber/errorhandler.go` `errorHandlerRange`: quiet 1
 - `fiber/errorhandler.go` `middlewareAfterNext`: quiet 1
 - `fiber/errorhandler.go` `routeHandler`: quiet 1
+- `fiber/errorcodes.go` `errorHandlerNotNotFound`: flag 1
+- `fiber/errorcodes.go` `errorHandlerAbove404`: flag 1
 - `fiber/contrib.go` `contribMiddleware`: quiet 1
 
 ## gf: gf v2 ghttp (raw: embedded r.URL.Path/r.Host; template: r.Router.Uri, GetServeHandler().Handler.Router.Uri)
@@ -286,6 +288,12 @@ In the ErrorHandler the value is bounded only where a branch replaced it with a 
 - `branches/branches.go` `templateOrConstant`: quiet 1
 - `branches/branches.go` `rawOnlyLogged`: quiet 1
 
+## writethrough: functions of the package that write into a parameter's slice or map (the caller's argument holds the write)
+
+- `writethrough/writethrough.go` `fillSlice`: flag 1
+- `writethrough/writethrough.go` `fillSliceConstant`: quiet 1
+- `writethrough/writethrough.go` `fillMap`: flag 1
+
 ## crosspkg: concrete functions and methods of other packages (source side `crosspkg/reqinfo`, sink side `crosspkg/metrics`, callers `crosspkg/caller`)
 
 The helper packages are run as their own roots (their sinks stay quiet) and are analyzed again as dependencies of `crosspkg/caller`.
@@ -323,6 +331,9 @@ The helper packages are run as their own roots (their sinks stay quiet) and are 
 - `guards/guards.go` `writtenMap`: flag 1
 - `guards/guards.go` `normalizer`: quiet 1
 - `guards/guards.go` `leakyNormalizer`: flag 1
+- `guards/more.go` `rangeContinue`: quiet 1
+- `guards/more.go` `allowlistCompositeKey`: quiet 1
+- `guards/more.go` `lengthCheck`: flag 1
 
 ## outgoing: client requests (NewRequest, RoundTrip, resp.Request) and their headers and RemoteAddr are not sources
 
@@ -357,7 +368,7 @@ The helper packages are run as their own roots (their sinks stay quiet) and are 
 
 ## suppression: //cardinalint:ignore <reason>
 
-`noReasonAbove` and `noReasonSameLine` also expect one `cardinalint:ignore needs a reason` diagnostic each (187 expected diagnostics in all).
+`noReasonAbove` and `noReasonSameLine` also expect one `cardinalint:ignore needs a reason` diagnostic each (192 expected diagnostics in all).
 
 - `suppression/suppression.go` `lineAbove`: quiet 1
 - `suppression/suppression.go` `sameLine`: quiet 1

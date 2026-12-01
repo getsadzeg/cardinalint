@@ -1,6 +1,6 @@
-// Command score builds cardinalint from the current tree, runs it over the
+// Command score builds cardinalint (corpus/analyzer) from the current tree, runs it over the
 // fetched corpus and scores the diagnostics against corpus/expected.json.
-// Usage: go run ./corpus/score [-j N] [-set all|study|heldout] [id...]
+// Usage: go run ./corpus/score [-j N] [-maxmem GiB] [-set all|study|heldout] [id...]
 //
 // It writes corpus/SCORECARD.md and corpus/scorecard.json. The study set
 // (study repos plus anchors) and the held-out set are scored separately: the
@@ -36,13 +36,16 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/getsadzeg/cardinalint/corpus/internal/corpus"
+	"github.com/getsadzeg/cardinalint/corpus/internal/memguard"
 )
 
 var (
-	jobs    = flag.Int("j", 3, "repos analyzed in parallel")
+	jobs    = flag.Int("j", 1, "repos analyzed in parallel")
+	maxMem  = flag.Int("maxmem", 8, "memory limit of one analyzer process in GiB; a repo that exceeds it fails")
 	timeout = flag.Duration("timeout", 30*time.Minute, "per-module analyzer timeout")
 	outDir  = flag.String("o", "", "output directory (default: corpus/)")
 	setFlag = flag.String("set", "all", "repo set to score: all, study or heldout")
@@ -71,7 +74,39 @@ func main() {
 	}
 }
 
+// lock waits until no other scorer runs on this machine. Other heavy jobs can
+// take the same lock: lockf -k <path> <command>.
+func lock() (*os.File, error) {
+	dir, err := os.UserCacheDir()
+	if err != nil {
+		return nil, err
+	}
+	p := filepath.Join(dir, "cardinalint.lock")
+	f, err := os.OpenFile(p, os.O_CREATE|os.O_RDWR, 0o644)
+	if err != nil {
+		return nil, err
+	}
+	if syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) == nil {
+		return f, nil
+	}
+	log.Printf("waiting for another run (%s)", p)
+	for {
+		err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX)
+		if err != syscall.EINTR {
+			return f, err
+		}
+	}
+}
+
 func run(ids []string) error {
+	if *jobs < 1 || *maxMem < 1 {
+		return fmt.Errorf("-j and -maxmem must be at least 1")
+	}
+	lk, err := lock()
+	if err != nil {
+		return err
+	}
+	defer lk.Close()
 	repos, err := corpus.LoadRepos()
 	if err != nil {
 		return err
@@ -195,7 +230,7 @@ func (b *builder) get(toolchain string) (*binary, error) {
 			}
 			bin.goBin = filepath.Join(strings.TrimSpace(string(out)), "bin")
 		}
-		cmd := exec.Command(bin.goCmd(), "build", "-o", bin.path, "./cmd/cardinalint")
+		cmd := exec.Command(bin.goCmd(), "build", "-o", bin.path, "./corpus/analyzer")
 		cmd.Dir = filepath.Dir(corpus.Root())
 		cmd.Env = append(bin.env(), "CGO_ENABLED=0", "GOTOOLCHAIN=local", "GOWORK=off")
 		if out, err := cmd.CombinedOutput(); err != nil {
@@ -383,7 +418,7 @@ func analyze(bin *binary, repoDir, mod string, pkgs, flags []string, env map[str
 	args = append(args, pkgs...)
 	run := moduleRun{Module: mod, Packages: pkgs, Command: "cardinalint " + strings.Join(args, " ")}
 
-	cmdEnv := bin.env()
+	cmdEnv := append(bin.env(), fmt.Sprintf("%s=%d", memguard.Env, uint64(*maxMem)<<30))
 	for _, k := range slices.Sorted(maps.Keys(env)) {
 		cmdEnv = append(cmdEnv, k+"="+env[k])
 	}

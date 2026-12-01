@@ -7,7 +7,7 @@ Runs cardinalint over two sets of real repos, each pinned to a commit, and score
 
 ```sh
 go run ./corpus/fetch               # shallow-fetch each repo at its SHA into corpus/repos/ (gitignored); add ids to fetch a subset
-go run ./corpus/score               # build cmd/cardinalint, analyze, write corpus/SCORECARD.md and corpus/scorecard.json
+go run ./corpus/score               # build the analyzer, analyze, write corpus/SCORECARD.md and corpus/scorecard.json
 go run ./corpus/score -set study    # score one set only: study or heldout (marked as a partial run)
 go run ./corpus/expected            # only after editing the research CSVs, anchors.json or the scope rules
 ```
@@ -22,5 +22,7 @@ go run ./corpus/expected            # only after editing the research CSVs, anch
 Each row has the study's verdict and its v1 scope. The scope rules live in `expected/main.go`. Rows with a client-controlled origin (raw request data, route template, ID, or any unbounded row) each need an explicit rule there; other origin categories are out of scope by category. v1 covers values from an incoming server request (net/http, gorilla, chi, gin, echo, fasthttp, fiber, gf, and gRPC incoming metadata): raw path and Host, path parameters, any header or incoming metadata value, client IP, and fiber `c.Route().Path` inside the app's ErrorHandler unless both 404 and 405 are replaced by a constant. The value must reach the label within one package, across packages through concrete functions or methods (on the source or the sink side), or across an interface that has a `-sinks` entry.
 
 The scorecard counts in-scope **unbounded** rows as findings to catch. In-scope bounded rows (for example guarded fiber routes) are listed separately and must stay quiet. In-scope unclear rows are listed for review.
+
+`score` analyzes one repo at a time (`-j`) and stops an analyzer that uses more than 8 GiB (`-maxmem`); that repo is then reported as failed. A second `score` on the same machine waits for the first.
 
 Fetched code is only type-checked (`CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=mod`), never built, run or generated. `score` exits non-zero only on harness errors; misses, false alarms and repo load errors are reported in the scorecard.

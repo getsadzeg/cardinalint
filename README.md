@@ -72,9 +72,12 @@ linters:
         settings:
           sinks: # optional, same format as -sinks
             - example.com/app/metrics.Recorder.Observe:1
+issues: # for all linters
+  max-same-issues: 0
+  max-issues-per-linter: 0
 ```
 
-Then `golangci-lint custom` builds `./custom-gcl`, which you run instead of `golangci-lint run`. golangci-lint keeps one issue per line by default; set `issues.uniq-by-line: false` to see a finding and a directive warning on the same line.
+Then `golangci-lint custom` builds `./custom-gcl`, which you run instead of `golangci-lint run`. By default golangci-lint hides issues after the third with the same text and after 50 per linter; the two `max-` settings above show all of them. It also keeps one issue per line; set `issues.uniq-by-line: false` to see a finding and a directive warning on the same line.
 
 ## Wrapper sinks (`-sinks`)
 
@@ -95,12 +98,15 @@ requests.WithLabelValues(r.URL.Path).Inc()
 requests.WithLabelValues(r.Host).Inc() //cardinalint:ignore Host is pinned by the load balancer
 ```
 
-The directive applies to a call on its own line or the line below. A reason is required: `//cardinalint:ignore` without one does not suppress, and is reported.
+The directive covers one statement or declaration: the one it is in or trails, or, on a line of its own, the one right below it. Bodies (of `if`, `for`, `switch` and functions) and the members of a grouped declaration need their own. A reason is required: `//cardinalint:ignore` without one does not suppress, and is reported.
 
 ## What v1 covers
 
 - **Sources** (values of incoming server requests): raw path, URL and Host; path parameter values; every request header and gRPC incoming metadata; the client IP. Frameworks: net/http, gorilla/mux, chi, gin, echo, fasthttp, fiber, gf.
-- **Bounded**: route templates (`r.Pattern`, `c.FullPath()`, `mux.CurrentRoute(r).GetPathTemplate()`, ...), the HTTP method, path parameter names, response headers, and bools or lengths derived from a source. A value that a `switch` or a normalizer function maps to constants stays quiet.
+- **Bounded**: route templates (`r.Pattern`, `c.FullPath()`, `mux.CurrentRoute(r).GetPathTemplate()`, ...), path parameter names, response headers, and bools or lengths derived from a source. A value that a `switch` or a normalizer function maps to constants stays quiet.
+- **Not reported, but not bounded**: the HTTP method. Go's server accepts any method name a client invents, so map `r.Method` to the methods you know before you use it as a label.
 - **Sinks**: Prometheus client_golang vector methods (`WithLabelValues`, `With`, `GetMetricWith*`, `(Must)CurryWith`) and const metrics; OTel `metric.WithAttributes` / `WithAttributeSet` passed to an instrument's `Add` or `Record`; `-sinks` wrappers. Span attributes are not sinks.
+
+False alarms are rare but possible: cardinalint can't always see that a value was checked. Use a suppression with a reason for them.
 
 Not covered: query parameters, request bodies, domain IDs, `err.Error()`, RPC method names, values of outgoing (client) requests, and flows through interface methods without a `-sinks` entry.

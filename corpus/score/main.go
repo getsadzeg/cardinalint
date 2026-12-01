@@ -277,8 +277,6 @@ func (b *binary) env() []string {
 
 // ---- running one repo ----
 
-var networkError = regexp.MustCompile(`(read|dial) tcp|i/o timeout|operation timed out|TLS handshake|connection reset|unexpected EOF|can't assign requested address`)
-
 type diag struct {
 	File    string `json:"file"` // relative to the repo root
 	Line    int    `json:"line"`
@@ -466,34 +464,25 @@ func analyze(bin *binary, repoDir, mod string, pkgs, flags []string, env map[str
 
 // vet runs the analyzer through go vet and returns its output.
 func vet(run *moduleRun, bin *binary, dir string, env, args []string) (string, int) {
-	// Retry when module downloads hit transient network errors; the module
-	// cache keeps what earlier attempts fetched.
-	for attempt := 1; ; attempt++ {
-		ctx, cancel := context.WithTimeout(context.Background(), *timeout)
-		cmd := exec.CommandContext(ctx, bin.goCmd(), append([]string{"vet", "-p=" + strconv.Itoa(vetProcs), "-json", "-vettool=" + bin.path}, args...)...)
-		cmd.ExtraFiles = []*os.File{lockFile}
-		cmd.Dir = dir
-		cmd.Env = env
-		cmd.WaitDelay = 5 * time.Second // a killed go vet's tools exit on their own
-		out, err := cmd.CombinedOutput()
-		timedOut := ctx.Err() != nil
-		cancel()
-		exit := 0
-		if err != nil {
-			exit = -1
-			if ee, ok := err.(*exec.ExitError); ok {
-				exit = ee.ExitCode()
-			}
-		}
-		if timedOut {
-			run.Errors = append(run.Errors, fmt.Sprintf("timed out after %s", *timeout))
-			return string(out), exit
-		}
-		if exit == 0 || attempt == 3 || !networkError.Match(out) {
-			return string(out), exit
-		}
-		log.Printf("%s: network error, retrying", dir)
+	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, bin.goCmd(), append([]string{"vet", "-p=" + strconv.Itoa(vetProcs), "-json", "-vettool=" + bin.path}, args...)...)
+	cmd.ExtraFiles = []*os.File{lockFile}
+	cmd.Dir = dir
+	cmd.Env = env
+	cmd.WaitDelay = 5 * time.Second // a killed go vet's tools exit on their own
+	out, err := cmd.CombinedOutput()
+	if ctx.Err() != nil {
+		run.Errors = append(run.Errors, fmt.Sprintf("timed out after %s", *timeout))
 	}
+	if err == nil {
+		return string(out), 0
+	}
+	if ee, ok := err.(*exec.ExitError); ok {
+		return string(out), ee.ExitCode()
+	}
+	run.Errors = append(run.Errors, err.Error())
+	return string(out), -1
 }
 
 // goProgress matches what the go command prints while it resolves modules.

@@ -20,7 +20,7 @@ Bounded: route templates, the HTTP method, path parameter names, response header
 
 A func stored in a struct field and called later is tracked: its possible values are all funcs assigned to that field in the package (composite literals, assignments, package-level vars, functional options). Funcs assigned only outside the package are unknown and not reported.
 
-`TestIgnoreDirective` and `sinks_test.go` hold further cases that a case file can't. Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls (including calls into a cross-package sink helper). Totals: 494 functions, 482 flagged sink calls, 297 quiet sink calls.
+`TestIgnoreDirective`, `TestTestFileForms`, `TestWrapperPositions` and `sinks_test.go` hold further cases that a case file can't. Each line is one function: **flag** = it holds sink calls that must be reported, **quiet** = sink calls that must not be. Numbers are sink calls (including calls into a cross-package sink helper). Totals: 495 functions, 483 flagged sink calls, 297 quiet sink calls.
 
 ## nethttp: net/http sources (raw: URL.Path, URL.String(), Host, URL.RawPath, RequestURI; bounded: Pattern, Method)
 
@@ -576,11 +576,12 @@ The helper packages are run as their own roots (their sinks stay quiet) and are 
 - `testfiles/a.go` `recordCurrent`: quiet 1
 - `testfiles/a.go` `recordLabel`: quiet 1
 - `testfiles/a.go` `handler`: flag 1
+- `testfiles/a.go` `testedHandler`: flag 1
 - `testfiles/a_test.go`: nothing is reported
 
 ## suppression: //cardinalint:ignore <reason>
 
-`noReasonAbove`, `noReasonSameLine` and `oneWithoutReason` also expect one `cardinalint:ignore needs a reason` diagnostic each (485 expected diagnostics in all).
+`noReasonAbove`, `noReasonSameLine` and `oneWithoutReason` also expect one `cardinalint:ignore needs a reason` diagnostic each (486 expected diagnostics in all).
 
 - `suppression/suppression.go` `lineAbove`: quiet 1
 - `suppression/suppression.go` `sameLine`: quiet 1

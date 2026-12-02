@@ -122,6 +122,11 @@ func run(ids []string) error {
 		return err
 	}
 	defer lockFile.Close()
+	out, err := exec.Command("go", "env", "GOMODCACHE").Output()
+	if err != nil {
+		return fmt.Errorf("go env GOMODCACHE: %v", err)
+	}
+	modCache = strings.TrimSpace(string(out))
 	repos, err := corpus.LoadRepos()
 	if err != nil {
 		return err
@@ -537,8 +542,16 @@ func parseTree(text, repoDir string) (diags []diag, errs []string, err error) {
 	return diags, errs, nil
 }
 
+// modCache is the module cache, which error lines name as $GOMODCACHE so the
+// scorecard holds no home directory.
+var modCache string
+
 func relPaths(s, repoDir string) string {
-	return strings.ReplaceAll(s, repoDir+string(filepath.Separator), "")
+	s = strings.ReplaceAll(s, repoDir+string(filepath.Separator), "")
+	if modCache != "" {
+		s = strings.ReplaceAll(s, modCache+string(filepath.Separator), "$GOMODCACHE"+string(filepath.Separator))
+	}
+	return s
 }
 
 // splitPosn splits "file:line:col" (file may itself contain colons).

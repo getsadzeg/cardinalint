@@ -91,6 +91,16 @@ func TestSplitJSON(t *testing.T) {
 	}
 }
 
+func TestRelPaths(t *testing.T) {
+	modCache = "/home/u/go/pkg/mod"
+	defer func() { modCache = "" }()
+	got := relPaths("/r/a/b.go:3:4: undefined: x (build constraints exclude all Go files in /home/u/go/pkg/mod/example.com/y@v1.0.0)", "/r")
+	want := "a/b.go:3:4: undefined: x (build constraints exclude all Go files in $GOMODCACHE/example.com/y@v1.0.0)"
+	if got != want {
+		t.Fatalf("got %q", got)
+	}
+}
+
 // The tools go vet starts inherit the lock, so it outlives the scorer.
 func TestLockOutlivesScorer(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())

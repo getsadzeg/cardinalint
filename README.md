@@ -1,5 +1,7 @@
 # cardinalint
 
+[![CI](https://github.com/getsadzeg/cardinalint/actions/workflows/ci.yml/badge.svg)](https://github.com/getsadzeg/cardinalint/actions/workflows/ci.yml)
+
 A Go analyzer that reports metric labels whose values the client controls. Every distinct label value creates a new time series. A label set from the raw URL path, the Host header or a path parameter lets any client create series without limit (scanners alone send thousands of distinct paths), which can exhaust the memory of the process and of the metrics backend. cardinalint traces values of incoming requests through locals, maps, slices, struct fields, closures and helper functions across packages to the label arguments of metric calls.
 
 ## Example
@@ -126,3 +128,7 @@ It is scored on 46 pinned open-source projects with hand-labelled metric calls (
 - **No false alarms** on labels marked bounded. One warning also names a value that isn't recorded at that call. One label (6 calls) that was first marked bounded, and gets a warning, now counts as unclear.
 
 These are the labels v1 covers: the study found 43 unbounded labels in all, the held-out set 16. Three projects don't compile without cgo and aren't analyzed, nor are a few packages of two more (cerbos, sei-chain).
+
+## License
+
+[MIT](LICENSE)

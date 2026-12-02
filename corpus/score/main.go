@@ -3,9 +3,28 @@
 // Usage: go run ./corpus/score [-j N] [-maxmem GiB] [-set all|study|heldout] [id...]
 //
 // It writes corpus/SCORECARD.md and corpus/scorecard.json. The study set
-// (study repos plus anchors) and the held-out set are scored separately: the
-// study set is what the analyzer is developed against, the held-out set is
-// only scored. It exits non-zero
+// (the study's repos in research/ plus anchors) and the held-out set
+// (research/heldout/) are scored separately: the study set is what the
+// analyzer is developed against, the held-out set is only scored. Don't tune
+// the analyzer against the held-out results; its -sinks flags come only from
+// the labels' sinks_config column. -set study or -set heldout scores one set
+// and marks the scorecard as a partial run.
+//
+// Commands:
+//
+//	go run ./corpus/fetch      # check out each repo of repos.json at its SHA (gitignored)
+//	go run ./corpus/score      # build the analyzer, analyze, write the scorecard
+//	go run ./corpus/expected   # only after editing the research CSVs, anchors.json or the scope rules
+//
+// The scorecard counts in-scope unbounded rows as findings to catch.
+// In-scope bounded rows (for example guarded fiber routes) must stay quiet,
+// and in-scope unclear rows are listed for review; a bounded row marked
+// disputed in origins.json counts as unclear.
+//
+// go vet runs 4 processes (vetProcs) at a time, which share -maxmem; one that
+// exceeds its share is stopped and its package reported as not analyzed. A
+// second scorer on the same machine waits for the first. A first run takes
+// several minutes. It exits non-zero
 // only on harness errors (build failure, repo not fetched at its SHA, an
 // expected line that has no sink call, an origin that is not in the source, a
 // warning that can't be parsed); the score and repo load errors are

@@ -18,7 +18,9 @@ const (
 // c.Route().Path is the registered route everywhere except in a function
 // registered as the app's ErrorHandler (fiber.Config{ErrorHandler: ...}):
 // for a request that matched no route it is the raw path there (or the
-// mount path of the last middleware that ran). See testdata/CASES.md.
+// mount path of the last middleware that ran). The comments in
+// testdata/src/fiber/errorhandler.go explain the status codes and guards,
+// and testdata/witness/fiberroute shows this at runtime.
 var fiberV2Model = fiberModel(fiberV2, "Ctx")
 
 var fiberV3Model = fiberModel(fiberV3, "Ctx")

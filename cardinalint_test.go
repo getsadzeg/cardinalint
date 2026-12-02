@@ -15,8 +15,7 @@ import (
 	"github.com/getsadzeg/cardinalint"
 )
 
-// Packages under testdata/src, analyzed without -sinks; testdata/CASES.md
-// lists them all.
+// Packages under testdata/src, analyzed without -sinks.
 var cases = []string{
 	"nethttp",
 	"gorilla",

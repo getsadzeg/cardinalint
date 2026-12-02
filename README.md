@@ -79,7 +79,7 @@ Build with `golangci-lint custom`, then run `./custom-gcl`.
 
 ## Results
 
-On 46 open-source projects: 19 of 19 known bugs caught, no false alarms on labelled code ([scorecard](corpus/SCORECARD.md)).
+On 46 open-source projects: 21 of 21 known bugs caught, no false alarms on labelled code ([scorecard](corpus/SCORECARD.md)).
 
 ## License
 

@@ -1,6 +1,6 @@
 # cardinalint corpus scorecard
 
-Generated 2026-12-01T21:41:32Z from cardinalint `f006a9a` by `go run ./corpus/score`.
+Generated 2026-12-02T06:08:31Z from cardinalint `627b702` by `go run ./corpus/score`.
 
 The sets are scored separately. **Study**: the study's repos plus the anchors; the analyzer is developed against it. **Held-out**: repos labelled before the analyzer existed (`research/heldout/`); it is only scored, never used for tuning.
 
@@ -94,39 +94,39 @@ None.
 
 | Repo | Status | Caught/in-scope | Diagnostics | Seconds |
 |---|---|---|---|---|
-| ansrivas/fiberprometheus | ok | 0/0 | 0 | 2 |
-| anywherelan/awl | ok | 0/0 | 0 | 4 |
-| beego/beego | ok | 0/0 | 0 | 1 |
-| cerbos/cerbos | errors | 0/0 | 0 | 2 |
-| criyle/go-judge | ok | 0/0 | 0 | 2 |
-| element-hq/dendrite | ok | 0/0 | 0 | 6 |
-| fission/fission | ok | 0/0 | 0 | 12 |
-| go-kratos/kratos | ok | 0/0 | 0 | 1 |
-| gofiber/contrib | ok | 0/0 | 0 | 1 |
-| gogf/gf | ok | 3/3 | 7 | 3 |
-| grafana/tempo | ok | 0/0 | 0 | 11 |
-| grafana/tns | ok | 0/0 | 0 | 1 |
-| grpc-ecosystem/go-grpc-middleware | ok | 0/0 | 0 | 1 |
-| kalbasit/ncps | failed | 0/0 | 0 | 2 |
-| kubernetes/kubernetes | ok | 0/0 | 0 | 14 |
-| labstack/echo-contrib | ok | 8/8 | 4 | 0 |
-| matrixorigin/matrixone | failed | 0/0 | 0 | 5 |
-| mulgadc/spinifex | ok | 0/0 | 0 | 8 |
-| open-telemetry/opentelemetry-go-contrib | ok | 0/0 | 0 | 1 |
-| owenthereal/upterm | ok | 0/0 | 0 | 1 |
-| redis/go-redis | ok | 0/0 | 0 | 1 |
+| ansrivas/fiberprometheus | ok | 0/0 | 0 | 5 |
+| anywherelan/awl | ok | 0/0 | 0 | 12 |
+| beego/beego | ok | 0/0 | 0 | 2 |
+| cerbos/cerbos | errors | 0/0 | 0 | 8 |
+| criyle/go-judge | ok | 0/0 | 0 | 6 |
+| element-hq/dendrite | ok | 0/0 | 0 | 13 |
+| fission/fission | ok | 0/0 | 0 | 29 |
+| go-kratos/kratos | ok | 0/0 | 0 | 2 |
+| gofiber/contrib | ok | 0/0 | 0 | 3 |
+| gogf/gf | ok | 3/3 | 7 | 8 |
+| grafana/tempo | ok | 0/0 | 0 | 35 |
+| grafana/tns | ok | 0/0 | 0 | 4 |
+| grpc-ecosystem/go-grpc-middleware | ok | 0/0 | 0 | 2 |
+| kalbasit/ncps | failed | 0/0 | 0 | 6 |
+| kubernetes/kubernetes | ok | 0/0 | 0 | 32 |
+| labstack/echo-contrib | ok | 8/8 | 4 | 1 |
+| matrixorigin/matrixone | failed | 0/0 | 0 | 20 |
+| mulgadc/spinifex | ok | 0/0 | 0 | 23 |
+| open-telemetry/opentelemetry-go-contrib | ok | 0/0 | 0 | 2 |
+| owenthereal/upterm | ok | 0/0 | 0 | 2 |
+| redis/go-redis | ok | 0/0 | 0 | 4 |
 | restic/rest-server | ok | 0/0 | 6 | 0 |
-| SaiDotFun/nibiru | ok | 0/0 | 0 | 1 |
-| scionproto/scion | ok | 0/0 | 0 | 3 |
-| sei-protocol/sei-chain | errors | 0/0 | 0 | 10 |
-| SpecterOps/BloodHound | ok | 0/0 | 0 | 4 |
-| thanos-io/thanos | ok | 0/0 | 0 | 6 |
-| TheLunarCompany/lunar | ok | 0/0 | 0 | 4 |
-| ytsaurus/ytsaurus | ok | 0/0 | 0 | 2 |
-| zeromicro/go-zero | ok | 0/0 | 0 | 2 |
-| zsais/go-gin-prometheus | ok | 3/3 | 2 | 1 |
-| maximhq/bifrost (anchor) | ok | 3/3 | 3 | 5 |
-| gofr-dev/gofr (anchor) | ok | 2/2 | 2 | 5 |
+| SaiDotFun/nibiru | ok | 0/0 | 0 | 3 |
+| scionproto/scion | ok | 0/0 | 0 | 5 |
+| sei-protocol/sei-chain | errors | 0/0 | 0 | 27 |
+| SpecterOps/BloodHound | ok | 0/0 | 0 | 9 |
+| thanos-io/thanos | ok | 0/0 | 0 | 23 |
+| TheLunarCompany/lunar | ok | 0/0 | 0 | 10 |
+| ytsaurus/ytsaurus | ok | 0/0 | 0 | 4 |
+| zeromicro/go-zero | ok | 0/0 | 0 | 4 |
+| zsais/go-gin-prometheus | ok | 3/3 | 2 | 4 |
+| maximhq/bifrost (anchor) | ok | 3/3 | 3 | 16 |
+| gofr-dev/gofr (anchor) | ok | 2/2 | 2 | 10 |
 
 ### Load and type errors
 
@@ -203,19 +203,19 @@ None.
 
 | Repo | Status | Caught/in-scope | Diagnostics | Seconds |
 |---|---|---|---|---|
-| anyproto/any-sync | ok | 0/0 | 0 | 0 |
-| apache/dubbo-go | ok | 0/0 | 0 | 1 |
-| civitai/civitai | ok | 0/0 | 0 | 1 |
-| encoredev/encore | ok | 0/0 | 0 | 2 |
-| flanksource/canary-checker | ok | 0/0 | 0 | 21 |
-| golang/exp | ok | 0/0 | 0 | 0 |
-| goravel/framework | ok | 0/0 | 0 | 2 |
-| grafana/dskit | ok | 2/2 | 2 | 1 |
-| kubernetes-sigs/controller-runtime | ok | 0/0 | 0 | 6 |
-| micro/go-micro | ok | 0/0 | 0 | 0 |
-| milvus-io/milvus | failed | 0/0 | 0 | 10 |
+| anyproto/any-sync | ok | 0/0 | 0 | 1 |
+| apache/dubbo-go | ok | 0/0 | 0 | 3 |
+| civitai/civitai | ok | 0/0 | 0 | 2 |
+| encoredev/encore | ok | 0/0 | 0 | 5 |
+| flanksource/canary-checker | ok | 0/0 | 0 | 62 |
+| golang/exp | ok | 0/0 | 0 | 1 |
+| goravel/framework | ok | 0/0 | 0 | 4 |
+| grafana/dskit | ok | 2/2 | 2 | 2 |
+| kubernetes-sigs/controller-runtime | ok | 0/0 | 0 | 15 |
+| micro/go-micro | ok | 0/0 | 0 | 1 |
+| milvus-io/milvus | failed | 0/0 | 0 | 35 |
 | storj/storj | ok | 0/0 | 0 | 0 |
-| strukturag/nextcloud-spreed-signaling | ok | 0/0 | 0 | 2 |
+| strukturag/nextcloud-spreed-signaling | ok | 0/0 | 0 | 5 |
 
 ### Load and type errors
 

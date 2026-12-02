@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-01T21:41:32Z",
-  "commit": "f006a9a",
+  "generated": "2026-12-02T06:08:31Z",
+  "commit": "627b702",
   "sets": [
     {
       "set": "study",
@@ -788,7 +788,7 @@
               ],
               "command": "cardinalint -json ./.",
               "exit_code": 0,
-              "seconds": 1.9
+              "seconds": 5.4
             }
           ]
         },
@@ -812,7 +812,7 @@
               ],
               "command": "cardinalint -json ./awldns ./awldns/dnsbridge ./metrics ./p2p ./service",
               "exit_code": 0,
-              "seconds": 4.5
+              "seconds": 12.1
             }
           ]
         },
@@ -834,7 +834,7 @@
               ],
               "command": "cardinalint -json ./client/httplib/filter/prometheus ./client/orm/filter/prometheus ./server/web/filter/prometheus",
               "exit_code": 0,
-              "seconds": 1.1
+              "seconds": 2.5
             }
           ]
         },
@@ -856,7 +856,7 @@
               ],
               "command": "cardinalint -json ./internal/cache ./internal/observability/metrics ./internal/storage/hub",
               "exit_code": 1,
-              "seconds": 2.4,
+              "seconds": 7.8,
               "errors": [
                 "internal/storage/hub/conf_test.go:120:8: undefined: hub.ClearEnvVars"
               ]
@@ -879,7 +879,7 @@
               ],
               "command": "cardinalint -json ./cmd/go-judge",
               "exit_code": 0,
-              "seconds": 1.7
+              "seconds": 5.7
             }
           ]
         },
@@ -908,7 +908,7 @@
               ],
               "command": "cardinalint -json ./clientapi/routing ./cmd/dendrite ./contrib/dendrite-demo-i2p ./contrib/dendrite-demo-tor ./internal ./mediaapi/routing ./roomserver/internal/input ./roomserver/state ./syncapi/internal ./userapi/internal",
               "exit_code": 0,
-              "seconds": 6.4
+              "seconds": 12.8
             }
           ]
         },
@@ -936,7 +936,7 @@
               ],
               "command": "cardinalint -json ./pkg/buildermgr ./pkg/executor/metrics ./pkg/mqtrigger ./pkg/mqtrigger/egress ./pkg/mqtrigger/messageQueue/statestore ./pkg/mqtrigger/mqpub ./pkg/router ./pkg/router/asyncinvoke ./pkg/router/endpointcache",
               "exit_code": 0,
-              "seconds": 12.2
+              "seconds": 28.8
             }
           ]
         },
@@ -956,7 +956,7 @@
               ],
               "command": "cardinalint -json ./metrics",
               "exit_code": 0,
-              "seconds": 0.8
+              "seconds": 2
             }
           ]
         },
@@ -976,7 +976,7 @@
               ],
               "command": "cardinalint -json ./.",
               "exit_code": 0,
-              "seconds": 1
+              "seconds": 2.6
             },
             {
               "module": "v3/prometheus",
@@ -985,7 +985,7 @@
               ],
               "command": "cardinalint -json ./.",
               "exit_code": 0,
-              "seconds": 0.4
+              "seconds": 0.7
             }
           ]
         },
@@ -1006,7 +1006,7 @@
               ],
               "command": "cardinalint -json -sinks=github.com/gogf/gf/v2/os/gmetric.CounterPerformer.Inc:1,github.com/gogf/gf/v2/os/gmetric.CounterPerformer.Add:2,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Inc:1,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Dec:1,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Add:2,github.com/gogf/gf/v2/os/gmetric.HistogramPerformer.Record:1 ./net/ghttp",
               "exit_code": 0,
-              "seconds": 2.2
+              "seconds": 4.6
             },
             {
               "module": "contrib/metric/otelmetric",
@@ -1015,7 +1015,7 @@
               ],
               "command": "cardinalint -json -sinks=github.com/gogf/gf/v2/os/gmetric.CounterPerformer.Inc:1,github.com/gogf/gf/v2/os/gmetric.CounterPerformer.Add:2,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Inc:1,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Dec:1,github.com/gogf/gf/v2/os/gmetric.UpDownCounterPerformer.Add:2,github.com/gogf/gf/v2/os/gmetric.HistogramPerformer.Record:1 ./.",
               "exit_code": 0,
-              "seconds": 0.9
+              "seconds": 3
             }
           ]
         },
@@ -1038,7 +1038,7 @@
               ],
               "command": "cardinalint -json ./cmd/tempo-vulture ./modules/backendscheduler ./modules/backendscheduler/provider ./modules/backendworker",
               "exit_code": 0,
-              "seconds": 11
+              "seconds": 34.6
             }
           ]
         },
@@ -1058,7 +1058,7 @@
               ],
               "command": "cardinalint -json ./client",
               "exit_code": 0,
-              "seconds": 1.2
+              "seconds": 3.6
             }
           ]
         },
@@ -1078,7 +1078,7 @@
               ],
               "command": "cardinalint -json ./.",
               "exit_code": 0,
-              "seconds": 0.6
+              "seconds": 1.6
             }
           ]
         },
@@ -1101,7 +1101,7 @@
               ],
               "command": "cardinalint -json ./pkg/cache ./pkg/lock ./pkg/ncps",
               "exit_code": 1,
-              "seconds": 2.1,
+              "seconds": 5.8,
               "errors": [
                 "pkg/database/errors.go:20:24: undefined: sqlite3.Error",
                 "pkg/database/errors.go:23:36: undefined: sqlite3.ErrBusy",
@@ -1148,7 +1148,7 @@
               ],
               "command": "cardinalint -json ./cmd/kubelet/app ./pkg/controller/certificates/clustertrustbundlepublisher ./pkg/controller/certificates/rootcacertpublisher ./pkg/controller/daemon ./pkg/controller/endpointslice ./pkg/controller/endpointslicemirroring ./pkg/controller/endpointslicemirroring/metrics ./pkg/controller/job",
               "exit_code": 0,
-              "seconds": 14.2
+              "seconds": 32.2
             }
           ]
         },
@@ -1168,7 +1168,7 @@
               ],
               "command": "cardinalint -json ./echoprometheus",
               "exit_code": 0,
-              "seconds": 0.3
+              "seconds": 0.8
             }
           ]
         },
@@ -1189,7 +1189,7 @@
               ],
               "command": "cardinalint -json ./pkg/cdc",
               "exit_code": 1,
-              "seconds": 5.3,
+              "seconds": 19.7,
               "errors": [
                 "pkg/common/mpool/mpool.go:1916:54: undefined: malloc.SimpleCAllocator",
                 "pkg/common/mpool/mpool.go:1921:16: undefined: malloc.NewSimpleCAllocator",
@@ -1226,7 +1226,7 @@
               ],
               "command": "cardinalint -json ./spinifex/domains/ec2/volume ./spinifex/foundation/telemetry ./spinifex/runtime/compute/cache ./spinifex/runtime/compute/vm ./spinifex/runtime/daemon ./spinifex/runtime/roles/qmpcollector",
               "exit_code": 0,
-              "seconds": 8.1
+              "seconds": 23.3
             }
           ]
         },
@@ -1246,7 +1246,7 @@
               ],
               "command": "cardinalint -json ./.",
               "exit_code": 0,
-              "seconds": 0.7
+              "seconds": 1.7
             },
             {
               "module": "instrumentation/host",
@@ -1255,7 +1255,7 @@
               ],
               "command": "cardinalint -json ./.",
               "exit_code": 0,
-              "seconds": 0.2
+              "seconds": 0.3
             },
             {
               "module": "instrumentation/runtime",
@@ -1264,7 +1264,7 @@
               ],
               "command": "cardinalint -json ./.",
               "exit_code": 0,
-              "seconds": 0.2
+              "seconds": 0.3
             }
           ]
         },
@@ -1284,7 +1284,7 @@
               ],
               "command": "cardinalint -json ./server",
               "exit_code": 0,
-              "seconds": 0.8
+              "seconds": 1.5
             }
           ]
         },
@@ -1304,7 +1304,7 @@
               ],
               "command": "cardinalint -json ./.",
               "exit_code": 0,
-              "seconds": 0.7
+              "seconds": 3.9
             },
             {
               "module": "extra/redisotel-native",
@@ -1333,7 +1333,7 @@
               ],
               "command": "cardinalint -json ./.",
               "exit_code": 0,
-              "seconds": 0.2
+              "seconds": 0.5
             }
           ]
         },
@@ -1355,7 +1355,7 @@
               ],
               "command": "cardinalint -json ./bft/consensus ./bft/p2p ./bft/proxy",
               "exit_code": 0,
-              "seconds": 1.4
+              "seconds": 3.1
             }
           ]
         },
@@ -1380,7 +1380,7 @@
               ],
               "command": "cardinalint -json ./control/beaconing ./control/segreg/grpc ./control/segreq/grpc ./control/trust/metrics ./gateway ./gateway/dataplane",
               "exit_code": 0,
-              "seconds": 2.6
+              "seconds": 5.4
             }
           ]
         },
@@ -1409,7 +1409,7 @@
               ],
               "command": "cardinalint -json ./app ./cosmosmetrics ./evmrpc ./giga/evmonly ./giga/evmonly/cmd/evmonly-loadtest ./ratelimiter ./sei-db/bench/gigasim ./sei-db/bench/lakesim ./sei-db/common/metrics",
               "exit_code": 1,
-              "seconds": 10.2,
+              "seconds": 26.9,
               "errors": [
                 "sei-wasmd/x/wasm/keeper/keeper.go:109:24: undefined: wasmvm.NewVM",
                 "sei-wasmd/x/wasm/keeper/keeper.go:113:27: undefined: wasmvm.NewVM",
@@ -1440,7 +1440,7 @@
               ],
               "command": "cardinalint -json ./cmd/api/src/api/middleware ./cmd/api/src/api/v2 ./cmd/api/src/services/graphify ./packages/go/analysis ./packages/go/analysis/post ./packages/go/metrics",
               "exit_code": 0,
-              "seconds": 4
+              "seconds": 9.4
             }
           ]
         },
@@ -1461,7 +1461,7 @@
               ],
               "command": "cardinalint -json ./cmd/thanos ./internal/cortex/chunk/cache",
               "exit_code": 0,
-              "seconds": 6
+              "seconds": 22.7
             }
           ]
         },
@@ -1503,7 +1503,7 @@
               ],
               "command": "cardinalint -json ./metrics ./services/exporters ./services/remedies ./streams/processors/count-llm-tokens ./streams/processors/filter-processor ./streams/processors/generate-response ./streams/processors/har-collector ./streams/processors/limiter ./streams/processors/queue ./streams/processors/read-cache ./streams/processors/retry ./streams/processors/user-defined-metrics ./streams/processors/write-cache",
               "exit_code": 0,
-              "seconds": 3.9
+              "seconds": 9.5
             }
           ]
         },
@@ -1525,7 +1525,7 @@
               ],
               "command": "cardinalint -json ./otel ./prometheus",
               "exit_code": 0,
-              "seconds": 0.7
+              "seconds": 1.5
             },
             {
               "module": "yt/chyt/controller",
@@ -1534,7 +1534,7 @@
               ],
               "command": "cardinalint -json ./internal/agent",
               "exit_code": 0,
-              "seconds": 1
+              "seconds": 2.2
             }
           ]
         },
@@ -1556,7 +1556,7 @@
               ],
               "command": "cardinalint -json ./core/metric ./core/stores/redis ./core/stores/sqlx",
               "exit_code": 0,
-              "seconds": 1.6
+              "seconds": 4.5
             }
           ]
         },
@@ -1576,7 +1576,7 @@
               ],
               "command": "cardinalint -json ./.",
               "exit_code": 0,
-              "seconds": 1
+              "seconds": 3.8
             }
           ]
         },
@@ -1598,7 +1598,7 @@
               ],
               "command": "cardinalint -json ./.",
               "exit_code": 0,
-              "seconds": 4.9
+              "seconds": 16.3
             }
           ]
         },
@@ -1620,7 +1620,7 @@
               ],
               "command": "cardinalint -json -sinks=gofr.dev/pkg/gofr/http/middleware.metrics.RecordHistogram:3,gofr.dev/pkg/gofr/http/middleware.metricsAttrer.RecordHistogramAttrs:3 ./pkg/gofr/http/middleware",
               "exit_code": 0,
-              "seconds": 4.8
+              "seconds": 10.1
             }
           ]
         }
@@ -1705,7 +1705,7 @@
               ],
               "command": "cardinalint -json ./metric",
               "exit_code": 0,
-              "seconds": 0.5
+              "seconds": 1.2
             }
           ]
         },
@@ -1725,7 +1725,7 @@
               ],
               "command": "cardinalint -json ./metrics/prometheus",
               "exit_code": 0,
-              "seconds": 1.1
+              "seconds": 3.1
             }
           ]
         },
@@ -1749,7 +1749,7 @@
               ],
               "command": "cardinalint -json ./cmd/app-data-go ./internal/api ./internal/metrics ./internal/writes",
               "exit_code": 0,
-              "seconds": 0.6
+              "seconds": 0.7
             },
             {
               "module": "apps/app-index-go",
@@ -1759,7 +1759,7 @@
               ],
               "command": "cardinalint -json ./internal/api ./internal/index",
               "exit_code": 0,
-              "seconds": 0.6
+              "seconds": 1.5
             }
           ]
         },
@@ -1779,7 +1779,7 @@
               ],
               "command": "cardinalint -json ./appruntime/apisdk/api",
               "exit_code": 0,
-              "seconds": 1.8
+              "seconds": 4.8
             }
           ]
         },
@@ -1800,7 +1800,7 @@
               ],
               "command": "cardinalint -json ./checks ./pkg/metrics",
               "exit_code": 0,
-              "seconds": 21.4
+              "seconds": 61.5
             }
           ]
         },
@@ -1820,7 +1820,7 @@
               ],
               "command": "cardinalint -json ./otel",
               "exit_code": 0,
-              "seconds": 0.2
+              "seconds": 0.6
             }
           ]
         },
@@ -1841,7 +1841,7 @@
               ],
               "command": "cardinalint -json ./telemetry/instrumentation/database ./telemetry/instrumentation/http",
               "exit_code": 0,
-              "seconds": 1.5
+              "seconds": 4.1
             }
           ]
         },
@@ -1863,7 +1863,7 @@
               ],
               "command": "cardinalint -json ./cache ./middleware ./server",
               "exit_code": 0,
-              "seconds": 1.4
+              "seconds": 2.5
             }
           ]
         },
@@ -1886,7 +1886,7 @@
               ],
               "command": "cardinalint -json ./pkg/client ./pkg/internal/controller ./pkg/internal/metrics ./pkg/webhook/internal/metrics",
               "exit_code": 0,
-              "seconds": 6.5
+              "seconds": 15.3
             }
           ]
         },
@@ -1906,7 +1906,7 @@
               ],
               "command": "cardinalint -json ./wrapper/monitoring/prometheus",
               "exit_code": 0,
-              "seconds": 0.5
+              "seconds": 1.1
             }
           ]
         },
@@ -1930,7 +1930,7 @@
               ],
               "command": "cardinalint -json ./cmd/milvus ./internal/cdc/replication/replicatestream ./internal/coordinator ./internal/datacoord/bulkimport",
               "exit_code": 1,
-              "seconds": 10,
+              "seconds": 35.1,
               "errors": [
                 "package github.com/milvus-io/milvus/cmd/milvus",
                 "imports github.com/milvus-io/milvus/cmd/roles",
@@ -1988,8 +1988,8 @@
                 "pkg/streaming/walimpls/impls/kafka/builder.go:110:36: undefined: kafka.ConfigMap",
                 "pkg/streaming/walimpls/impls/kafka/builder.go:110:36: too many errors",
                 "github.com/milvus-io/milvus/pkg/v3/streaming/walimpls/impls/walimplstest: build constraints exclude all Go files in pkg/streaming/walimpls/impls/walimplstest",
-                "$GOMODCACHE/github.com/bytedance/mockey@v1.4.6/internal/monkey/sysmon/suspend.go:51:9: undefined: sysmonLockOffset",
                 "$GOMODCACHE/github.com/bytedance/mockey@v1.4.6/internal/monkey/stw/stw.go:23:9: undefined: doStopTheWorld",
+                "$GOMODCACHE/github.com/bytedance/mockey@v1.4.6/internal/monkey/sysmon/suspend.go:51:9: undefined: sysmonLockOffset",
                 "$GOMODCACHE/github.com/bytedance/mockey@v1.4.6/internal/tool/goroutine.go:34:9: undefined: gGoroutineIDOffset",
                 "internal/storagev2/packed/milvus_table.go:50:11: undefined: FileInfo",
                 "internal/storagev2/packed/milvus_table.go:113:6: undefined: FileInfo",
@@ -2132,7 +2132,7 @@
               ],
               "command": "cardinalint -json ./async ./client ./cmd/proxy ./grpc",
               "exit_code": 0,
-              "seconds": 2.2
+              "seconds": 4.7
             }
           ]
         }

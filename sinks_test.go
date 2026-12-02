@@ -182,7 +182,14 @@ type Performer interface{ Perform(label string) }
 `,
 	"api/api.go": `package api
 
-import "base"
+import (
+	"base"
+	. "base"
+)
+
+var _ Performer
+
+func Map[Param any](p Param) {}
 
 func F(a, b string)                    {}
 func Variadic(a string, l ...string)   {}
@@ -317,6 +324,9 @@ func TestSinkErrors(t *testing.T) {
 		{"api.Missing.Method:0", own, "no such function or method"},
 		{"api.F.Method:0", own, "no such function or method"},
 		{"api.Local.Method:0", nowhere, ""},
+		{"api.K.Method:0", own, "no such function or method"},          // a type parameter
+		{"api.Param.Method:0", own, "no such function or method"},      // a type parameter
+		{"api.Performer.Perform:0", own, "no such function or method"}, // dot-imported
 
 		// Package api may be a wrong reading of these.
 		{"api.missing.Method:0", nowhere, ""},

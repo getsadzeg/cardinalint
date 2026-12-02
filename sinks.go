@@ -211,7 +211,7 @@ func (e sinkEntry) problem(p, analyzed *types.Package) string {
 		obj = nil
 		if tn != nil {
 			obj, _, _ = types.LookupFieldOrMethod(tn.Type(), true, p, m.name)
-		} else if p != analyzed || !token.IsExported(m.typ) || localType(p.Scope(), m.typ) {
+		} else if p != analyzed || !token.IsExported(m.typ) || localType(p, p.Scope(), m.typ) {
 			return ""
 		}
 	}
@@ -226,14 +226,20 @@ func (e sinkEntry) problem(p, analyzed *types.Package) string {
 	return fmt.Sprintf("sinks entry \"%s:%d\": %s", e.name, e.arg, problem)
 }
 
-// localType reports whether a function in scope s declares a type named
-// name.
-func localType(s *types.Scope, name string) bool {
+// localType reports whether a function of p in scope s declares a type
+// named name (not a type parameter, nor a dot import into a file scope).
+func localType(p *types.Package, s *types.Scope, name string) bool {
 	for i := range s.NumChildren() {
 		c := s.Child(i)
-		if _, ok := c.Lookup(name).(*types.TypeName); ok || localType(c, name) {
+		tn, _ := c.Lookup(name).(*types.TypeName)
+		if tn != nil && tn.Pkg() == p && !isTypeParam(tn) || localType(p, c, name) {
 			return true
 		}
 	}
 	return false
+}
+
+func isTypeParam(tn *types.TypeName) bool {
+	_, ok := tn.Type().(*types.TypeParam)
+	return ok
 }

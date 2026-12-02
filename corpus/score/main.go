@@ -3,10 +3,10 @@
 // Usage: go run ./corpus/score [-j N] [-maxmem GiB] [-set all|study|heldout] [id...]
 //
 // It writes corpus/SCORECARD.md and corpus/scorecard.json. The study set
-// (the study's repos in research/ plus anchors) and the held-out set
-// (research/heldout/) are scored separately: the study set is what the
-// analyzer is developed against, the held-out set is only scored. Don't tune
-// the analyzer against the held-out results; its -sinks flags come only from
+// (the study's repos plus anchors) and the held-out set (research/heldout/),
+// both described in research/study.md, are scored separately: the study set
+// is what the analyzer is developed against, the held-out set is only
+// scored. Don't tune the analyzer against the held-out results; its -sinks flags come only from
 // the labels' sinks_config column. -set study or -set heldout scores one set
 // and marks the scorecard as a partial run.
 //

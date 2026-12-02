@@ -23,7 +23,8 @@ A "//cardinalint:ignore <reason>" comment suppresses the findings in one
 statement or declaration: the one it is in or trails, or else, on a line of
 its own, the one that starts right below it. Bodies (of if, for, switch
 and functions, also function literals) and the members of a grouped
-declaration need their own comments. A directive without a reason does not
+declaration need their own comments, unless they lie wholly on the line of
+the directive or on the first line of what it covers. A directive without a reason does not
 suppress and is reported.`
 
 const sinksUsage = "comma-separated wrapper sinks, each " + sinksFormat +
@@ -109,6 +110,7 @@ func ignoredStmts(pass *analysis.Pass) (regions, map[ast.Node]bool) {
 				}
 				if stmt := rs.covered(pass.Fset, cg, c); stmt != nil {
 					ignored[stmt] = true
+					rs.oneLine(pass.Fset, stmt, c, ignored)
 				}
 			}
 		}
@@ -187,6 +189,21 @@ func (rs regions) at(pos token.Pos) region {
 		}
 	}
 	return in
+}
+
+// oneLine adds to ignored the statements in stmt that lie wholly on the
+// line of the directive c or on the first line of stmt, such as those of
+// a one-line function literal, which can hold no comment of their own.
+func (rs regions) oneLine(fset *token.FileSet, stmt ast.Node, c *ast.Comment, ignored map[ast.Node]bool) {
+	line := func(pos token.Pos) int { return fset.PositionFor(pos, false).Line }
+	for _, r := range rs {
+		if r.stmt == nil || r.from < stmt.Pos() || r.to > stmt.End() {
+			continue
+		}
+		if l := line(r.from); l == line(r.to-1) && (l == line(c.Pos()) || l == line(stmt.Pos())) {
+			ignored[r.stmt] = true
+		}
+	}
 }
 
 // covered returns the statement that the directive c in cg covers, or nil.

@@ -104,7 +104,7 @@ requests.WithLabelValues(r.URL.Path).Inc()
 requests.WithLabelValues(r.Host).Inc() //cardinalint:ignore Host is pinned by the load balancer
 ```
 
-The directive covers one statement or declaration: the one it is in or trails, or, on a line of its own, the one right below it. Bodies (of `if`, `for`, `switch` and functions) and the members of a grouped declaration need their own. A reason is required: `//cardinalint:ignore` without one does not suppress, and is reported.
+The directive covers one statement or declaration: the one it is in or trails, or, on a line of its own, the one right below it. Bodies (of `if`, `for`, `switch` and functions) and the members of a grouped declaration need their own, unless they lie wholly on the directive's line or on the first line of what it covers, like a one-line function literal. A reason is required: `//cardinalint:ignore` without one does not suppress, and is reported.
 
 ## What v1 covers
 

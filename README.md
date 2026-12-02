@@ -4,6 +4,8 @@
 
 A Go analyzer that reports metric labels whose values the client controls. Every distinct label value creates a new time series. A label set from the raw URL path, the Host header or a path parameter lets any client create series without limit (scanners alone send thousands of distinct paths), which can exhaust the memory of the process and of the metrics backend. cardinalint traces values of incoming requests through locals, maps, slices, struct fields, closures and helper functions across packages to the label arguments of metric calls.
 
+<img src="docs/demo.gif" width="940" alt="cardinalint on a small net/http middleware: it flags a label set from r.URL.Path and r.Host, flags only Host after the route label switches to r.Pattern, and is quiet once Host has an ignore comment with a reason">
+
 ## Example
 
 A request-metrics middleware shaped like the one [maximhq/bifrost](https://github.com/maximhq/bifrost/blob/5de1545c70a1fd2aa0a96873fdfa0022508d249f/plugins/telemetry/utils.go#L35) had: the path goes into a map, the map becomes an ordered slice, and the slice becomes the label values.

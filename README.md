@@ -87,7 +87,7 @@ Then `golangci-lint custom` builds `./custom-gcl`, which you run instead of `gol
 
 ## Wrapper sinks (`-sinks`)
 
-Many codebases record metrics through their own interface or helper. If the label values reach a concrete function, cardinalint follows it on its own. An interface method, or a function you want treated as a sink without analyzing its body, needs to be declared:
+Many codebases record metrics through their own interface or helper. If the label values reach a concrete function, cardinalint follows it on its own; into another package, only as an argument, not as a field of a struct argument. An interface method, or a function you want treated as a sink without analyzing its body, needs to be declared:
 
 ```sh
 cardinalint -sinks='example.com/app/metrics.Recorder.Observe:1,example.com/app/metrics.Emit:2' ./...
@@ -108,12 +108,12 @@ The directive covers one statement or declaration: the one it is in or trails, o
 
 ## What v1 covers
 
-- **Sources** (values of incoming server requests): raw path, URL and Host; path parameter values; every request header and gRPC incoming metadata; the client IP. Frameworks: net/http, gorilla/mux, chi, gin, echo, fasthttp, fiber, gf.
+- **Sources** (values of incoming server requests): raw path, URL and Host; path parameter values; request headers (not cookies, `BasicAuth`, trailers, or a `Header.Clone()` copy) and gRPC incoming metadata; the client IP. Frameworks: net/http, gorilla/mux, chi, gin, echo, fasthttp, fiber, gf.
 - **Bounded**: route templates (`r.Pattern`, `c.FullPath()`, `mux.CurrentRoute(r).GetPathTemplate()`, ...), path parameter names, response headers, and bools or lengths derived from a source. A value that a `switch` or a normalizer function maps to constants stays quiet.
 - **Not reported, but not bounded**: the HTTP method. Go's server accepts any method name a client invents, so map `r.Method` to the methods you know before you use it as a label.
 - **Sinks**: Prometheus client_golang vector methods (`WithLabelValues`, `With`, `GetMetricWith*`, `(Must)CurryWith`) and const metrics; OTel `metric.WithAttributes` / `WithAttributeSet` passed to an instrument's `Add` or `Record`; `-sinks` wrappers. Span attributes are not sinks.
 
-False alarms are rare but possible: cardinalint can't always see that a value was checked. Use a suppression with a reason for them.
+False alarms are rare but possible: cardinalint can't always see that a value was checked (`if r.Host == "example.com"` followed by reading `r.Host` again), and a generic helper mixes the values of its callers. Use a suppression with a reason for them.
 
 Not covered: query parameters, request bodies, domain IDs, `err.Error()`, RPC method names, values of outgoing (client) requests, and flows through interface methods without a `-sinks` entry.
 

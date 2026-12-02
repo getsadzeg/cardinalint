@@ -45,15 +45,12 @@ func New(sinks []string) (*analysis.Analyzer, error) {
 	return newAnalyzer(cfg), nil
 }
 
-// newAnalyzer returns the reporting analyzer and its own engine, both
-// reading sinks. Its -sinks flag sets sinks.
-//
-// Facts exported by the engine depend on sinks: a function that passes a
-// parameter to a declared wrapper is a sink helper for its callers. They
-// stay correct under caching because every driver keys them on the
-// configuration: go vet hashes the tool's flags into each package's
-// action ID, singlechecker and analysistest recompute facts on each run,
-// and golangci-lint salts its cache with a hash of linters.settings.
+// Engine facts depend on sinks: a function that passes a parameter to a
+// declared wrapper is a sink helper for its callers. They stay correct under
+// caching because every driver keys them on the configuration: go vet hashes
+// the tool's flags into each action ID, singlechecker and analysistest
+// recompute facts on each run, and golangci-lint salts its cache with a hash
+// of linters.settings.
 func newAnalyzer(sinks *sinkConfig) *analysis.Analyzer {
 	flow := newFlowAnalyzer(sinks)
 	a := &analysis.Analyzer{
@@ -71,8 +68,6 @@ func newAnalyzer(sinks *sinkConfig) *analysis.Analyzer {
 	return a
 }
 
-// report reports the findings that no //cardinalint:ignore directive
-// suppresses, and each directive that lacks a reason.
 func report(pass *analysis.Pass, findings []finding) {
 	stmts, ignored := ignoredStmts(pass)
 	reported := map[string]bool{}
@@ -136,8 +131,8 @@ func (r region) holds(pos token.Pos) bool { return r.from <= pos && pos < r.to }
 // regions are in an order where inner regions follow the outer ones.
 type regions []region
 
-// fileRegions returns the regions of f. A clause of a switch or select is a
-// statement up to its colon; what follows are statements of the switch.
+// fileRegions treats a clause of a switch or select as a statement up to
+// its colon; what follows are statements of the switch.
 func fileRegions(f *ast.File) regions {
 	rs := regions{{f.Name.End(), f.FileEnd, nil}}
 	stmt := func(n ast.Node) { rs = append(rs, region{n.Pos(), n.End(), n}) }
@@ -215,8 +210,6 @@ func (rs regions) covered(fset *token.FileSet, cg *ast.CommentGroup, c *ast.Comm
 	if in.stmt != nil || in.to == token.NoPos {
 		return in.stmt
 	}
-	// The comment is between statements: find the end of the code in front
-	// of it and the statement after it.
 	before := in.from - 1 // such as an opening brace
 	var next region
 	for _, r := range rs {

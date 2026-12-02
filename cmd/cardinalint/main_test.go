@@ -65,7 +65,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 }
 `
 
-var bin string // the command
+var bin string
 
 func TestMain(m *testing.M) {
 	dir, err := os.MkdirTemp("", "cardinalint")
@@ -83,7 +83,6 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-// module writes a module that uses the stub of client_golang.
 func module(t *testing.T, files map[string]string) string {
 	t.Helper()
 	dir := t.TempDir()
@@ -109,7 +108,6 @@ func module(t *testing.T, files map[string]string) string {
 	return dir
 }
 
-// output runs a command in dir and returns its output and exit code.
 func output(t *testing.T, dir string, args ...string) (string, int) {
 	t.Helper()
 	cmd := exec.Command(args[0], args[1:]...)
@@ -276,7 +274,6 @@ func TestGoVersion(t *testing.T) {
 	}
 }
 
-// The go command's own error and exit code are passed on.
 func TestGoEnvFails(t *testing.T) {
 	fakeGoScript(t, "echo no toolchain >&2; exit 4\n")
 	if out, exit := output(t, t.TempDir(), bin, "./p"); exit != 4 || out != "no toolchain\n" {
@@ -323,7 +320,6 @@ func TestBadSinks(t *testing.T) {
 	}
 }
 
-// Stopping the command stops go vet.
 func TestTerminate(t *testing.T) {
 	fakeGo(t, "go1.26.10", "echo $$; exec sleep 60")
 	cmd := exec.Command(bin, "./p")

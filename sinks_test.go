@@ -62,7 +62,6 @@ func TestParseSinks(t *testing.T) {
 	}
 }
 
-// Setting the flag again replaces its entries.
 func TestSetReplaces(t *testing.T) {
 	var c sinkConfig
 	for _, text := range []string{"a.F:1", "b.G:0"} {
@@ -80,7 +79,6 @@ func TestSetReplaces(t *testing.T) {
 
 func itoa(i int) string { return string(rune('0' + i)) }
 
-// Every argument from the index on is a label value.
 func TestSinksSeveralArguments(t *testing.T) {
 	dir, cleanup, err := analysistest.WriteFiles(map[string]string{
 		"several/several.go": `package several

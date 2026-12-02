@@ -7,12 +7,11 @@ import (
 	"golang.org/x/tools/go/ssa"
 )
 
-// A source is one place client-controlled data enters the program.
 type source struct {
-	desc string    // what the value is, e.g. "request URL path"
-	expr string    // the source expression, e.g. "r.URL.Path"
-	via  string    // the function of another package it came through, if any
-	pos  token.Pos // where it enters this package
+	desc string
+	expr string
+	via  string // the function of another package it came through, if any
+	pos  token.Pos
 	// guard, when set, bounds the source on the paths of fn (the
 	// function that reads it) that rule its condition out.
 	guard *statusGuard
@@ -33,19 +32,15 @@ func (s *source) String() string {
 type atomKind uint8
 
 const (
-	// atomSource is client-controlled data.
 	atomSource atomKind = iota
 	// atomCondSource is client-controlled data if parameter idx of fn is
 	// an incoming request object.
 	atomCondSource
-	// atomParam is the value of parameter idx of fn.
 	atomParam
-	// atomFreeVar is the value of free variable idx of the closure fn.
 	atomFreeVar
 	// atomField is whatever is stored in a struct field, in any instance
 	// (field-based).
 	atomField
-	// atomGlobal is whatever is stored in a package-level variable.
 	atomGlobal
 	// atomCell is whatever another function stores into a local variable
 	// captured by a closure.
@@ -66,14 +61,13 @@ type atom struct {
 
 func (a atom) isNode() bool { return a.kind >= atomParam }
 
-// atomID is an interned atom.
 type atomID int32
 
 // set is a sorted list of distinct atoms.
 type set []atomID
 
-// union returns the union of a and b. It returns a itself when b adds
-// nothing, so len(union(a, b)) > len(a) tells whether a grew.
+// union returns a itself when b adds nothing, so len(union(a, b)) > len(a)
+// tells whether a grew.
 func union(a, b set) set {
 	if len(b) == 0 {
 		return a
@@ -118,7 +112,6 @@ func union(a, b set) set {
 	return append(out, a[i:]...)
 }
 
-// atoms interns atoms and sources.
 type atoms struct {
 	list    []atom
 	ids     map[atom]atomID

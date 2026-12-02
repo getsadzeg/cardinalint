@@ -50,7 +50,6 @@ func (a *state) flowInto(instr ssa.Instruction, n atom, s set) {
 	e.values[id] = union(e.values[id], s)
 }
 
-// A sinkPlace is an instruction to report a sink call at.
 type sinkPlace struct {
 	instr  ssa.Instruction
 	helper string

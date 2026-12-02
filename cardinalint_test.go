@@ -15,10 +15,9 @@ import (
 	"github.com/getsadzeg/cardinalint"
 )
 
-// Case packages under testdata/src, analyzed without -sinks.
-// testdata/CASES.md lists every case.
+// Packages under testdata/src, analyzed without -sinks; testdata/CASES.md
+// lists them all.
 var cases = []string{
-	// Sources per framework.
 	"nethttp",
 	"gorilla",
 	"chi",
@@ -28,19 +27,15 @@ var cases = []string{
 	"fiber",
 	"gf",
 
-	// Request data beyond path and host: path parameters, headers
-	// (and gRPC incoming metadata), client IP.
 	"pathparams",
 	"headers",
 	"grpcmetadata",
 	"clientip",
 
-	// Sinks.
 	"prometheusapis",
 	"otel",
 	"spans",
 
-	// Tracking inside one package.
 	"tracking_locals",
 	"tracking_globals",
 	"tracking_values",
@@ -55,15 +50,13 @@ var cases = []string{
 	"branches",
 	"writethrough",
 
-	// Tracking across packages through concrete functions and methods
-	// (go/analysis facts). Each package is its own root here; the helper
-	// packages are also analyzed as dependencies of crosspkg/caller.
+	// Each package is its own root; the helper packages are also analyzed
+	// as dependencies of crosspkg/caller.
 	"crosspkg/reqinfo",
 	"crosspkg/metrics",
 	"crosspkg/requests",
 	"crosspkg/caller",
 
-	// Not sources, or bounded.
 	"guards",
 	"outgoing",
 	"request_origin",
@@ -74,14 +67,12 @@ var cases = []string{
 	"suppression",
 	"testfiles",
 
-	// Real bugs from the study that need no configuration.
 	"realbugs/bifrost",
 	"realbugs/echocontrib",
 	"realbugs/ginprometheus",
 	"realbugs/gf",
 	"realbugs/dskit/middleware", // label read in realbugs/dskit/clusterutil
 
-	// Guarded false positives from the study.
 	"fpguards/sei",
 	"fpguards/scion",
 	"fpguards/bloodhound",
@@ -131,7 +122,6 @@ func TestWantsNameValues(t *testing.T) {
 	}
 }
 
-// sinks declares wrapper sinks for the packages in TestSinksFlag.
 const sinks = "gofr.dev/pkg/gofr/container.Metrics.RecordHistogram:3," +
 	"gofr.dev/pkg/gofr/container.Metrics.IncrementCounter:2," +
 	"wrappers.recorder.Observe:1," +

@@ -372,7 +372,6 @@ func stringCall(d *ast.FuncDecl) (string, bool) {
 	return fmt.Sprintf("%s(%s)", d.Name.Name, strings.Join(args, ", ")), len(args) > 0 && d.Name.Name != "_"
 }
 
-// stubs returns the files under testdata/src.
 func stubs(t *testing.T) map[string]string {
 	t.Helper()
 	files := map[string]string{}

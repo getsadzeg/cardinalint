@@ -69,7 +69,6 @@ var byOrigin = map[string]string{
 	"timestamp/time formatting": "timestamp",
 }
 
-// clientControlled reports whether a row needs an explicit rule.
 func clientControlled(r map[string]string) bool {
 	switch r["origin_category"] {
 	case "raw request data", "route template", "ID (plain string)", "ID":
@@ -208,7 +207,7 @@ func addOrigins(file string, es []corpus.Expected, errs *[]string) {
 
 type source struct {
 	path   string // relative to the repo root
-	prefix string // row id prefix
+	prefix string
 }
 
 func main() {
@@ -276,7 +275,6 @@ type scopedRow struct {
 	row corpus.Row
 }
 
-// build turns labelled CSV rows into expected sink locations.
 func build(srcs []source, repoRoot, set string, errs *[]string) ([]corpus.Expected, []scopedRow) {
 	byLoc := map[string]*corpus.Expected{}
 	var order []string
@@ -361,8 +359,6 @@ func count(es []corpus.Expected) (rows, inScopeUnbounded int) {
 	return rows, inScopeUnbounded
 }
 
-// writeScopeCSV writes the held-out rows' scope under the current rules next
-// to the original labels (the source CSVs are never rewritten).
 func writeScopeCSV(path string, rows []scopedRow) error {
 	f, err := os.Create(path)
 	if err != nil {

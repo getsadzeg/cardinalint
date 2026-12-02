@@ -6,7 +6,6 @@ import (
 	"golang.org/x/tools/go/ssa"
 )
 
-// A sinkSite is a call that takes metric label values.
 type sinkSite struct {
 	instr  ssa.CallInstruction
 	labels set
@@ -15,8 +14,6 @@ type sinkSite struct {
 	helper string
 }
 
-// call computes the results of a call and records its effects: values
-// passed to functions of the package, writes into buffers, and sinks.
 func (a *state) call(fr *frame, instr ssa.CallInstruction) {
 	cc := instr.Common()
 	results := make([]set, cc.Signature().Results().Len())
@@ -48,8 +45,6 @@ func (a *state) call(fr *frame, instr ssa.CallInstruction) {
 	}
 }
 
-// tableSink records the call as a sink when the function or method it
-// calls is a declared sink.
 func (a *state) tableSink(fr *frame, instr ssa.CallInstruction, obj *types.Func) {
 	blk := instr.Block()
 	m, ok := funcMember(obj)
@@ -86,8 +81,6 @@ func (a *state) builtin(fr *frame, blk *ssa.BasicBlock, cc *ssa.CallCommon, resu
 	}
 }
 
-// internal applies the summary of a function of the package at a call,
-// and records the arguments as values of its parameters.
 func (a *state) internal(fr *frame, instr ssa.CallInstruction, callee *ssa.Function, results []set) {
 	blk, args := instr.Block(), instr.Common().Args
 	for i, arg := range args {
@@ -129,8 +122,6 @@ func (a *state) subst(fr *frame, blk *ssa.BasicBlock, callee *ssa.Function, s se
 	return out
 }
 
-// external applies the model of a function or method of another package:
-// a table rule when it is modeled, its exported facts otherwise.
 func (a *state) external(fr *frame, instr ssa.CallInstruction, obj *types.Func, results []set) {
 	blk := instr.Block()
 	m, ok := funcMember(obj)
@@ -203,8 +194,6 @@ func (a *state) external(fr *frame, instr ssa.CallInstruction, obj *types.Func, 
 	}
 }
 
-// factValue returns the atoms a value described by a fact of a callee
-// holds at a call with operands ops.
 func (a *state) factValue(fr *frame, blk *ssa.BasicBlock, cc *ssa.CallCommon, ops []ssa.Value, r resultFact, via string) set {
 	var out set
 	for _, p := range r.Params {

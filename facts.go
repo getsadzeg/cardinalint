@@ -8,9 +8,7 @@ import (
 // funcFact summarizes a function or method for the packages that call it.
 // Parameter indices count the receiver of a method as parameter 0.
 type funcFact struct {
-	// Results describes how each result may carry client-controlled data.
-	Results []resultFact
-	// SinkParams are the parameters whose values reach a metric label.
+	Results    []resultFact
 	SinkParams []int
 	// Stores describes what the function stores through its parameters
 	// (into the map, slice or struct a parameter points to).

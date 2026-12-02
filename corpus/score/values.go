@@ -186,7 +186,6 @@ func holds(r corpus.Row, expr string) bool {
 	return slices.ContainsFunc(r.Origins, func(o corpus.Origin) bool { return o.Expr == expr })
 }
 
-// namesAll reports whether the diagnostic names every origin of row r.
 func namesAll(d diag, r corpus.Row) bool {
 	for _, o := range r.Origins {
 		if !slices.Contains(d.exprs, o.Expr) {
@@ -196,8 +195,6 @@ func namesAll(d diag, r corpus.Row) bool {
 	return len(r.Origins) > 0
 }
 
-// sharedWith returns the labels of the call other than r that hold one of
-// r's values.
 func sharedWith(r corpus.Row, rows []corpus.Row) []string {
 	var out []string
 	for _, other := range rows {

@@ -113,7 +113,6 @@ type model struct {
 	routeTables []member
 }
 
-// models lists every modeled library.
 var models = []*model{
 	&netHTTPModel,
 	&prometheusModel,
@@ -132,7 +131,6 @@ var models = []*model{
 	&otelModel,
 }
 
-// registry is the merged lookup form of models.
 type registry struct {
 	incomingTypes     map[member]bool
 	requestTypes      map[member]bool
@@ -268,7 +266,6 @@ func (r *registry) modeledPkgs() map[string]bool {
 	return out
 }
 
-// funcMember returns the member naming a function or method.
 func funcMember(f *types.Func) (member, bool) {
 	if f == nil || f.Pkg() == nil {
 		return member{}, false
@@ -285,8 +282,6 @@ func funcMember(f *types.Func) (member, bool) {
 	return member{pkg: f.Pkg().Path(), typ: n.Obj().Name(), name: f.Name()}, true
 }
 
-// fieldMember returns the member naming field f of the struct type t
-// (or of the struct t points to).
 func fieldMember(t types.Type, f *types.Var) (member, bool) {
 	n := namedOf(t)
 	if n == nil || n.Obj().Pkg() == nil {
@@ -295,8 +290,6 @@ func fieldMember(t types.Type, f *types.Var) (member, bool) {
 	return member{pkg: n.Obj().Pkg().Path(), typ: n.Obj().Name(), name: f.Name()}, true
 }
 
-// typeMember returns the member naming the named type t (or the named type
-// t points to).
 func typeMember(t types.Type) (member, bool) {
 	n := namedOf(t)
 	if n == nil || n.Obj().Pkg() == nil {

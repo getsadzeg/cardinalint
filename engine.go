@@ -13,7 +13,7 @@ import (
 	"golang.org/x/tools/go/ssa"
 )
 
-// newFlowAnalyzer returns the engine, with the wrapper sinks of sinks. It tracks values through the SSA form of each
+// newFlowAnalyzer returns the engine. It tracks values through the SSA form of each
 // package. Every value is described by a set of atoms: client-controlled
 // sources, and nodes of a package flow graph (parameters, free variables,
 // struct fields, globals, captured locals). Each function is analyzed once
@@ -34,22 +34,22 @@ func newFlowAnalyzer(sinks *sinkConfig) *analysis.Analyzer {
 	}
 }
 
-// flowResult is the result of the engine: the production code's package
-// (nil for an external test package) and its findings.
+// flowResult is the engine's result; pkg is nil for an external test
+// package.
 type flowResult struct {
 	pkg      *types.Package
 	findings []finding
 }
 
 // A finding is a sink call whose label values may hold client-controlled
-// data, or a problem of a -sinks entry, which once reports at most once.
+// data, or a problem of a -sinks entry. A finding with once set is reported
+// at most once.
 type finding struct {
 	pos     token.Pos
 	message string
 	once    bool
 }
 
-// state is the state of one run over one package.
 type state struct {
 	pass  *analysis.Pass
 	code  *production
@@ -169,8 +169,6 @@ func (a *state) recursive(scc []*ssa.Function) bool {
 	return false
 }
 
-// solve resolves every node of the flow graph to the sources that may
-// reach it.
 func (a *state) solve() map[atomID]set {
 	concrete := map[atomID]set{}
 	users := map[atomID][]atomID{}
@@ -215,7 +213,6 @@ func (a *state) direct(s set) set {
 	return out
 }
 
-// sources returns every source that may reach a value described by s.
 func (a *state) sources(s set, concrete map[atomID]set) []*source {
 	all := a.direct(s)
 	for _, id := range s {
@@ -277,8 +274,6 @@ func (a *state) describe(srcs []*source) string {
 	return strings.Join(texts, ", ")
 }
 
-// exportFacts summarizes the package's exported functions and methods for
-// the packages that import it.
 func (a *state) exportFacts(concrete map[atomID]set) {
 	sinkParams := a.sinkParams()
 	for _, fn := range a.ix.funcs {
@@ -349,8 +344,6 @@ func (a *state) requestResultFact(fn *ssa.Function, i int, r *resultFact) {
 	}
 }
 
-// sinkParams returns, for each function, the parameters whose values
-// reach a sink call's labels.
 func (a *state) sinkParams() map[*ssa.Function][]int {
 	reached := map[atomID]bool{}
 	var work []atomID

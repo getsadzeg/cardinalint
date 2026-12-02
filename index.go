@@ -6,7 +6,6 @@ import (
 	"golang.org/x/tools/go/ssa"
 )
 
-// A callSite is a call made in the package.
 type callSite struct {
 	caller *ssa.Function
 	instr  ssa.CallInstruction
@@ -120,7 +119,6 @@ func (ix *index) scan(f *ssa.Function) {
 	}
 }
 
-// onlyCalled reports whether a closure value is only ever called directly.
 func onlyCalled(mc *ssa.MakeClosure) bool {
 	refs := mc.Referrers()
 	if refs == nil {
@@ -179,7 +177,6 @@ func (ix *index) resolveDynamicCalls() {
 	}
 }
 
-// funcsOf returns the functions a func value may hold.
 func (ix *index) funcsOf(v ssa.Value, seen map[ssa.Value]bool) []*ssa.Function {
 	if seen[v] {
 		return nil
@@ -226,7 +223,6 @@ func (ix *index) funcsOf(v ssa.Value, seen map[ssa.Value]bool) []*ssa.Function {
 	return nil
 }
 
-// funcsLoaded returns the functions stored at the location ptr points to.
 func (ix *index) funcsLoaded(ptr ssa.Value, seen map[ssa.Value]bool) []*ssa.Function {
 	switch p := ptr.(type) {
 	case *ssa.FieldAddr:
@@ -277,8 +273,6 @@ func (ix *index) funcsOfResult(call ssa.Value, i int, seen map[ssa.Value]bool) [
 	return out
 }
 
-// paramArgs returns the arguments passed to parameter p at the call sites
-// of its function in the package.
 func (ix *index) paramArgs(p *ssa.Parameter) []ssa.Value {
 	fn := p.Parent()
 	i := paramIndex(p)
@@ -292,8 +286,6 @@ func (ix *index) paramArgs(p *ssa.Parameter) []ssa.Value {
 	return out
 }
 
-// bindings returns the values bound to free variable v by the closures of
-// the package.
 func (ix *index) bindings(v *ssa.FreeVar) []ssa.Value {
 	fn := v.Parent()
 	i := freeVarIndex(v)

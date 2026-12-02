@@ -121,7 +121,6 @@ var hostAndURL = []corpus.Row{
 	row("S3", "url", "unbounded", true, "r.URL.Path"),
 }
 
-// A warning that names one value does not catch the other label.
 func TestEachLabelOnItsOwn(t *testing.T) {
 	for _, tc := range []struct {
 		named, caught []string
@@ -150,7 +149,6 @@ func TestSafeLabelValue(t *testing.T) {
 	if f := sc.FalseAlarms[0]; !slices.Equal(f.Values, []string{"r.Method"}) || !slices.Equal(f.Labels, []string{"method"}) {
 		t.Errorf("false alarm = %+v", f)
 	}
-	// The warning misses both dangerous labels and names the safe one.
 	sc = score(t, hostAndURL, nil, map[int][]string{10: {"r.Method"}})
 	if s := sc.Summary; s.Caught != 0 || s.Missed != 2 || s.FalseAlarms != 1 {
 		t.Errorf("summary = %+v", s)
@@ -195,7 +193,6 @@ func TestUnexplainedValue(t *testing.T) {
 	}
 }
 
-// A label with several origins is caught when all of them are named.
 func TestSeveralOrigins(t *testing.T) {
 	rows := []corpus.Row{row("S1", "client", "unbounded", true, "r.RemoteAddr", `r.Header.Get("X-Real-IP")`)}
 	sc := score(t, rows, nil, map[int][]string{10: {"r.RemoteAddr"}})
@@ -208,7 +205,6 @@ func TestSeveralOrigins(t *testing.T) {
 	}
 }
 
-// Unclear labels are judged on their own too.
 func TestUnclearLabel(t *testing.T) {
 	rows := []corpus.Row{
 		row("S1", "user", "bounded", false, `r.Header.Get("U")`),
@@ -224,7 +220,6 @@ func TestUnclearLabel(t *testing.T) {
 	}
 }
 
-// A row that can't be scored is neither caught nor missed.
 func TestUnscoredRow(t *testing.T) {
 	r := row("S1", "http.route", "unbounded", true)
 	r.Unscored = "the call does not record this label"
@@ -249,7 +244,6 @@ func TestNamedAtCalls(t *testing.T) {
 	}
 }
 
-// A call without recorded origins is judged as a whole.
 func TestWholeCall(t *testing.T) {
 	for _, tc := range []struct {
 		verdict string

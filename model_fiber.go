@@ -130,8 +130,6 @@ func storedInField(pkg, typ, name string) func(*index, *ssa.Function) bool {
 	}
 }
 
-// isStructField reports whether f is field name of struct type typ
-// declared in package pkg.
 func isStructField(f *types.Var, pkg, typ, name string) bool {
 	if !f.IsField() || f.Name() != name || f.Pkg() == nil || f.Pkg().Path() != pkg {
 		return false

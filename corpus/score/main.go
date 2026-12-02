@@ -201,8 +201,6 @@ func run(ids []string) error {
 	return nil
 }
 
-// ---- building the analyzer ----
-
 type binary struct {
 	once  sync.Once
 	path  string
@@ -217,12 +215,10 @@ type builder struct {
 	bins map[string]*binary // by toolchain
 }
 
-// get builds cmd/cardinalint from the current tree with the given toolchain
-// (e.g. "go1.27.4") and lists the flags it accepts.
-//
-// The toolchain is put first on PATH and run with GOTOOLCHAIN=local, so
-// that cardinalint's version check and its go vet run this toolchain
-// whatever the scored project's go.mod asks for.
+// get builds cmd/cardinalint with the given toolchain (e.g. "go1.27.4"). The
+// toolchain is put first on PATH and run with GOTOOLCHAIN=local, so that
+// cardinalint's version check and its go vet run it whatever the scored
+// project's go.mod asks for.
 func (b *builder) get(toolchain string) (*binary, error) {
 	b.mu.Lock()
 	bin, ok := b.bins[toolchain]
@@ -268,13 +264,10 @@ func (b *builder) get(toolchain string) (*binary, error) {
 
 func (b *binary) goCmd() string { return filepath.Join(b.goBin, "go") }
 
-// env is os.Environ with the pinned toolchain first on PATH.
 func (b *binary) env() []string {
 	// go run sets GOROOT to that of its own toolchain.
 	return append(os.Environ(), "GOROOT=", "PATH="+b.goBin+string(os.PathListSeparator)+os.Getenv("PATH"))
 }
-
-// ---- running one repo ----
 
 type diag struct {
 	File    string `json:"file"` // relative to the repo root
@@ -290,7 +283,6 @@ func (d diag) same(o diag) bool {
 	return d.File == o.File && d.Line == o.Line && d.Col == o.Col && d.Message == o.Message
 }
 
-// newDiag parses the message of a warning.
 func newDiag(file string, line, col int, msg, pkg string) (diag, error) {
 	exprs, err := namedExprs(msg)
 	if err != nil {
@@ -341,7 +333,6 @@ func scoreRepo(r corpus.Repo, expected []*corpus.Expected, bins *builder) (*repo
 	}
 	res := &repoResult{ID: r.ID, Repo: r.Repo, SHA: r.SHA, Anchor: r.Anchor, Set: r.SetName(), Status: "ok", Notes: r.Notes, expected: expected}
 
-	// Resolve every expected location to the line span of its sink call.
 	res.spans = map[*corpus.Expected][]span{}
 	for _, e := range expected {
 		locs := append([]corpus.Location{{File: e.File, Line: e.Line}}, e.Match...)
@@ -461,7 +452,6 @@ func analyze(bin *binary, repoDir, mod string, pkgs, flags []string, env map[str
 	return run, diags, nil
 }
 
-// vet runs the analyzer through go vet and returns its output.
 func vet(run *moduleRun, bin *binary, dir string, env, args []string) (string, int) {
 	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
 	defer cancel()
@@ -484,7 +474,6 @@ func vet(run *moduleRun, bin *binary, dir string, env, args []string) (string, i
 	return string(out), -1
 }
 
-// goProgress matches what the go command prints while it resolves modules.
 var goProgress = regexp.MustCompile(`^go: (downloading|finding module for package|found) `)
 
 // splitJSON splits the output of go vet -json into the JSON object of each
@@ -589,8 +578,6 @@ func sinkSpan(repoDir string, loc corpus.Location) (span, error) {
 	return span{file: loc.File, start: loc.Line, end: end}, nil
 }
 
-// ---- scoring ----
-
 type finding struct {
 	Repo     string   `json:"repo"`
 	File     string   `json:"file"`
@@ -613,11 +600,10 @@ type finding struct {
 }
 
 type flagged struct {
-	Repo    string `json:"repo"`
-	File    string `json:"file"`
-	Line    int    `json:"line"`
-	Message string `json:"message"`
-	// Sink is the expected sink the diagnostic was matched to, if any.
+	Repo    string   `json:"repo"`
+	File    string   `json:"file"`
+	Line    int      `json:"line"`
+	Message string   `json:"message"`
 	Sink    string   `json:"sink,omitempty"`
 	Verdict string   `json:"verdict,omitempty"`
 	Labels  []string `json:"labels,omitempty"`
@@ -656,15 +642,13 @@ type summary struct {
 	UnlabeledFlags  int `json:"unlabeled_flags"`
 }
 
-// setScore is the score of one repo set (study or held-out).
 type setScore struct {
 	Name     string    `json:"set"`
 	Summary  summary   `json:"summary"`
 	Findings []finding `json:"in_scope_findings"`
 	// OtherInScope are in-scope rows whose verdict is bounded (must stay
 	// quiet) or unclear; Caught means the sink was flagged.
-	OtherInScope []finding `json:"in_scope_other_rows"`
-	// Unscored are in-scope rows that are neither caught nor missed.
+	OtherInScope    []finding     `json:"in_scope_other_rows"`
 	Unscored        []finding     `json:"unscored_rows"`
 	FalseAlarms     []flagged     `json:"false_alarms"`
 	WrongValues     []flagged     `json:"wrong_values"`
@@ -746,7 +730,6 @@ func scoreSet(name string, results []*repoResult) *setScore {
 			sc.judge(fl, d, matched)
 		}
 
-		// One finding per (sink, label) row that is in scope.
 		for _, e := range res.expected {
 			for _, row := range e.Rows {
 				if !row.InScope {
@@ -806,8 +789,6 @@ func scoreSet(name string, results []*repoResult) *setScore {
 	}
 	return sc
 }
-
-// ---- report ----
 
 var setTitles = map[string]string{
 	corpus.SetStudy:   "Study set",

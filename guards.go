@@ -42,7 +42,6 @@ type statusGuard struct {
 
 type cfgEdge struct{ from, to *ssa.BasicBlock }
 
-// funcGuards is what the branch conditions of one function prove.
 type funcGuards struct {
 	fn *ssa.Function
 	// bounds maps a branch edge to the values taking it bounds.
@@ -167,13 +166,11 @@ func isStringOrBytes(t types.Type) bool {
 	return ok && b.Kind() == types.Byte
 }
 
-// boundedAt reports whether v is bounded on entry to block b.
 func (g *funcGuards) boundedAt(v ssa.Value, b *ssa.BasicBlock) bool {
 	in := g.boundedIn(v)
 	return in != nil && in[b.Index]
 }
 
-// boundedOn reports whether v is bounded on the edge from → to.
 func (g *funcGuards) boundedOn(v ssa.Value, from, to *ssa.BasicBlock) bool {
 	in := g.boundedIn(v)
 	return in != nil && (in[from.Index] || g.edgeBounds(v, from, to))

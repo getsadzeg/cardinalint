@@ -12,7 +12,6 @@ import (
 	"github.com/getsadzeg/cardinalint"
 )
 
-// positionMetrics is the package of the helpers in wrapperForms.
 const positionMetrics = `package metrics
 
 import "github.com/prometheus/client_golang/prometheus"
@@ -259,7 +258,6 @@ func testWrapperForms(t *testing.T, forms []wrapperForm) {
 	}
 }
 
-// wants returns the expected reports of f.
 func (f wrapperForm) wants() []string {
 	var at []string
 	for i, l := range strings.Split(f.source(false), "\n") {

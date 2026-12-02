@@ -6,7 +6,6 @@ import (
 	"golang.org/x/tools/go/ssa"
 )
 
-// reqOrigin is where a request object may come from.
 type reqOrigin struct {
 	in, out bool
 	// params are request parameters of functions that may have callers
@@ -102,8 +101,6 @@ func (a *state) isRequestType(t types.Type) bool {
 	return ok && a.reg.requestTypes[m]
 }
 
-// requestObjectType reports whether values of type t may be request
-// objects (see registry.objectTypes).
 func (a *state) requestObjectType(t types.Type) bool {
 	m, ok := typeMember(t)
 	return ok && a.reg.objects[m]
@@ -214,8 +211,6 @@ func (w *reqWalker) load(ptr ssa.Value) reqOrigin {
 	return o
 }
 
-// field returns the origin of field i of struct x (or of the struct x
-// points to).
 func (w *reqWalker) field(x ssa.Value, i int) reqOrigin {
 	a := w.a
 	f := fieldVar(x.Type(), i)
@@ -246,7 +241,6 @@ func (w *reqWalker) rule(rule requestRule, ops []ssa.Value) reqOrigin {
 	return reqOrigin{}
 }
 
-// callResult returns the origin of result i of a call.
 func (w *reqWalker) callResult(v ssa.Value, i int) reqOrigin {
 	a := w.a
 	call, ok := v.(*ssa.Call)
@@ -299,8 +293,6 @@ func (w *reqWalker) callResult(v ssa.Value, i int) reqOrigin {
 	return o
 }
 
-// outgoingCallback reports whether fn has the signature of a callback that
-// receives outgoing requests (http.RoundTripper.RoundTrip).
 func (a *state) outgoingCallback(fn *ssa.Function) bool {
 	for _, m := range a.reg.outgoingCallbacks {
 		if sig := a.lookupMethodSig(m); sig != nil && types.Identical(fn.Signature, sig) {

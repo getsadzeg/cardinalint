@@ -57,8 +57,6 @@ func main() {
 	fail(run(append([]string{"go", "vet", "-vettool=" + self}, args...)))
 }
 
-// vetCall reports whether go vet runs this process as its tool: with -V=full,
-// with -flags, or with a config file as the last argument.
 func vetCall(args []string) bool {
 	if len(args) == 0 {
 		return false
@@ -90,8 +88,8 @@ func checkSinks(args []string) error {
 	return nil
 }
 
-// checkGo checks the version of the go command selected for the current
-// directory. Versions that are not valid (development builds) pass.
+// checkGo checks the go command selected for the current directory.
+// Invalid versions (development builds) pass.
 func checkGo() error {
 	cmd := exec.Command("go", "env", "-json=false", "GOVERSION") // GOFLAGS may have -json
 	cmd.Stderr = os.Stderr
@@ -114,7 +112,6 @@ func checkGo() error {
 	return nil
 }
 
-// fail exits with the code of a go command that failed, or else prints err.
 func fail(err error) {
 	if ee, ok := errors.AsType[*exec.ExitError](err); ok {
 		os.Exit(max(ee.ExitCode(), 1))

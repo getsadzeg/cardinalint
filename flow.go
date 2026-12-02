@@ -36,7 +36,6 @@ func (a *state) analyzeFunc(fr *frame) {
 	}
 }
 
-// summarize returns the atoms of each result of fr's function.
 func (a *state) summarize(fr *frame) []set {
 	out := make([]set, fr.fn.Signature.Results().Len())
 	for _, r := range a.ix.returns[fr.fn] {
@@ -139,8 +138,6 @@ func (a *state) transfer(fr *frame, v ssa.Value) set {
 	return nil
 }
 
-// tupleOf computes the atoms of each component of a tuple-valued
-// non-call instruction.
 func (a *state) tupleOf(fr *frame, v ssa.Value, tup *types.Tuple) []set {
 	blk := v.(ssa.Instruction).Block()
 	out := make([]set, tup.Len())
@@ -196,7 +193,6 @@ func (a *state) useEdge(fr *frame, v ssa.Value, from, to *ssa.BasicBlock) set {
 	return a.guardedSources(fr.fn, s, func(f *statusFlow) bool { return f.deadOn(from, to) })
 }
 
-// sym returns the atoms of value v in frame fr.
 func (a *state) sym(fr *frame, v ssa.Value) set {
 	if !carries(v.Type()) {
 		return nil
@@ -303,8 +299,6 @@ func (a *state) sourceAt(desc string, pos token.Pos) *source {
 	return a.atoms.source(source{desc: desc, expr: a.text.at(pos), pos: pos})
 }
 
-// ruleSource returns the source a rule yields where function fn reads it
-// at pos.
 func (a *state) ruleSource(rule sourceRule, fn *ssa.Function, pos token.Pos) *source {
 	src := source{desc: rule.desc, expr: a.text.at(pos), pos: pos}
 	if rule.unless != nil {
@@ -313,7 +307,6 @@ func (a *state) ruleSource(rule sourceRule, fn *ssa.Function, pos token.Pos) *so
 	return a.atoms.source(src)
 }
 
-// store records that atoms s are written through addr.
 func (a *state) store(fr *frame, addr ssa.Value, s set) {
 	if len(s) == 0 {
 		return
@@ -376,7 +369,6 @@ func (a *state) storeRoots(fr *frame, addr ssa.Value, s set, seen map[ssa.Value]
 			}
 		}
 	case *ssa.FreeVar:
-		// A store into a variable captured from the enclosing function.
 		for _, b := range a.ix.bindings(p) {
 			a.storeForeign(b, s)
 		}
@@ -402,7 +394,6 @@ func (a *state) storeForeign(addr ssa.Value, s set) {
 	}
 }
 
-// edge records that atoms s flow into node n of the package flow graph.
 func (a *state) edge(n atom, s set) {
 	if len(s) == 0 {
 		return

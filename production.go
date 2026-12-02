@@ -101,7 +101,6 @@ func (p *production) ssa(pass *analysis.Pass) []*ssa.Function {
 	return append(fns, pkg.Func("init"))
 }
 
-// productionFiles returns the files of the package that are not test files.
 func productionFiles(pass *analysis.Pass) []*ast.File {
 	var out []*ast.File
 	for _, f := range pass.Files {
@@ -112,7 +111,6 @@ func productionFiles(pass *analysis.Pass) []*ast.File {
 	return out
 }
 
-// importMap imports packages from a map by import path.
 type importMap map[string]*types.Package
 
 func (m importMap) Import(path string) (*types.Package, error) {

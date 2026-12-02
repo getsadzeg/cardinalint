@@ -88,7 +88,6 @@ func (e sinkEntry) rules() []sinkRule {
 	if n < 2 || !token.IsIdentifier(parts[n-1]) {
 		return nil
 	}
-	// pkg returns the import path made of everything before parts[i].
 	pkg := func(i int) string {
 		return e.name[:slash+1] + strings.Join(parts[:i], ".")
 	}
@@ -228,7 +227,6 @@ func (e sinkEntry) problem(p, analyzed *types.Package) string {
 	return fmt.Sprintf("sinks entry \"%s:%d\": %s", e.name, e.arg, problem)
 }
 
-// localType returns a type named name that a function in scope s declares.
 func localType(s *types.Scope, name string) *types.TypeName {
 	for i := range s.NumChildren() {
 		c := s.Child(i)

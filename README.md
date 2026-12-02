@@ -125,4 +125,4 @@ It is scored on 46 pinned open-source projects with hand-labelled metric calls (
 - **Held-out set**, labelled before it existed: 2 of 2, on 2 lines of 1 project. That is too few to say much.
 - **No false alarms** on labels marked bounded. One warning also names a value that isn't recorded at that call. One label (6 calls) that was first marked bounded, and gets a warning, now counts as unclear.
 
-These are the labels v1 covers: the study found 43 unbounded labels in all, the held-out set 16. Three projects don't compile without cgo and aren't analyzed.
+These are the labels v1 covers: the study found 43 unbounded labels in all, the held-out set 16. Three projects don't compile without cgo and aren't analyzed, nor are a few packages of two more (cerbos, sei-chain).

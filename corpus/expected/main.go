@@ -26,7 +26,8 @@
 //   - client IP (RemoteAddr, ClientIP/RealIP/IP accessors);
 //   - fiber c.Route().Path inside a function registered as the app's
 //     ErrorHandler (raw path or "/" for unmatched requests), unless a branch
-//     replaces it with a constant for both 404 and 405. Elsewhere
+//     replaces it with a constant for every status code of a request that
+//     matched no route (400, 404, 405, 408, 413, 431, 501, 502). Elsewhere
 //     (handlers, middleware) it is a route template.
 //
 // Out of scope: query parameters, bodies, domain IDs, err.Error(), RPC

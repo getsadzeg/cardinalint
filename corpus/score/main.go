@@ -220,11 +220,9 @@ type builder struct {
 // get builds cmd/cardinalint from the current tree with the given toolchain
 // (e.g. "go1.27.4") and lists the flags it accepts.
 //
-// The toolchain is put first on PATH and run with GOTOOLCHAIN=local,
-// rather than selected by GOTOOLCHAIN=<version>: go/packages asks the go
-// command for its version with GO111MODULE=off, which ignores GOTOOLCHAIN
-// switching (golang/go#68495), and would then type-check the standard
-// library at the wrong language version.
+// The toolchain is put first on PATH and run with GOTOOLCHAIN=local, so
+// that cardinalint's version check and its go vet run this toolchain
+// whatever the scored project's go.mod asks for.
 func (b *builder) get(toolchain string) (*binary, error) {
 	b.mu.Lock()
 	bin, ok := b.bins[toolchain]

@@ -2,8 +2,9 @@ package main
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -90,37 +91,56 @@ func TestSplitJSON(t *testing.T) {
 	}
 }
 
-// A child that inherits the lock file holds the lock after the scorer is gone.
+// The tools go vet starts inherit the lock, so it outlives the scorer.
 func TestLockOutlivesScorer(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", "")
-	f, err := lock()
+	dir := t.TempDir()
+	pid := filepath.Join(dir, "pid")
+	// A go command whose tool keeps running after it exits.
+	fake := "#!/bin/sh\nsleep 30 >/dev/null 2>&1 &\necho $! >" + pid + "\n"
+	if err := os.WriteFile(filepath.Join(dir, "go"), []byte(fake), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	var err error
+	if lockFile, err = lock(); err != nil {
+		t.Fatal(err)
+	}
+	vet(&moduleRun{}, &binary{goBin: dir}, dir, os.Environ(), nil)
+	lockFile.Close()
+	b, err := os.ReadFile(pid)
 	if err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("sleep", "30")
-	cmd.ExtraFiles = []*os.File{f}
-	if err := cmd.Start(); err != nil {
+	n, err := strconv.Atoi(strings.TrimSpace(string(b)))
+	if err != nil {
 		t.Fatal(err)
 	}
-	f.Close()
-	got := make(chan error)
+	tool, err := os.FindProcess(n)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tool.Kill()
+	got := make(chan error, 1)
 	go func() {
 		f, err := lock()
 		if err == nil {
 			f.Close()
 		}
 		got <- err
-		close(got)
 	}()
 	select {
 	case err := <-got:
-		t.Errorf("got the lock while the child runs (%v)", err)
+		t.Fatalf("got the lock while the tool runs (%v)", err)
 	case <-time.After(300 * time.Millisecond):
 	}
-	cmd.Process.Kill()
-	cmd.Wait()
-	if err := <-got; err != nil {
-		t.Error(err)
+	tool.Kill()
+	select {
+	case err := <-got:
+		if err != nil {
+			t.Error(err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Error("no lock after the tool was killed")
 	}
 }

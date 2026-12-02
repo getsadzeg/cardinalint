@@ -105,7 +105,7 @@ func checkGo() error {
 		return nil
 	}
 	if version.Compare(found, minGo) < 0 {
-		return fmt.Errorf("the go command here is %s; cardinalint needs %s or newer", found, minGo)
+		return fmt.Errorf("the go command here is %s; cardinalint needs %s or newer (GOTOOLCHAIN=%s fetches it)", found, minGo, minGo)
 	}
 	// go/types refuses packages of a newer language version than its own.
 	if version.IsValid(built) && version.Compare(version.Lang(found), version.Lang(built)) > 0 {

@@ -17,7 +17,7 @@ cardinalint tracks values of incoming requests that the client controls
 client IP) to metric label values (Prometheus client_golang vector
 methods, OTel metric attributes, and -sinks wrappers).
 
-Test files are not read.
+Test files are not analyzed.
 
 A "//cardinalint:ignore <reason>" comment suppresses the findings in one
 statement or declaration: the one it is in or trails, or else, on a line of

@@ -30,15 +30,23 @@ func newFlowAnalyzer(sinks *sinkConfig) *analysis.Analyzer {
 		Requires:   []*analysis.Analyzer{ctrlflow.Analyzer},
 		Run:        func(pass *analysis.Pass) (any, error) { return runFlow(pass, sinks) },
 		FactTypes:  []analysis.Fact{new(funcFact)},
-		ResultType: reflect.TypeFor[[]finding](),
+		ResultType: reflect.TypeFor[*flowResult](),
 	}
 }
 
+// flowResult is the result of the engine: the production code's package
+// (nil for an external test package) and its findings.
+type flowResult struct {
+	pkg      *types.Package
+	findings []finding
+}
+
 // A finding is a sink call whose label values may hold client-controlled
-// data.
+// data, or a problem of a -sinks entry, which once reports at most once.
 type finding struct {
 	pos     token.Pos
 	message string
+	once    bool
 }
 
 // state is the state of one run over one package.
@@ -71,7 +79,7 @@ type state struct {
 
 func runFlow(pass *analysis.Pass, sinks *sinkConfig) (any, error) {
 	if len(productionFiles(pass)) == 0 {
-		return []finding(nil), nil // an external test package
+		return &flowResult{}, nil // an external test package
 	}
 	code, err := productionOf(pass)
 	if err != nil {
@@ -101,7 +109,7 @@ func runFlow(pass *analysis.Pass, sinks *sinkConfig) (any, error) {
 	}
 	concrete := a.solve()
 	a.exportFacts(concrete)
-	return a.findings(concrete), nil
+	return &flowResult{code.pkg, a.findings(concrete)}, nil
 }
 
 // analyzeSCC analyzes mutually recursive functions until their summaries

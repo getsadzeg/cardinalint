@@ -161,42 +161,41 @@ func declaringMember(imported func(path string) *types.Package, m member) (membe
 	return funcMember(f)
 }
 
-// checkSinks reports the entries that name nothing in the analyzed package
-// or in a direct import.
-func checkSinks(pass *analysis.Pass, sinks *sinkConfig) error {
-	if len(sinks.entries) == 0 || len(productionFiles(pass)) == 0 {
+// sinkProblems returns the entries that name nothing in pkg, the analyzed
+// production code, or in a direct import of it, at the package clause or
+// at the import.
+func sinkProblems(pass *analysis.Pass, pkg *types.Package, sinks *sinkConfig) []finding {
+	if len(sinks.entries) == 0 || pkg == nil {
 		return nil
 	}
-	code, err := productionOf(pass)
-	if err != nil {
-		return err
-	}
-	seen := map[string]bool{}
+	var out []finding
 	check := func(p *types.Package, pos token.Pos) {
 		for _, e := range sinks.entries {
-			if msg := e.problem(p, code.pkg); msg != "" && !seen[msg] {
-				seen[msg] = true
-				pass.Report(analysis.Diagnostic{Pos: pos, Message: msg})
+			if msg := e.problem(p, pkg); msg != "" {
+				out = append(out, finding{pos: pos, message: msg, once: true})
 			}
 		}
 	}
+	files := productionFiles(pass)
 	if len(pass.IgnoredFiles) == 0 {
-		check(code.pkg, code.files[0].Package)
+		check(pkg, files[0].Package)
 	}
-	for _, f := range code.files {
+	for _, f := range files {
 		for _, spec := range f.Imports {
-			if name := code.info.PkgNameOf(spec); name != nil {
+			if name := pass.TypesInfo.PkgNameOf(spec); name != nil {
 				check(name.Imported(), spec.Pos())
 			}
 		}
 	}
-	return nil
+	return out
 }
 
 // problem says why the entry names nothing in p, the analyzed package or a
 // direct import of it. It returns "" when that is uncertain: the entry may
-// mean another package, the name is unexported in an import, or the type
-// may be declared in a function.
+// mean another package, the name is unexported in an import, or an
+// unexported type is missing. A missing exported type is reported, since
+// a package path element is not written in upper case, unless the
+// analyzed package declares it in a function.
 func (e sinkEntry) problem(p, analyzed *types.Package) string {
 	rules := e.rules()
 	m := rules[len(rules)-1].m
@@ -206,11 +205,17 @@ func (e sinkEntry) problem(p, analyzed *types.Package) string {
 	obj := p.Scope().Lookup(m.name)
 	if m.typ != "" {
 		tn, _ := p.Scope().Lookup(m.typ).(*types.TypeName)
+		if p == analyzed && tn == nil {
+			tn = localType(p.Scope(), m.typ)
+		}
 		dotted := func(q *types.Package) bool { return q.Path() == rules[0].m.pkg }
-		if tn == nil || dotted(analyzed) || slices.ContainsFunc(analyzed.Imports(), dotted) {
+		if tn == nil && !token.IsExported(m.typ) || dotted(analyzed) || slices.ContainsFunc(analyzed.Imports(), dotted) {
 			return ""
 		}
-		obj, _, _ = types.LookupFieldOrMethod(tn.Type(), true, p, m.name)
+		obj = nil
+		if tn != nil {
+			obj, _, _ = types.LookupFieldOrMethod(tn.Type(), true, p, m.name)
+		}
 	}
 	f, _ := obj.(*types.Func)
 	if f != nil && e.arg < f.Signature().Params().Len() {
@@ -221,4 +226,18 @@ func (e sinkEntry) problem(p, analyzed *types.Package) string {
 		problem = fmt.Sprintf("no parameter %d, counted from 0", e.arg)
 	}
 	return fmt.Sprintf("sinks entry \"%s:%d\": %s", e.name, e.arg, problem)
+}
+
+// localType returns a type named name that a function in scope s declares.
+func localType(s *types.Scope, name string) *types.TypeName {
+	for i := range s.NumChildren() {
+		c := s.Child(i)
+		if tn, ok := c.Lookup(name).(*types.TypeName); ok {
+			return tn
+		}
+		if tn := localType(c, name); tn != nil {
+			return tn
+		}
+	}
+	return nil
 }

@@ -62,8 +62,9 @@ func newAnalyzer(sinks *sinkConfig) *analysis.Analyzer {
 		URL:      "https://github.com/getsadzeg/cardinalint",
 		Requires: []*analysis.Analyzer{flow},
 		Run: func(pass *analysis.Pass) (any, error) {
-			report(pass, pass.ResultOf[flow].([]finding))
-			return nil, checkSinks(pass, sinks)
+			res := pass.ResultOf[flow].(*flowResult)
+			report(pass, append(res.findings, sinkProblems(pass, res.pkg, sinks)...))
+			return nil, nil
 		},
 	}
 	a.Flags.Var(sinks, "sinks", sinksUsage)
@@ -74,10 +75,12 @@ func newAnalyzer(sinks *sinkConfig) *analysis.Analyzer {
 // suppresses, and each directive that lacks a reason.
 func report(pass *analysis.Pass, findings []finding) {
 	stmts, ignored := ignoredStmts(pass)
+	reported := map[string]bool{}
 	for _, f := range findings {
-		if ignored[stmts.at(f.pos).stmt] {
+		if ignored[stmts.at(f.pos).stmt] || f.once && reported[f.message] {
 			continue
 		}
+		reported[f.message] = true
 		pass.Report(analysis.Diagnostic{Pos: f.pos, Message: f.message})
 	}
 }

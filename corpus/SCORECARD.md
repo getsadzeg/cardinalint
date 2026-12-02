@@ -1,6 +1,6 @@
 # cardinalint corpus scorecard
 
-Generated 2026-12-02T06:08:31Z from cardinalint `627b702` by `go run ./corpus/score`.
+Generated 2026-12-02T06:08:31Z from cardinalint `9b77bf1` by `go run ./corpus/score`.
 
 The sets are scored separately. **Study**: the study's repos plus the anchors; the analyzer is developed against it. **Held-out**: repos labelled before the analyzer existed (`research/heldout/`); it is only scored, never used for tuning.
 

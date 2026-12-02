@@ -220,6 +220,11 @@ type (
 	Defined lower
 )
 
+func local0() {
+	type Local struct{}
+	_ = Local{}
+}
+
 func local(v any) {
 	type Local interface{ Method(a string) }
 	v.(Local).Method("x")
@@ -248,10 +253,9 @@ func H() { user.G() }
 type sinkPlaces int
 
 const (
-	nowhere   sinkPlaces = iota
-	own                  // not in importers: the name is unexported
-	everyone             // not in packages that don't import it, such as far
-	importers            // only in importers: the type is declared in a function
+	nowhere  sinkPlaces = iota
+	own                 // not in importers: the name is unexported, or the type is missing
+	everyone            // not in packages that don't import it, such as far
 )
 
 func TestSinkErrors(t *testing.T) {
@@ -309,11 +313,10 @@ func TestSinkErrors(t *testing.T) {
 		{"api.Defined.Method:0", nowhere, ""},
 
 		// A package path element is not written in upper case, so these are
-		// missing types; Local is declared in a function, which importers
-		// can't see.
-		{"api.Missing.Method:0", everyone, "no such function or method"},
-		{"api.F.Method:0", everyone, "no such function or method"},
-		{"api.Local.Method:0", importers, "no such function or method"},
+		// missing types. Local is declared in functions.
+		{"api.Missing.Method:0", own, "no such function or method"},
+		{"api.F.Method:0", own, "no such function or method"},
+		{"api.Local.Method:0", nowhere, ""},
 
 		// Package api may be a wrong reading of these.
 		{"api.missing.Method:0", nowhere, ""},
@@ -333,7 +336,7 @@ func TestSinkErrors(t *testing.T) {
 		for _, res := range analysistest.Run(ignoreErrors{}, dir, a, "api", "user", "far") {
 			pkg := res.Action.Package.PkgPath
 			want := ""
-			if pkg == "api" && (tc.places == own || tc.places == everyone) || pkg == "user" && tc.places >= everyone {
+			if pkg == "api" && (tc.places == own || tc.places == everyone) || pkg == "user" && tc.places == everyone {
 				want = tc.err
 			}
 			got := sinkMessages(res.Action)
@@ -386,18 +389,20 @@ func TestSinkErrorsOtherBuild(t *testing.T) {
 	analysistest.Run(t, dir, a, "built")
 }
 
-// Each problem is reported once, and an ignore comment hides it at an
-// import (a function may exist only on another OS).
+// Each problem is reported once in a package, and an ignore comment at
+// one import hides it in the package (a function may exist only on another
+// OS).
 func TestSinkErrorPositions(t *testing.T) {
 	dir, cleanup, err := analysistest.WriteFiles(map[string]string{
-		"lib/lib.go": "package lib\n",
-		"once/a.go": `package once // want "once.Missing:0"
+		"lib/lib.go":  "package lib\n",
+		"once/a.go":   "package once // want \"once.Missing:0\"\n\nimport _ \"lib\" // want \"lib.Missing:0\"\n",
+		"once/b.go":   "package once\n\nimport _ \"lib\"\n",
+		"hidden/a.go": "package hidden\n\nimport _ \"lib\"\n",
+		"hidden/b.go": `package hidden
 
 //cardinalint:ignore lib.Missing is declared on Linux only
 import _ "lib"
 `,
-		"once/b.go": "package once\n\nimport _ \"lib\" // want \"lib.Missing:0\"\n",
-		"once/c.go": "package once\n\nimport _ \"lib\"\n",
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -407,10 +412,10 @@ import _ "lib"
 	if err != nil {
 		t.Fatal(err)
 	}
-	analysistest.Run(t, dir, a, "once")
+	analysistest.Run(t, dir, a, "once", "hidden")
 }
 
-// A sink that only test files declare is none: test files are not read.
+// A sink that only test files declare is none: test files are not analyzed.
 func TestSinkErrorsTestFiles(t *testing.T) {
 	dir, cleanup, err := analysistest.WriteFiles(map[string]string{
 		"tested/tested.go":        "package tested\n\ntype T struct{}\n",
@@ -425,7 +430,7 @@ func TestSinkErrorsTestFiles(t *testing.T) {
 	for _, tc := range []struct{ sink, want string }{
 		{"tested.F:0", "tested tested [tested.test] user"},
 		{"tested.T.M:0", "tested tested [tested.test] user"},
-		{"tested.U.M:0", "tested tested [tested.test] user"}, // a missing type
+		{"tested.U.M:0", "tested tested [tested.test]"}, // a missing type
 	} {
 		a, err := New([]string{tc.sink})
 		if err != nil {

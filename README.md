@@ -93,7 +93,7 @@ Many codebases record metrics through their own interface or helper. If the labe
 cardinalint -sinks='example.com/app/metrics.Recorder.Observe:1,example.com/app/metrics.Emit:2' ./...
 ```
 
-Each entry is `<importpath>.<Func>:<argIndex>` or `<importpath>.<Type>.<Method>:<argIndex>`. `argIndex` is the 0-based index of the first label parameter, not counting the receiver; that argument and all after it (variadic included) are label values. `Type` can be an interface, or a type that embeds the interface or type declaring the method. A call is reported at the call to the wrapper. An entry that names nothing is reported in its package and at the imports of it; an ignore comment hides a report at an import, such as for a function declared only on another OS.
+Each entry is `<importpath>.<Func>:<argIndex>` or `<importpath>.<Type>.<Method>:<argIndex>`. `argIndex` is the 0-based index of the first label parameter, not counting the receiver; that argument and all after it (variadic included) are label values. `Type` can be an interface, or a type that embeds the interface or type declaring the method. A call is reported at the call to the wrapper. An entry that names nothing is reported in its package and at the imports of it; an ignore comment at one import hides it in that package, such as for a function declared only on another OS.
 
 ## Suppression
 

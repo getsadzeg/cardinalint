@@ -191,10 +191,10 @@ func sinkProblems(pass *analysis.Pass, pkg *types.Package, sinks *sinkConfig) []
 
 // problem says why the entry names nothing in p, the analyzed package or a
 // direct import of it. It returns "" when that is uncertain: the entry may
-// mean another package, the name is unexported in an import, or an
-// unexported type is missing. A missing exported type is reported, since
-// a package path element is not written in upper case, unless the
-// analyzed package declares it in a function.
+// mean another package, the name is unexported in an import, a type is
+// missing from an import or is unexported, or a function declares it. A
+// missing exported type of the analyzed package is reported, since a
+// package path element is not written in upper case.
 func (e sinkEntry) problem(p, analyzed *types.Package) string {
 	rules := e.rules()
 	m := rules[len(rules)-1].m
@@ -204,16 +204,15 @@ func (e sinkEntry) problem(p, analyzed *types.Package) string {
 	obj := p.Scope().Lookup(m.name)
 	if m.typ != "" {
 		tn, _ := p.Scope().Lookup(m.typ).(*types.TypeName)
-		if p == analyzed && tn == nil {
-			tn = localType(p.Scope(), m.typ)
-		}
 		dotted := func(q *types.Package) bool { return q.Path() == rules[0].m.pkg }
-		if tn == nil && !token.IsExported(m.typ) || dotted(analyzed) || slices.ContainsFunc(analyzed.Imports(), dotted) {
+		if dotted(analyzed) || slices.ContainsFunc(analyzed.Imports(), dotted) {
 			return ""
 		}
 		obj = nil
 		if tn != nil {
 			obj, _, _ = types.LookupFieldOrMethod(tn.Type(), true, p, m.name)
+		} else if p != analyzed || !token.IsExported(m.typ) || localType(p.Scope(), m.typ) {
+			return ""
 		}
 	}
 	f, _ := obj.(*types.Func)
@@ -227,15 +226,14 @@ func (e sinkEntry) problem(p, analyzed *types.Package) string {
 	return fmt.Sprintf("sinks entry \"%s:%d\": %s", e.name, e.arg, problem)
 }
 
-func localType(s *types.Scope, name string) *types.TypeName {
+// localType reports whether a function in scope s declares a type named
+// name.
+func localType(s *types.Scope, name string) bool {
 	for i := range s.NumChildren() {
 		c := s.Child(i)
-		if tn, ok := c.Lookup(name).(*types.TypeName); ok {
-			return tn
-		}
-		if tn := localType(c, name); tn != nil {
-			return tn
+		if _, ok := c.Lookup(name).(*types.TypeName); ok || localType(c, name) {
+			return true
 		}
 	}
-	return nil
+	return false
 }

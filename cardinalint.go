@@ -24,8 +24,8 @@ statement or declaration: the one it is in or trails, or else, on a line of
 its own, the one that starts right below it. Bodies (of if, for, switch
 and functions, also function literals) and the members of a grouped
 declaration need their own comments, unless they lie wholly on the line of
-the directive or on the first line of what it covers. A directive without a reason does not
-suppress and is reported.`
+the directive or on the first line of what it covers. A directive without a
+reason does not suppress and is reported.`
 
 const sinksUsage = "comma-separated wrapper sinks, each " + sinksFormat +
 	"; arguments from the 0-based declared parameter argIndex on (variadic included) are label values"
@@ -70,12 +70,20 @@ func newAnalyzer(sinks *sinkConfig) *analysis.Analyzer {
 
 func report(pass *analysis.Pass, findings []finding) {
 	stmts, ignored := ignoredStmts(pass)
-	reported := map[string]bool{}
+	// A once finding ignored anywhere in the package is hidden everywhere.
+	done := map[string]bool{}
 	for _, f := range findings {
-		if ignored[stmts.at(f.pos).stmt] || f.once && reported[f.message] {
+		if f.once && ignored[stmts.at(f.pos).stmt] {
+			done[f.message] = true
+		}
+	}
+	for _, f := range findings {
+		if ignored[stmts.at(f.pos).stmt] || f.once && done[f.message] {
 			continue
 		}
-		reported[f.message] = true
+		if f.once {
+			done[f.message] = true
+		}
 		pass.Report(analysis.Diagnostic{Pos: f.pos, Message: f.message})
 	}
 }
